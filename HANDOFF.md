@@ -22,6 +22,7 @@
 | C3 | UI is **bilingual: Chinese first, English beside or under it**. Every new label needs both (`src/i18n.ts` or inline `{zh, en}`). |
 | C4 | Keep the original product decisions: **no gacha/summons, no disciples, no equipment, no PvE/PvP, no territory wars, no idle/offline auto-production.** Resources only come from real-life logging. |
 | C5 | Health safety: rewards are capped by **personal goals**; nothing rewards extremes (more water/sleep/sun/exercise beyond the goal pays nothing). Never show raw health data to other users. Not medical advice. |
+| C6 | **Manual input only.** Players type in their own records; no Apple Watch / Apple Health / wearable or other automatic sync. |
 
 The original requirements doc (Chinese) is kept at [`docs/original-handoff-v1.md`](docs/original-handoff-v1.md). Where it says “Supabase/server”, read “`LocalBackend`” (C1 replaced that decision).
 
@@ -45,6 +46,8 @@ npm run build
 
 Node 18+ (CI uses Node 20). `npm run preview` serves the production build at http://localhost:4173.
 CI (`.github/workflows/ci.yml`) runs typecheck, tests and build on every push and PR.
+
+**Live site:** https://yangyangzhao0911.github.io/final-project/ — `.github/workflows/deploy.yml` publishes it to GitHub Pages on every push to `main`. **Merging to `main` = deploying to players**, so only merge green, finished work. The build must keep working from a sub-path: keep `base: "./"` in `vite.config.ts` and the `HashRouter` in `App.tsx` (no server rewrites on Pages).
 
 ## 3. Architecture
 
@@ -190,7 +193,7 @@ Ideas must respect C1–C5.
 
 ## 10. Known limitations
 
-- Single-device data (by design, C1). Friends must share the browser unless T6 is built.
+- Single-device data (by design, C1). This is also true on the public website: each visitor's data lives only in their own browser. Friends must share the browser unless T6 is built.
 - `localStorage` limit is ~5 MB; the ledger and idempotency tables are capped to stay small.
 - Solar-term dates are fixed approximations (±1 day).
 - The leaderboard week is computed in `America/Detroit`. Records use each user's own timezone for “today”.
@@ -198,5 +201,7 @@ Ideas must respect C1–C5.
 ## 11. Status log
 
 Newest first. Format: `YYYY-MM-DD · agent · summary · next`.
+
+- **2026-11-30 · claude** · Added GitHub Pages deployment (`deploy.yml`, auto on push to `main`), the play-online link and publishing steps in README, and constraint C6 (manual input only — owner decided against Apple Watch/Health sync). **Next:** owner makes the repo public and sets Pages source to GitHub Actions; then T1/T7 remain the most valuable tasks.
 
 - **2026-11-30 · claude** · Built the full MVP from scratch: rules + LocalBackend + 27 tests; isometric SVG sect (5 hotspots, level-based art, 6 slots, day/dusk/night sky, peach petals); Practice (6 quick cards, goal editor, seal journal); Fox page (4 moods, tails by realm, daily fortune, breathing exercise); Garden (shop + placement on the map); Friends (search, requests, blessings, weekly board, visit sect); Settings (realm, demo tools, export, delete). Dropped the planned Supabase layer per the owner's no-API constraint. Verified in Chromium at desktop and iPhone sizes. **Next:** see the task board; T1 (import) and T7 (e2e) are the most valuable.

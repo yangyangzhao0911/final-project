@@ -2,6 +2,10 @@
 
 A xianxia-themed (国风修仙) habit game for the web. Log six everyday habits — meals, exercise, time outdoors, sleep, water and study/reading — and they become Spirit Stones, Qi and Scholar's Heart. Claim them from buildings in your isometric sect, upgrade the buildings, plant a garden, keep a little spirit fox company, and compare weekly points with friends.
 
+### ▶ Play online: **https://yangyangzhao0911.github.io/final-project/**
+
+Open it in any phone or computer browser — nothing to install.
+
 > **No servers, no API keys, nothing to pay for.** The whole app is static HTML/JS. Accounts and records are saved in your browser's `localStorage`.
 
 ## What you need
@@ -56,9 +60,19 @@ The built `dist/` folder is plain static files that work from any static host (i
    - **Next day** moves the simulated clock forward, so you can test “goals start tomorrow” and daily limits.
 6. For two real accounts: sign out, sign up as `bob`, search for `alice` on **仙友 Friends** and send a request; sign back in as alice and accept it.
 
+## Publishing (GitHub Pages)
+
+The site is published automatically by `.github/workflows/deploy.yml` every time something is pushed to `main` (tests and build must pass first). It takes about a minute, then the link above shows the new version.
+
+One-time setup (only needed once):
+
+1. **Settings → General → Danger Zone → Change visibility → Public** (GitHub Pages is free only for public repos).
+2. **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+3. **Actions → Deploy → Run workflow** (or push any commit to `main`).
+
 ## Good to know
 
-- **Data stays on this device.** Each browser keeps its own data. Friends have to be accounts created in the same browser, and clearing site data erases everything. Use avatar → **Export** to download a JSON backup.
+- **Data stays on this device — even on the public website.** Each visitor's browser keeps its own data; nothing is sent anywhere. Friends have to be accounts created in the same browser, and clearing site data erases everything. Use avatar → **Export** to download a JSON backup.
 - **Not secure storage.** Passwords are salted and hashed, but anyone with access to the browser can edit `localStorage`. This is a class project, not a medical or production app.
 - **Not health advice.** Goals and rewards are game settings. Rewards are capped and never encourage extremes (more water, sleep or sun beyond your goal earns nothing extra).
 
