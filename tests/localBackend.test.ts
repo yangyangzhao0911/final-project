@@ -1,0 +1,227 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { LocalBackend, type KV } from "../src/api/localBackend";
+import { GameError } from "../src/api/backend";
+
+class MemKV implements KV {
+  map = new Map<string, string>();
+  getItem(k: string) {
+    return this.map.get(k) ?? null;
+  }
+  setItem(k: string, v: string) {
+    this.map.set(k, v);
+  }
+  removeItem(k: string) {
+    this.map.delete(k);
+  }
+}
+
+// Monday 2026-11-30, 15:00 UTC = 10:00 in Detroit
+let nowMs = Date.UTC(2026, 10, 30, 15, 0, 0);
+const clock = () => nowMs;
+let kv: MemKV;
+let n = 0;
+const rid = () => "req-" + ++n;
+
+function client() {
+  return new LocalBackend({ storage: kv, clock, memorySession: true });
+}
+
+async function newUser(name: string) {
+  const b = client();
+  await b.signUp(name, "secret1", "America/Detroit");
+  return b;
+}
+
+async function expectCode(p: Promise<unknown>, code: string) {
+  await expect(p).rejects.toSatisfy((e: unknown) => e instanceof GameError && e.code === code);
+}
+
+beforeEach(() => {
+  kv = new MemKV();
+  nowMs = Date.UTC(2026, 10, 30, 15, 0, 0);
+});
+
+describe("accounts", () => {
+  it("isolates data between two users and persists across clients", async () => {
+    const a = await newUser("alice");
+    const b = await newUser("bob");
+    await a.saveDailyRecord({ requestId: rid(), category: "study", mode: "add", amount: 30 });
+    expect((await a.getState()).balances.wen).toBe(15);
+    expect((await b.getState()).balances.wen).toBe(0);
+
+    const again = client();
+    await again.signIn("ALICE", "secret1");
+    expect((await again.getState()).balances.wen).toBe(15);
+  });
+
+  it("rejects duplicate usernames and wrong passwords", async () => {
+    await newUser("alice");
+    await expectCode(client().signUp("Alice", "secret1", "UTC"), "username_taken");
+    await expectCode(client().signIn("alice", "nope!!"), "bad_credentials");
+  });
+
+  it("starts with 150 stone and 100 qi", async () => {
+    const a = await newUser("alice");
+    expect((await a.getState()).balances).toEqual({ stone: 150, qi: 100, wen: 0 });
+  });
+});
+
+describe("daily records", () => {
+  it("10 → 20 minutes pays only the delta; replaying a request pays nothing", async () => {
+    const a = await newUser("alice");
+    const r1 = await a.saveDailyRecord({ requestId: "x1", category: "exercise", mode: "add", amount: 10 });
+    expect(r1.baseIncrement).toBe(10);
+    const r2 = await a.saveDailyRecord({ requestId: "x2", category: "exercise", mode: "add", amount: 10 });
+    expect(r2.baseIncrement).toBe(10);
+    const replay = await a.saveDailyRecord({ requestId: "x2", category: "exercise", mode: "add", amount: 10 });
+    expect(replay).toEqual(r2);
+    const s = await a.getState();
+    expect(s.records.exercise?.value).toBe(20);
+    expect(s.buildings.mine.pendingScaled).toBe(2000);
+  });
+
+  it("diet and sleep reward once, regardless of amount", async () => {
+    const a = await newUser("alice");
+    await a.saveDailyRecord({ requestId: rid(), category: "sleep", mode: "set", amount: 7 });
+    await a.saveDailyRecord({ requestId: rid(), category: "sleep", mode: "set", amount: 12 });
+    await a.saveDailyRecord({ requestId: rid(), category: "diet", mode: "set", amount: 1 });
+    await a.saveDailyRecord({ requestId: rid(), category: "diet", mode: "set", amount: 1 });
+    expect((await a.getState()).buildings.array.pendingScaled).toBe((25 + 20) * 100);
+  });
+
+  it("lowering then raising a value does not re-pay", async () => {
+    const a = await newUser("alice");
+    await a.saveDailyRecord({ requestId: rid(), category: "water", mode: "set", amount: 2000 });
+    await a.saveDailyRecord({ requestId: rid(), category: "water", mode: "set", amount: 0 });
+    const r = await a.saveDailyRecord({ requestId: rid(), category: "water", mode: "set", amount: 2000 });
+    expect(r.baseIncrement).toBe(0);
+  });
+
+  it("stone/qi go to building storage, wen to the wallet; storage can't be spent until claimed", async () => {
+    const a = await newUser("alice");
+    for (const [category, amount] of [["exercise", 30], ["water", 2000], ["outdoor", 15], ["sleep", 8], ["diet", 1]] as const) {
+      await a.saveDailyRecord({ requestId: rid(), category, mode: "set", amount });
+    }
+    let s = await a.getState();
+    expect(s.balances).toEqual({ stone: 150, qi: 100, wen: 0 });
+    expect(s.buildings.mine.pendingScaled).toBe(5000);
+    expect(s.buildings.array.pendingScaled).toBe(6000);
+
+    // Hall 1→2 costs 160 stone: not affordable until the mine is claimed.
+    await expectCode(a.upgradeBuilding(rid(), "hall"), "insufficient");
+    expect((await a.claimBuildingRewards(rid(), "mine")).claimed).toBe(50);
+    await a.upgradeBuilding(rid(), "hall");
+    s = await a.getState();
+    expect(s.buildings.hall.level).toBe(2);
+    expect(s.balances.stone).toBe(40);
+  });
+
+  it("goal changes take effect tomorrow", async () => {
+    const a = await newUser("alice");
+    const { effectiveDate } = await a.setGoals({ diet: 1, exercise: 60, outdoor: 15, sleep: 8, water: 2000, study: 60 });
+    expect(effectiveDate).toBe("2026-12-01");
+    let s = await a.getState();
+    expect(s.goalsToday.exercise).toBe(30);
+    expect(s.goalsNext?.exercise).toBe(60);
+    nowMs += 86_400_000;
+    s = await a.getState();
+    expect(s.goalsToday.exercise).toBe(60);
+    expect(s.records).toEqual({});
+  });
+});
+
+describe("buildings", () => {
+  it("upgrades only boost future rewards and keep fractional remainders", async () => {
+    const a = await newUser("alice");
+    await a.saveDailyRecord({ requestId: rid(), category: "exercise", mode: "add", amount: 10 }); // 10 base
+    await a.upgradeBuilding(rid(), "mine"); // 100 stone, mine → Lv2 (+10%)
+    let s = await a.getState();
+    expect(s.buildings.mine.pendingScaled).toBe(1000); // not retroactive
+    await a.saveDailyRecord({ requestId: rid(), category: "exercise", mode: "add", amount: 7 }); // +7 base → 7.7
+    s = await a.getState();
+    expect(s.buildings.mine.pendingScaled).toBe(1770);
+    expect((await a.claimBuildingRewards(rid(), "mine")).claimed).toBe(17);
+    s = await a.getState();
+    expect(s.buildings.mine.pendingScaled).toBe(70);
+  });
+
+  it("concurrent claims from two tabs pay once", async () => {
+    const a = await newUser("alice");
+    await a.saveDailyRecord({ requestId: rid(), category: "exercise", mode: "add", amount: 30 });
+    const tab2 = client();
+    await tab2.signIn("alice", "secret1");
+    const [c1, c2] = await Promise.all([a.claimBuildingRewards(rid(), "mine"), tab2.claimBuildingRewards(rid(), "mine")]);
+    expect(c1.claimed + c2.claimed).toBe(30);
+    expect((await a.getState()).balances.stone).toBe(180);
+  });
+
+  it("never goes negative on repeated upgrades", async () => {
+    const a = await newUser("alice");
+    const results = await Promise.allSettled([a.upgradeBuilding(rid(), "mine"), a.upgradeBuilding(rid(), "array")]);
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    const s = await a.getState();
+    expect(s.balances.stone).toBeGreaterThanOrEqual(0);
+    expect(s.balances.qi).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe("garden", () => {
+  it("buying costs wen; a slot holds one item; layout persists", async () => {
+    const a = await newUser("alice");
+    await expectCode(a.buyDecoration(rid(), "bamboo"), "insufficient");
+    await a.saveDailyRecord({ requestId: rid(), category: "study", mode: "add", amount: 60 }); // 30 wen
+    const d1 = await a.buyDecoration(rid(), "bamboo");
+    expect((await a.getState()).balances.wen).toBe(10);
+    await a.saveDailyRecord({ requestId: rid(), category: "study", mode: "add", amount: 0 });
+    await a.placeDecoration(d1.id, 3);
+    nowMs += 86_400_000;
+    await a.saveDailyRecord({ requestId: rid(), category: "study", mode: "add", amount: 60 });
+    const d2 = await a.buyDecoration(rid(), "bamboo");
+    await expectCode(a.placeDecoration(d2.id, 3), "slot_taken");
+    await expectCode(a.placeDecoration(d2.id, 7), "slot_invalid");
+    await a.placeDecoration(d2.id, 4);
+    const s = await a.getState();
+    expect(s.decorations.map((d) => d.slot).sort()).toEqual([3, 4]);
+  });
+});
+
+describe("friends and leaderboard", () => {
+  it("request → accept → weekly board shows points only", async () => {
+    const a = await newUser("alice");
+    const b = await newUser("bob");
+    const bobId = b.currentUserId()!;
+    await expectCode(a.sendFriendRequest(a.currentUserId()!), "self_request");
+    await a.sendFriendRequest(bobId);
+    await expectCode(a.sendFriendRequest(bobId), "already_requested");
+    await expectCode(b.sendFriendRequest(a.currentUserId()!), "incoming_exists");
+
+    await expectCode(a.getPublicSect(bobId), "not_friends");
+    const { requests } = await b.listFriends();
+    await b.respondFriendRequest(requests[0].id, true);
+
+    await b.saveDailyRecord({ requestId: rid(), category: "water", mode: "set", amount: 1000 });
+    await b.saveDailyRecord({ requestId: rid(), category: "study", mode: "add", amount: 30 });
+    const board = await a.getFriendLeaderboard();
+    expect(board.weekStart).toBe("2026-11-30");
+    const bobRow = board.rows.find((r) => r.userId === bobId)!;
+    expect(bobRow).toMatchObject({ wellness: 5, study: 5 });
+    const json = JSON.stringify(board);
+    expect(json).not.toMatch(/1000|water|sleep|exercise|diet/);
+
+    expect((await a.getPublicSect(bobId)).username).toBe("bob");
+    await a.sendBlessing(bobId);
+    await expectCode(a.sendBlessing(bobId), "already_blessed");
+    expect((await b.getState()).blessingsToday).toBe(1);
+  });
+
+  it("deleting an account removes its data and friendships", async () => {
+    const a = await newUser("alice");
+    const b = await newUser("bob");
+    await a.sendFriendRequest(b.currentUserId()!);
+    await b.respondFriendRequest((await b.listFriends()).requests[0].id, true);
+    await expectCode(b.deleteAccount("wrong!!"), "bad_credentials");
+    await b.deleteAccount("secret1");
+    expect((await a.listFriends()).friends).toHaveLength(0);
+    expect(await a.searchUsers("bob")).toHaveLength(0);
+  });
+});

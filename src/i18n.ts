@@ -1,0 +1,141 @@
+import type { ErrorCode } from "./api/backend";
+import type { BuildingType, Category, Resource } from "./game/types";
+import type { PetMood } from "./game/rules";
+
+/** Every label is a Chinese/English pair; the UI shows Chinese first with English beneath or beside it. */
+export type Bi = { zh: string; en: string };
+
+export const APP_NAME: Bi = { zh: "万道仙宗", en: "Immortal Life" };
+export const APP_TAGLINE: Bi = { zh: "现实修仙录", en: "Cultivate your real life" };
+
+export const RESOURCE: Record<Resource, Bi> = {
+  stone: { zh: "灵石", en: "Spirit Stone" },
+  qi: { zh: "灵气", en: "Qi" },
+  wen: { zh: "文心", en: "Scholar's Heart" },
+};
+
+export const BUILDING: Record<BuildingType | "pet" | "garden", Bi & { desc: Bi }> = {
+  hall: {
+    zh: "宗门大殿",
+    en: "Sect Hall",
+    desc: { zh: "决定宗门发展阶段；其他建筑最多比大殿高一级。", en: "Sets your sect's stage. Other buildings can be at most one level above it." },
+  },
+  mine: {
+    zh: "灵石矿",
+    en: "Spirit Stone Mine",
+    desc: { zh: "收集运动与饮水带来的灵石。升级提高今后的灵石奖励。", en: "Collects stones from exercise and water. Upgrades boost future stone rewards." },
+  },
+  array: {
+    zh: "聚灵阵",
+    en: "Qi Gathering Array",
+    desc: { zh: "收集饮食、睡眠与户外带来的灵气。升级提高今后的灵气奖励。", en: "Collects qi from meals, sleep and time outdoors. Upgrades boost future qi rewards." },
+  },
+  pet: { zh: "灵宠小屋", en: "Spirit Pet Lodge", desc: { zh: "小灵狐的家。", en: "Home of your little spirit fox." } },
+  garden: { zh: "灵植园", en: "Spirit Garden", desc: { zh: "用文心购买花木，装点宗门。", en: "Spend Scholar's Heart on trees and flowers." } },
+};
+
+export const CATEGORY: Record<Category, Bi & { hint: Bi; icon: string }> = {
+  diet: { zh: "饮食", en: "Meals", icon: "🍚", hint: { zh: "记录今天好好吃饭了", en: "Note that you ate today" } },
+  exercise: { zh: "运动", en: "Exercise", icon: "🏃", hint: { zh: "任何让身体动起来的活动", en: "Anything that gets you moving" } },
+  outdoor: { zh: "户外", en: "Outdoors", icon: "🌤️", hint: { zh: "白天在户外、晒晒自然光（注意防晒）", en: "Daylight time outside (mind the sun)" } },
+  sleep: { zh: "睡眠", en: "Sleep", icon: "🌙", hint: { zh: "昨晚睡了多久", en: "How long you slept last night" } },
+  water: { zh: "饮水", en: "Water", icon: "💧", hint: { zh: "今天喝了多少水", en: "How much water you drank today" } },
+  study: { zh: "学习/阅读", en: "Study / Reading", icon: "📖", hint: { zh: "学习与阅读合并计算", en: "Study and reading count together" } },
+};
+
+export const UNIT: Record<string, Bi> = {
+  min: { zh: "分钟", en: "min" },
+  mL: { zh: "毫升", en: "mL" },
+  h: { zh: "小时", en: "h" },
+  "": { zh: "", en: "" },
+};
+
+export const DECORATION: Record<string, Bi> = {
+  bamboo: { zh: "青竹", en: "Green Bamboo" },
+  peach: { zh: "桃花树", en: "Peach Blossom Tree" },
+  peony: { zh: "牡丹花圃", en: "Peony Bed" },
+  spring: { zh: "灵泉小池", en: "Spirit Spring Pond" },
+};
+
+export const REALM: Record<string, Bi> = {
+  qi_refining: { zh: "练气期", en: "Qi Refining" },
+  foundation: { zh: "筑基期", en: "Foundation" },
+  golden_core: { zh: "金丹期", en: "Golden Core" },
+  nascent_soul: { zh: "元婴期", en: "Nascent Soul" },
+  spirit_severing: { zh: "化神期", en: "Spirit Severing" },
+};
+
+export const NAV: { path: string; label: Bi; icon: string }[] = [
+  { path: "/", label: { zh: "仙府", en: "Sect" }, icon: "⛩️" },
+  { path: "/practice", label: { zh: "每日修行", en: "Practice" }, icon: "🧘" },
+  { path: "/pet", label: { zh: "灵宠", en: "Fox" }, icon: "🦊" },
+  { path: "/garden", label: { zh: "灵植园", en: "Garden" }, icon: "🌸" },
+  { path: "/friends", label: { zh: "仙友", en: "Friends" }, icon: "🤝" },
+];
+
+export const PET_LINES: Record<PetMood, Bi[]> = {
+  welcome: [
+    { zh: "道友早安！今天想从哪一项修行开始？", en: "Good day, fellow cultivator! Where shall we begin today?" },
+    { zh: "新的一天，灵气正盛。随时记录都可以哦。", en: "A new day, the qi is fresh. Log whenever you're ready." },
+  ],
+  reminder: [
+    { zh: "今天已经有进展啦！还有几项可以慢慢来。", en: "You've already made progress! The rest can come at your own pace." },
+    { zh: "不急不急，想到了就来记一笔。", en: "No rush — jot it down whenever you remember." },
+  ],
+  celebrate: [
+    { zh: "好耶！灵气在聚灵阵里闪闪发光～", en: "Yay! The array is sparkling with fresh qi~" },
+    { zh: "修为又精进了一步，小狐为你骄傲！", en: "Another step forward. The little fox is proud of you!" },
+  ],
+  rest: [
+    { zh: "今日修行圆满，好好休息吧。", en: "Today's practice is complete. Time to rest well." },
+    { zh: "功课都做完了，一起看看月亮吧。", en: "All done for today. Let's watch the moon together." },
+  ],
+};
+
+/** Daily proverb from the fox (an extra idea): rotates by date. */
+export const PROVERBS: Bi[] = [
+  { zh: "千里之行，始于足下。", en: "A journey of a thousand li begins beneath one's feet." },
+  { zh: "学而时习之，不亦说乎？", en: "To learn and practise it in time — is that not a joy?" },
+  { zh: "水滴石穿，非一日之功。", en: "Dripping water wears through stone, but not in a day." },
+  { zh: "饮水思源。", en: "When you drink water, remember its source." },
+  { zh: "日出而作，日入而息。", en: "Work at sunrise, rest at sunset." },
+  { zh: "不积跬步，无以至千里。", en: "Without small steps, there is no thousand-li journey." },
+  { zh: "读书破万卷，下笔如有神。", en: "Read ten thousand books and your brush will flow." },
+  { zh: "流水不腐，户枢不蠹。", en: "Running water never stales; a used hinge never rusts." },
+  { zh: "宁静致远。", en: "Tranquility carries you far." },
+  { zh: "知足者常乐。", en: "Contentment brings lasting joy." },
+  { zh: "温故而知新。", en: "Review the old to understand the new." },
+  { zh: "一张一弛，文武之道。", en: "Tension and rest in turn — the way of balance." },
+];
+
+export const ERRORS: Record<ErrorCode, Bi> = {
+  not_signed_in: { zh: "请先登录", en: "Please sign in first" },
+  username_invalid: { zh: "道号需 3–20 个字（字母、数字、汉字或下划线）", en: "Username must be 3–20 letters, digits, CJK or _" },
+  username_taken: { zh: "此道号已被使用", en: "That username is taken" },
+  password_short: { zh: "密码至少 6 位", en: "Password must be at least 6 characters" },
+  bad_credentials: { zh: "道号或密码不正确", en: "Wrong username or password" },
+  invalid_input: { zh: "输入无效", en: "Invalid input" },
+  insufficient: { zh: "资源不足", en: "Not enough resources" },
+  max_level: { zh: "已达最高等级", en: "Already at max level" },
+  hall_cap: { zh: "需先升级宗门大殿", en: "Upgrade the Sect Hall first" },
+  not_upgradable: { zh: "此建筑不可升级", en: "This building can't be upgraded" },
+  slot_taken: { zh: "该位置已有布置", en: "That spot is already taken" },
+  slot_invalid: { zh: "位置无效", en: "Invalid spot" },
+  not_found: { zh: "未找到", en: "Not found" },
+  self_request: { zh: "不能添加自己为仙友", en: "You can't befriend yourself" },
+  already_friends: { zh: "已经是仙友了", en: "Already friends" },
+  already_requested: { zh: "已发送过申请", en: "Request already sent" },
+  incoming_exists: { zh: "对方已向你发出申请，请在申请列表中接受", en: "They already sent you a request — accept it below" },
+  not_friends: { zh: "仅仙友可见", en: "Visible to friends only" },
+  already_blessed: { zh: "今天已经送过祝福了", en: "Already blessed today" },
+  unknown: { zh: "出错了，请重试", en: "Something went wrong, please retry" },
+};
+
+export function errorText(e: unknown): Bi {
+  const code = (e as { code?: ErrorCode })?.code;
+  return (code && ERRORS[code]) || ERRORS.unknown;
+}
+
+export function bi(b: Bi): string {
+  return `${b.zh} · ${b.en}`;
+}

@@ -1,0 +1,102 @@
+import type {
+  BuildingType,
+  Category,
+  FriendRequestView,
+  FriendView,
+  GameState,
+  Goals,
+  LeaderboardRow,
+  PlacedDecoration,
+  PublicSect,
+  RecordResult,
+} from "../game/types";
+
+export type ErrorCode =
+  | "not_signed_in"
+  | "username_invalid"
+  | "username_taken"
+  | "password_short"
+  | "bad_credentials"
+  | "invalid_input"
+  | "insufficient"
+  | "max_level"
+  | "hall_cap"
+  | "not_upgradable"
+  | "slot_taken"
+  | "slot_invalid"
+  | "not_found"
+  | "self_request"
+  | "already_friends"
+  | "already_requested"
+  | "incoming_exists"
+  | "not_friends"
+  | "already_blessed"
+  | "unknown";
+
+export class GameError extends Error {
+  constructor(public code: ErrorCode, message?: string) {
+    super(message ?? code);
+    this.name = "GameError";
+  }
+}
+
+export interface SaveRecordInput {
+  requestId: string;
+  category: Category;
+  /** "add" for cumulative quick buttons, "set" for sleep hours / diet. */
+  mode: "add" | "set";
+  amount: number;
+}
+
+export interface UserSearchResult {
+  userId: string;
+  username: string;
+  relation: "none" | "friend" | "outgoing" | "incoming";
+}
+
+/**
+ * Every method mirrors one server-side operation from the handoff doc (§6).
+ * The UI only talks to this interface; balances, levels and scores are never
+ * written by the client directly.
+ */
+export interface Backend {
+  readonly kind: "local" | "supabase";
+  currentUserId(): string | null;
+  signUp(username: string, password: string, timezone: string): Promise<void>;
+  signIn(username: string, password: string): Promise<void>;
+  signOut(): Promise<void>;
+
+  getState(): Promise<GameState>;
+  saveDailyRecord(input: SaveRecordInput): Promise<RecordResult>;
+  claimBuildingRewards(requestId: string, building: "mine" | "array"): Promise<{ claimed: number }>;
+  upgradeBuilding(requestId: string, building: BuildingType): Promise<{ level: number }>;
+  setGoals(goals: Goals): Promise<{ effectiveDate: string }>;
+
+  buyDecoration(requestId: string, itemId: string): Promise<PlacedDecoration>;
+  placeDecoration(decorationId: string, slot: number | null): Promise<void>;
+
+  searchUsers(query: string): Promise<UserSearchResult[]>;
+  sendFriendRequest(userId: string): Promise<void>;
+  respondFriendRequest(requestId: string, accept: boolean): Promise<void>;
+  listFriends(): Promise<{ friends: FriendView[]; requests: FriendRequestView[] }>;
+  getFriendLeaderboard(): Promise<{ weekStart: string; rows: LeaderboardRow[] }>;
+  getPublicSect(userId: string): Promise<PublicSect>;
+  sendBlessing(userId: string): Promise<void>;
+
+  exportMyData(): Promise<unknown>;
+  deleteAccount(password: string): Promise<void>;
+
+  /** Called when data changes in another tab. */
+  subscribe(cb: () => void): () => void;
+
+  /** Local-mode helpers for demos and grading. */
+  demo?: {
+    advanceDays(days: number): Promise<void>;
+    createDemoFriend(): Promise<string>;
+  };
+}
+
+export function newRequestId(): string {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
+  return Math.random().toString(36).slice(2) + Date.now().toString(36);
+}

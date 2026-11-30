@@ -1,1 +1,72 @@
-# final-project
+# 万道仙宗 · Immortal Life
+
+A xianxia-themed (国风修仙) habit game for the web. Log six everyday habits — meals, exercise, time outdoors, sleep, water and study/reading — and they become Spirit Stones, Qi and Scholar's Heart. Claim them from buildings in your isometric sect, upgrade the buildings, plant a garden, keep a little spirit fox company, and compare weekly points with friends.
+
+> **No servers, no API keys, nothing to pay for.** The whole app is static HTML/JS. Accounts and records are saved in your browser's `localStorage`.
+
+## What you need
+
+| Tool | Version | Check with |
+|---|---|---|
+| [Node.js](https://nodejs.org/) (includes `npm`) | 18 or newer (20 or 22 recommended) | `node -v` |
+| Git | any | `git --version` |
+
+That's all. No database, no accounts on any service.
+
+## Run it
+
+```bash
+git clone https://github.com/yangyangzhao0911/final-project.git
+```
+
+```bash
+cd final-project
+```
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Then open the address it prints (usually **http://localhost:5173**) in your browser. Stop the server with `Ctrl+C`.
+
+## Other commands
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the development server with hot reload |
+| `npm test` | Run the unit tests (game rules + storage/backend logic) |
+| `npm run typecheck` | Type-check all TypeScript |
+| `npm run build` | Type-check and build the production site into `dist/` |
+| `npm run preview` | Serve the built `dist/` folder at http://localhost:4173 |
+
+The built `dist/` folder is plain static files that work from any static host (it uses hash URLs like `/#/garden`, so no server rewrites are needed).
+
+## Try the full demo in 2 minutes
+
+1. **Sign up** as `alice` (any password of 6+ characters).
+2. Open **每日修行 Practice** and tap a few quick buttons (+10 min exercise, +500 mL water, “I ate today”, sleep → Save, +30 min study).
+3. Go back to **仙府 Sect**. The Spirit Stone Mine and Qi Array show red `+N` badges. Tap a building → **Claim** → **Upgrade**.
+4. Open **灵植园 Garden**, buy Green Bamboo (20 📜), then tap a numbered spot on the map to place it.
+5. Tap your avatar (top right) → **Demo tools**:
+   - **Sample friend** adds a bot friend so the leaderboard has someone on it.
+   - **Next day** moves the simulated clock forward, so you can test “goals start tomorrow” and daily limits.
+6. For two real accounts: sign out, sign up as `bob`, search for `alice` on **仙友 Friends** and send a request; sign back in as alice and accept it.
+
+## Good to know
+
+- **Data stays on this device.** Each browser keeps its own data. Friends have to be accounts created in the same browser, and clearing site data erases everything. Use avatar → **Export** to download a JSON backup.
+- **Not secure storage.** Passwords are salted and hashed, but anyone with access to the browser can edit `localStorage`. This is a class project, not a medical or production app.
+- **Not health advice.** Goals and rewards are game settings. Rewards are capped and never encourage extremes (more water, sleep or sun beyond your goal earns nothing extra).
+
+## Project docs
+
+- [`HANDOFF.md`](HANDOFF.md) — architecture, game rules, how to add features, idea backlog, and the working agreement for AI coding assistants (Claude Code and Codex).
+- [`docs/original-handoff-v1.md`](docs/original-handoff-v1.md) — the original product requirements (Chinese).
+
+## Tech
+
+React 18 · TypeScript · Vite · Tailwind CSS · Vitest. All art is hand-drawn inline SVG; no image assets or external fonts.

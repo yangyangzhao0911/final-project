@@ -1,0 +1,179 @@
+/**
+ * Pure game rules — no I/O. Every number here comes from the handoff doc
+ * (§3 rewards, §4 economy, §5 decorations/leaderboard) and is mirrored in
+ * supabase/migrations/001_schema.sql so both backends agree.
+ */
+import type { Balances, BuildingType, Category, DailyScore, DayRecord, Goals, Resource } from "./types";
+
+export const SCALE = 100; // internal centi-units for pending storage
+
+export interface CategoryRule {
+  resource: Resource;
+  cap: number;
+  kind: "ratio" | "once";
+  destination: "mine" | "array" | "wallet";
+  unit: string;
+  quick: number[];
+  defaultGoal: number;
+  /** Upper bound for a single day's cumulative value (sanity limit, not a target). */
+  maxValue: number;
+}
+
+export const CATEGORIES: Category[] = ["diet", "exercise", "outdoor", "sleep", "water", "study"];
+export const WELLNESS: Category[] = ["diet", "exercise", "outdoor", "sleep", "water"];
+
+export const CATEGORY_RULES: Record<Category, CategoryRule> = {
+  diet: { resource: "qi", cap: 20, kind: "once", destination: "array", unit: "", quick: [1], defaultGoal: 1, maxValue: 1 },
+  exercise: { resource: "stone", cap: 30, kind: "ratio", destination: "mine", unit: "min", quick: [5, 10, 30], defaultGoal: 30, maxValue: 600 },
+  outdoor: { resource: "qi", cap: 15, kind: "ratio", destination: "array", unit: "min", quick: [5, 10, 15], defaultGoal: 15, maxValue: 600 },
+  sleep: { resource: "qi", cap: 25, kind: "once", destination: "array", unit: "h", quick: [], defaultGoal: 8, maxValue: 16 },
+  water: { resource: "stone", cap: 20, kind: "ratio", destination: "mine", unit: "mL", quick: [250, 500], defaultGoal: 2000, maxValue: 6000 },
+  study: { resource: "wen", cap: 30, kind: "ratio", destination: "wallet", unit: "min", quick: [15, 30], defaultGoal: 60, maxValue: 960 },
+};
+
+/** Goals users may set: bounded so nobody is nudged toward extremes. */
+export const GOAL_LIMITS: Record<Category, [number, number]> = {
+  diet: [1, 1],
+  exercise: [10, 120],
+  outdoor: [5, 60],
+  sleep: [6, 10],
+  water: [1000, 3000],
+  study: [15, 240],
+};
+
+export const DEFAULT_GOALS: Goals = Object.fromEntries(
+  CATEGORIES.map((c) => [c, CATEGORY_RULES[c].defaultGoal]),
+) as Goals;
+
+export const START_BALANCES: Balances = { stone: 150, qi: 100, wen: 0 };
+export const MAX_LEVEL = 4;
+
+/** Bonus % on future rewards for mine / array at each level (index = level). */
+export const LEVEL_BONUS_PCT = [0, 0, 10, 20, 30];
+
+/** Cost to go from level L to L+1, keyed by current level. */
+export const UPGRADE_COSTS: Record<BuildingType, Record<number, { stone: number; qi: number }>> = {
+  hall: { 1: { stone: 160, qi: 80 }, 2: { stone: 350, qi: 200 }, 3: { stone: 550, qi: 350 } },
+  mine: { 1: { stone: 100, qi: 0 }, 2: { stone: 220, qi: 80 }, 3: { stone: 400, qi: 180 } },
+  array: { 1: { stone: 100, qi: 30 }, 2: { stone: 220, qi: 100 }, 3: { stone: 400, qi: 220 } },
+};
+
+export interface DecorationItem {
+  id: string;
+  cost: number;
+}
+export const DECORATION_CATALOG: DecorationItem[] = [
+  { id: "bamboo", cost: 20 },
+  { id: "peach", cost: 50 },
+  { id: "peony", cost: 80 },
+  { id: "spring", cost: 120 },
+];
+export const SLOT_COUNT = 6;
+
+/** Cosmetic cultivation titles from lifetime practice points (idea beyond the doc; no gameplay effect). */
+export const REALMS: { id: string; min: number }[] = [
+  { id: "qi_refining", min: 0 },
+  { id: "foundation", min: 300 },
+  { id: "golden_core", min: 1000 },
+  { id: "nascent_soul", min: 2500 },
+  { id: "spirit_severing", min: 5000 },
+];
+
+export function realmFor(points: number): string {
+  let r = REALMS[0].id;
+  for (const realm of REALMS) if (points >= realm.min) r = realm.id;
+  return r;
+}
+
+/** The fox grows one tail per realm reached (cosmetic, 1–5). */
+export function tailsFor(realm: string): number {
+  return Math.max(1, REALMS.findIndex((r) => r.id === realm) + 1);
+}
+
+export function clampGoal(category: Category, value: number): number {
+  const [lo, hi] = GOAL_LIMITS[category];
+  if (!Number.isFinite(value)) return CATEGORY_RULES[category].defaultGoal;
+  return Math.min(hi, Math.max(lo, Math.round(value)));
+}
+
+/** base_reward = floor(cap × min(value / goal, 1)); "once" categories pay the full cap when recorded. */
+export function baseReward(category: Category, value: number, goal: number): number {
+  const rule = CATEGORY_RULES[category];
+  if (value <= 0) return 0;
+  if (rule.kind === "once") return rule.cap;
+  const g = Math.max(1, goal);
+  return Math.floor(rule.cap * Math.min(value / g, 1));
+}
+
+/** Only progress above the day's credited high-water mark pays out. */
+export function rewardIncrement(prevCreditedBase: number, newBase: number): number {
+  return Math.max(0, newBase - prevCreditedBase);
+}
+
+export function bonusPct(building: BuildingType, level: number): number {
+  if (building === "hall") return 0;
+  return LEVEL_BONUS_PCT[Math.min(Math.max(level, 1), MAX_LEVEL)];
+}
+
+/** Actual increment in centi-units: base × (1 + bonus). Integer math, no rounding drift. */
+export function scaledGain(baseIncrement: number, bonus: number): number {
+  return baseIncrement * (100 + bonus);
+}
+
+export function upgradeCost(building: BuildingType, level: number) {
+  return level >= MAX_LEVEL ? null : UPGRADE_COSTS[building][level];
+}
+
+export type UpgradeBlock = "max_level" | "hall_cap" | "insufficient";
+
+/** Other buildings may be at most hall level + 1. */
+export function upgradeBlock(
+  building: BuildingType,
+  levels: Record<BuildingType, number>,
+  balances: Balances,
+): UpgradeBlock | null {
+  const level = levels[building];
+  const cost = upgradeCost(building, level);
+  if (!cost) return "max_level";
+  if (building !== "hall" && level + 1 > levels.hall + 1) return "hall_cap";
+  if (balances.stone < cost.stone || balances.qi < cost.qi) return "insufficient";
+  return null;
+}
+
+/** Leaderboard points: each wellness category ≤10 (≤50/day), study ≤10. Ratio of personal goal, never absolute amounts. */
+export function categoryScore(category: Category, value: number, goal: number): number {
+  if (value <= 0) return 0;
+  if (CATEGORY_RULES[category].kind === "once") return 10;
+  return Math.floor(10 * Math.min(value / Math.max(1, goal), 1));
+}
+
+export function dailyScore(records: Partial<Record<Category, DayRecord>>, goals: Goals): DailyScore {
+  let wellness = 0;
+  for (const c of WELLNESS) wellness += categoryScore(c, records[c]?.value ?? 0, goals[c]);
+  const study = categoryScore("study", records.study?.value ?? 0, goals.study);
+  return { wellness, study };
+}
+
+/** Sect development points: a snapshot of what the player has built. */
+export function sectScore(levels: Record<BuildingType, number>, placedDecorations: number): number {
+  return (levels.hall + levels.mine + levels.array - 3) * 20 + placedDecorations * 5;
+}
+
+export type PetMood = "welcome" | "reminder" | "celebrate" | "rest";
+
+/** The fox never scolds: missing items are framed as gentle invitations. */
+export function petMood(
+  records: Partial<Record<Category, DayRecord>>,
+  goals: Goals,
+  justRecorded: boolean,
+): PetMood {
+  const logged = CATEGORIES.filter((c) => (records[c]?.value ?? 0) > 0);
+  const complete = CATEGORIES.every((c) => {
+    const v = records[c]?.value ?? 0;
+    return CATEGORY_RULES[c].kind === "once" ? v > 0 : v >= goals[c];
+  });
+  if (complete) return "rest";
+  if (justRecorded) return "celebrate";
+  if (logged.length === 0) return "welcome";
+  return "reminder";
+}
