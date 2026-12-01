@@ -33,6 +33,9 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
         </span>
         <div>
           <div className="text-lg font-bold">{state.user.username}</div>
+          <div className="text-sm font-semibold text-jade-700">
+            {state.sectName} · 🦊 {state.foxName}
+          </div>
           <div className="text-sm text-ink-700">
             <L t={REALM[state.realm]} /> · {state.lifetimePoints} pts
           </div>

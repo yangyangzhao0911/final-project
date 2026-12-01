@@ -42,6 +42,12 @@ export interface WorldMapProps {
   /** Overlays (HUD chips, buttons) drawn on top of the map. */
   children?: ReactNode;
   showControls?: boolean;
+  /** Background mode: no gestures, no controls, not focusable. */
+  still?: boolean;
+  /** Pulse a ring and bouncing arrow over this place (tutorial). */
+  highlight?: PlaceId;
+  /** Re-centre the camera on this place whenever it changes. */
+  flyTo?: PlaceId;
 }
 
 interface Cam {
@@ -79,7 +85,8 @@ function focusCam(focus: WorldMapProps["focus"], size: { w: number; h: number })
 }
 
 export function WorldMap(props: WorldMapProps) {
-  const { time = "day", cameraKey, focus = "hall", className = "", title, children, showControls = true } = props;
+  const { time = "day", cameraKey, focus = "hall", className = "", title, children, still = false, highlight, flyTo } = props;
+  const showControls = (props.showControls ?? true) && !still;
   const ref = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [cam, setCam] = useState<Cam | null>(null);
@@ -230,9 +237,16 @@ export function WorldMap(props: WorldMapProps) {
     }
   };
 
+  // tutorial / deep links: glide to a place
+  useEffect(() => {
+    if (!flyTo || !size.w) return;
+    const [x, y] = placeCenter(PLACE_BY_ID[flyTo]);
+    setCam((c) => clamp({ x, y, z: c?.z ?? 0.9 }));
+  }, [flyTo, size.w, size.h, clamp]);
+
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || still) return;
     const wheel = (e: WheelEvent) => {
       if ((e.target as Element).closest("[data-map-ui]")) return;
       e.preventDefault();
@@ -241,7 +255,7 @@ export function WorldMap(props: WorldMapProps) {
     };
     el.addEventListener("wheel", wheel, { passive: false });
     return () => el.removeEventListener("wheel", wheel);
-  }, [zoomAt]);
+  }, [zoomAt, still]);
 
   const onClickCapture = (e: React.MouseEvent) => {
     if (gesture.current.suppress) {
@@ -286,10 +300,12 @@ export function WorldMap(props: WorldMapProps) {
         upgradable={props.upgradable}
         onSelect={onSelect ? select : undefined}
         slotMode={props.slotMode}
+        highlight={highlight}
+        labels={!still}
       />
     ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [props.levels.hall, props.levels.mine, props.levels.array, JSON.stringify(props.decorations), JSON.stringify(props.pending), time, JSON.stringify(props.logged), JSON.stringify(props.upgradable), !!onSelect, select, props.slotMode],
+    [props.levels.hall, props.levels.mine, props.levels.array, JSON.stringify(props.decorations), JSON.stringify(props.pending), time, JSON.stringify(props.logged), JSON.stringify(props.upgradable), !!onSelect, select, props.slotMode, highlight, still],
   );
 
   const viewBox = cam && size.w ? (() => {
@@ -302,12 +318,13 @@ export function WorldMap(props: WorldMapProps) {
     <div
       ref={ref}
       className={`relative select-none overflow-hidden outline-none ${className}`}
-      style={{ background: SKY[time], touchAction: "none", cursor: "grab" }}
-      onPointerDown={onPointerDown}
+      style={{ background: SKY[time], touchAction: still ? "auto" : "none", cursor: still ? "default" : "grab" }}
+      onPointerDown={still ? undefined : onPointerDown}
       onClickCapture={onClickCapture}
-      onKeyDown={onKeyDown}
-      tabIndex={0}
-      aria-label={`${title ?? "Sect map (宗门)"} — drag to explore, + and − to zoom`}
+      onKeyDown={still ? undefined : onKeyDown}
+      tabIndex={still ? -1 : 0}
+      aria-hidden={still || undefined}
+      aria-label={still ? undefined : `${title ?? "Sect map (宗门)"} — drag to explore, + and − to zoom`}
       data-world-map
     >
       {size.w > 0 && (
@@ -431,7 +448,9 @@ const World = memo(function World({
   upgradable = [],
   onSelect,
   slotMode,
-}: Omit<WorldMapProps, "focus" | "cameraKey" | "className" | "title" | "children" | "showControls"> & { time: TimeOfDay }) {
+  highlight,
+  labels = true,
+}: Omit<WorldMapProps, "focus" | "cameraKey" | "className" | "title" | "children" | "showControls" | "still" | "flyTo"> & { time: TimeOfDay; labels?: boolean }) {
   const night = time === "night";
   const interactive = !!onSelect && !slotMode;
   const locked = (p: PlaceDef) => (p.unlockHall ?? 0) > levels.hall;
@@ -539,12 +558,14 @@ const World = memo(function World({
           sparkle={!!p.habit && !logged[p.habit] && !locked(p)}
           upgrade={upgradable.includes(p.id)}
           onClick={interactive ? () => onSelect?.(p.id) : undefined}
-          hidden={!!slotMode}
+          hidden={!!slotMode || !labels}
         />
       ))}
 
+      {highlight && !slotMode && <Highlight p={PLACE_BY_ID[highlight]} />}
+
       {(["mine", "array"] as const).map((b) =>
-        (pending[b] ?? 0) > 0 && !slotMode ? <PendingBadge key={b} p={PLACE_BY_ID[b]} amount={pending[b]!} /> : null,
+        (pending[b] ?? 0) > 0 && !slotMode && labels ? <PendingBadge key={b} p={PLACE_BY_ID[b]} amount={pending[b]!} /> : null,
       )}
 
       {slotMode &&
@@ -629,6 +650,21 @@ function Plaque({
           </text>
         </g>
       )}
+    </g>
+  );
+}
+
+/** Tutorial pointer: a pulsing gold ring on the ground and a bouncing arrow above. */
+function Highlight({ p }: { p: PlaceDef }) {
+  const [x, y] = p.anchor;
+  const top = y - p.width * (p.tall ?? 0.95) - 130;
+  return (
+    <g pointerEvents="none" data-highlight={p.id}>
+      <ellipse cx={x} cy={y - p.width * 0.12} rx={p.width * 0.55} ry={p.width * 0.26} fill="none" stroke="#ffd54a" strokeWidth={14} className="pulse" />
+      <ellipse cx={x} cy={y - p.width * 0.12} rx={p.width * 0.55} ry={p.width * 0.26} fill="none" stroke={INK} strokeWidth={4} strokeDasharray="20 16" />
+      <g className="bob">
+        <path d={`M${x - 46},${top} L${x + 46},${top} L${x + 46},${top + 44} L${x + 80},${top + 44} L${x},${top + 110} L${x - 80},${top + 44} L${x - 46},${top + 44} Z`} fill="#ffd54a" stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+      </g>
     </g>
   );
 }

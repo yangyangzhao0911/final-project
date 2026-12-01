@@ -72,6 +72,8 @@ export interface PlaceDef {
   habit?: Category;
   /** Sect Hall level that clears the clouds over this place. */
   unlockHall?: number;
+  /** Visual height as a fraction of width (where pointers go); default 0.95. Flat places are low. */
+  tall?: number;
 }
 
 export const PLACES: PlaceDef[] = [
@@ -80,12 +82,12 @@ export const PLACES: PlaceDef[] = [
   { id: "treasure", name: { en: "Treasure Pavilion", zh: "珍宝阁" }, anchor: [610, 960], width: 270, art: "places/treasure-pavilion", unlockHall: 2 },
   { id: "fox", name: { en: "Fox Den", zh: "灵狐居" }, anchor: [1000, 900], width: 250, art: "places/fox-den" },
   { id: "hall", name: { en: "Sect Hall", zh: "宗门大殿" }, anchor: [1536, 930], width: 540, art: "buildings/hall" },
-  { id: "lotus", name: { en: "Lotus Lake", zh: "莲湖" }, anchor: [2560, 1100], width: 400, art: "places/lotus-lake", unlockHall: 3 },
+  { id: "lotus", name: { en: "Lotus Lake", zh: "莲湖" }, anchor: [2560, 1100], width: 400, art: "places/lotus-lake", unlockHall: 3, tall: 0.4 },
   { id: "mine", name: { en: "Spirit Stone Mine", zh: "灵石矿" }, anchor: [830, 1300], width: 380, art: "buildings/mine" },
   { id: "array", name: { en: "Qi Gathering Array", zh: "聚灵阵" }, anchor: [2250, 1300], width: 380, art: "buildings/array" },
   { id: "pier", name: { en: "Sky Ferry Pier", zh: "仙舟渡" }, anchor: [2880, 1250], width: 380, art: "places/sky-pier" },
   { id: "moon", name: { en: "Moonrest Pavilion", zh: "栖月阁" }, anchor: [480, 1430], width: 290, habit: "sleep", art: "places/moon-pavilion" },
-  { id: "training", name: { en: "Training Grounds", zh: "修炼场" }, anchor: [1536, 1445], width: 600, art: "places/training-grounds" },
+  { id: "training", name: { en: "Training Grounds", zh: "修炼场" }, anchor: [1536, 1445], width: 600, art: "places/training-grounds", tall: 0.32 },
   { id: "terrace", name: { en: "Cloud-Viewing Terrace", zh: "观云台" }, anchor: [2600, 1430], width: 290, habit: "outdoor", art: "places/cloud-terrace" },
   { id: "kitchen", name: { en: "Spirit Kitchen", zh: "灵膳房" }, anchor: [960, 1620], width: 290, habit: "diet", art: "places/kitchen" },
   { id: "garden", name: { en: "Spirit Garden", zh: "灵植园" }, anchor: [2240, 1620], width: 270, art: "places/garden-gate" },

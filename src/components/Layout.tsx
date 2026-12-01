@@ -4,6 +4,7 @@ import { APP_NAME, NAV, REALM, label } from "../i18n";
 import { useGameState } from "../state/GameContext";
 import { ResourcePill, Toasts } from "./ui";
 import { SettingsSheet } from "./SettingsSheet";
+import { TutorialGuide } from "./TutorialGuide";
 
 export function Layout({ children }: { children: ReactNode }) {
   const { state } = useGameState();
@@ -85,6 +86,7 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
       </nav>
       <SettingsSheet open={settings} onClose={() => setSettings(false)} />
+      <TutorialGuide />
     </div>
   );
 }

@@ -14,6 +14,7 @@ import type {
 export type ErrorCode =
   | "not_signed_in"
   | "username_invalid"
+  | "name_invalid"
   | "username_taken"
   | "password_short"
   | "bad_credentials"
@@ -85,6 +86,16 @@ export interface Backend {
 
   exportMyData(): Promise<unknown>;
   deleteAccount(password: string): Promise<void>;
+
+  // ---- first run (V3) ----
+  /** Name the sect and fox and set first goals (effective today). Only while not yet founded. */
+  completeFounding(input: { sectName: string; foxName: string; goals: Goals }): Promise<void>;
+  /** Move the tutorial forward (never backward). */
+  advanceTutorial(step: number): Promise<void>;
+  /** One-time Scholar's Heart gift; also finishes the tutorial. */
+  claimWelcomeGift(requestId: string): Promise<{ wen: number }>;
+  /** Mark today's Dawn Bell as seen. */
+  ringDawnBell(): Promise<void>;
 
   /** Called when data changes in another tab. */
   subscribe(cb: () => void): () => void;

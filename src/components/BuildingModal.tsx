@@ -60,7 +60,7 @@ export function BuildingModal({ building, onClose }: { building: BuildingType | 
           <div className="mb-3 text-xs text-jade-900/80">
             Current bonus on new rewards (当前加成): +{bonusPct(building, b.level)}%
           </div>
-          <Button kind="secondary" className="w-full" onClick={claim} disabled={pendingWhole <= 0}>
+          <Button kind="secondary" className={`w-full ${state.onboarding.tutorialStep === 3 && pendingWhole > 0 ? "tutorial-target" : ""}`} onClick={claim} disabled={pendingWhole <= 0}>
             {pendingWhole > 0 ? `Claim ${pendingWhole} (领取)` : "Nothing yet — go log practice (暂无可领取)"}
           </Button>
         </div>
@@ -104,7 +104,7 @@ export function BuildingModal({ building, onClose }: { building: BuildingType | 
                 {block === "insufficient" && stores && pendingWhole > 0 && " — claim first?"}
               </div>
             )}
-            <Button className="w-full" onClick={upgrade} disabled={!!block}>
+            <Button className={`w-full ${state.onboarding.tutorialStep === 4 && !block ? "tutorial-target" : ""}`} onClick={upgrade} disabled={!!block}>
               Upgrade to Lv.{b.level + 1} (升级)
             </Button>
           </>

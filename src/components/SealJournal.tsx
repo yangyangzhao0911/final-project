@@ -31,7 +31,7 @@ export function SealJournal() {
       <div className="grid grid-cols-7 gap-1.5 sm:gap-3">
         {state.weekScores.map(({ date, score }, i) => {
           const total = score.wellness + score.study;
-          const tier = total >= 60 ? 3 : total >= 30 ? 2 : total > 0 ? 1 : 0;
+          const tier = sealTier(total);
           const isToday = date === state.today;
           const future = date > state.today;
           return (
@@ -60,7 +60,12 @@ export function SealJournal() {
   );
 }
 
-function Seal({ tier, faded }: { tier: number; faded: boolean }) {
+/** Seal tier for a day's total points (wellness + study): 0 none, 1 Effort, 2 Progress, 3 Complete. */
+export function sealTier(total: number): number {
+  return total >= 60 ? 3 : total >= 30 ? 2 : total > 0 ? 1 : 0;
+}
+
+export function Seal({ tier, faded }: { tier: number; faded: boolean }) {
   const seal = SEALS[tier];
   if (tier === 0)
     return <div className={`aspect-square w-full max-w-[56px] rounded-lg border-2 border-dashed border-paper-200 ${faded ? "opacity-40" : ""}`} />;

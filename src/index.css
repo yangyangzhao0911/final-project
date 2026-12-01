@@ -81,6 +81,30 @@
 @keyframes stamp-in { from { transform: scale(1.6) rotate(-12deg); opacity: 0; } to { transform: rotate(-4deg); opacity: 1; } }
 .stamp { animation: stamp-in 0.35s ease-out both; transform: rotate(-4deg); }
 
+/* ---- opening flow (V3) ---- */
+@keyframes begin-glow { 0%, 100% { box-shadow: 0 6px 0 #3b2a20, 0 0 0 0 rgba(255, 213, 74, 0.0); } 50% { box-shadow: 0 6px 0 #3b2a20, 0 0 34px 10px rgba(255, 213, 74, 0.75); } }
+.begin-glow { animation: begin-glow 2.4s ease-in-out infinite; }
+
+@keyframes title-rise { from { transform: translateY(18px); opacity: 0; } to { transform: none; opacity: 1; } }
+.title-rise { animation: title-rise 1s ease-out both; }
+
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.fade-in { animation: fade-in 0.7s ease-out both; }
+
+/* text revealed left-to-right like a brush stroke */
+@keyframes brush { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.brush-reveal { animation: brush 1.4s ease-out both; }
+
+@keyframes petal-drift { 0% { transform: translate(0, -5vh) rotate(0deg); opacity: 0; } 10% { opacity: 0.9; } 100% { transform: translate(14vw, 110vh) rotate(320deg); opacity: 0; } }
+.petal-drift { animation: petal-drift 10s linear infinite; }
+
+@keyframes bell-swing { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(14deg); } 75% { transform: rotate(-14deg); } }
+.bell-swing { animation: bell-swing 1.6s ease-in-out 3; transform-origin: 50% 10%; }
+
+/* tutorial: pulse a gold ring around the thing to tap */
+@keyframes tutorial-ring { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 213, 74, 0); } 50% { box-shadow: 0 0 0 6px rgba(255, 213, 74, 0.95); } }
+.tutorial-target { animation: tutorial-ring 1.3s ease-in-out infinite; position: relative; z-index: 1; }
+
 /* highlight when arriving from a map place */
 @keyframes focus-flash { 0%, 100% { box-shadow: 0 0 0 0 rgba(233, 194, 90, 0); } 30%, 70% { box-shadow: 0 0 0 6px rgba(233, 194, 90, 0.9); } }
 .focus-flash { animation: focus-flash 1.2s ease-in-out 2; }

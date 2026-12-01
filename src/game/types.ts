@@ -59,6 +59,7 @@ export interface LeaderboardRow {
 
 export interface PublicSect {
   username: string;
+  sectName: string;
   realm: string;
   buildings: Record<BuildingType, number>;
   decorations: { itemId: string; slot: number }[];
@@ -80,8 +81,25 @@ export interface FriendView {
   blessedToday: boolean;
 }
 
+/** First-run progress. Accounts created before V3 count as founded and finished. */
+export interface Onboarding {
+  founded: boolean;
+  /** 0 = not started … TUTORIAL_DONE = finished (see rules.ts). */
+  tutorialStep: number;
+  giftClaimed: boolean;
+}
+
 export interface GameState {
   user: { id: string; username: string; timezone: string; createdAt: number };
+  sectName: string;
+  foxName: string;
+  onboarding: Onboarding;
+  /** First open of a new local day (after the tutorial): show the Dawn Bell. */
+  dawnBellDue: boolean;
+  yesterdayScore: DailyScore;
+  blessingsYesterday: number;
+  /** Days since the last day with any log; null if the player never logged. */
+  daysSinceLastLog: number | null;
   today: string;
   balances: Balances;
   buildings: Record<BuildingType, BuildingState>;

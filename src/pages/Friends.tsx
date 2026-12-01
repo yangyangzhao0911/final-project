@@ -244,10 +244,8 @@ export function FriendsPage() {
         {visit && (
           <div>
             <h2 className="font-serif text-xl font-black">
-              {visit.username}'s Sect{" "}
-              <span lang="zh" className="font-sans text-sm font-normal opacity-70">
-                (的宗门)
-              </span>
+              {visit.sectName}{" "}
+              <span className="font-sans text-sm font-normal opacity-70">· {visit.username}</span>
             </h2>
             <p className="mb-2 text-sm text-ink-700">
               {label(REALM[visit.realm])} · Hall Lv.{visit.buildings.hall} · Mine Lv.{visit.buildings.mine} · Array Lv.{visit.buildings.array}

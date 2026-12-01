@@ -19,6 +19,9 @@ export function PetPage() {
   return (
     <div className="grid gap-4 md:grid-cols-[1fr_1fr]">
       <Card className="flex flex-col items-center text-center">
+        <h1 className="mb-1 font-serif text-2xl font-black">
+          {state.foxName} <span lang="zh" className="font-sans text-sm font-normal text-ink-700">(小灵狐)</span>
+        </h1>
         <button onClick={() => setPoked((p) => p + 1)} aria-label="Pet the fox (摸摸小灵狐)" className="rounded-full focus-visible:outline">
           <Fox mood={tickled ? "celebrate" : mood} size={240} tails={tailsFor(state.realm)} />
         </button>

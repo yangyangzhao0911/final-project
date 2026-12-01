@@ -101,7 +101,10 @@ function PracticeCard({ category, onSave }: { category: Category; onSave: (c: Ca
   };
 
   return (
-    <Card id={`habit-${category}`} className={`relative flex flex-col ${done ? "border-jade-300" : ""}`}>
+    <Card
+      id={`habit-${category}`}
+      className={`relative flex flex-col ${done ? "border-jade-300" : ""} ${state.onboarding.tutorialStep === 2 && category === "water" ? "tutorial-target" : ""}`}
+    >
       <div className="mb-2 flex items-start gap-3">
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-paper-100 text-2xl" aria-hidden>
           <ArtIcon id={`icons/${category}`} emoji={label.icon} size="1.6em" />

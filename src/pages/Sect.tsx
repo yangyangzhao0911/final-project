@@ -4,6 +4,7 @@ import { WorldMap, timeOfDay } from "../components/map/WorldMap";
 import { PLACES, type PlaceDef, type PlaceId } from "../components/map/layout";
 import { BuildingModal } from "../components/BuildingModal";
 import { Fox } from "../components/Fox";
+import { tutorialPlace } from "../components/TutorialGuide";
 import { L, Modal } from "../components/ui";
 import { CATEGORIES, SCALE, petMood, tailsFor, upgradeBlock } from "../game/rules";
 import { solarTermFor } from "../game/solarTerms";
@@ -38,6 +39,7 @@ export function SectPage() {
   const loggedCount = CATEGORIES.filter((c) => logged[c]).length;
   const mood = petMood(state.records, state.goalsToday, Date.now() - lastRecordAt < 60_000);
   const line = pickByDate(PET_LINES[mood], state.today);
+  const tutorialTarget = state.onboarding.tutorialStep < 6 ? tutorialPlace(state.onboarding.tutorialStep, pending) : undefined;
 
   const select = (id: PlaceId) => {
     setPlacesOpen(false);
@@ -75,6 +77,8 @@ export function SectPage() {
         onSelect={select}
         focus="hall"
         cameraKey="sect"
+        highlight={tutorialTarget}
+        flyTo={tutorialTarget}
         title={`${state.user.username}'s sect`}
       >
         {/* top-left: season + today's progress */}
@@ -95,15 +99,16 @@ export function SectPage() {
 
         {/* top-right: who and what realm */}
         <div className="absolute right-3 top-3 hidden rounded-full border-2 border-[#3b2a20] bg-paper-50/95 px-3 py-1 text-xs font-bold shadow-md sm:block">
-          {state.user.username} · <L t={REALM[state.realm]} />
+          {state.sectName} · <L t={REALM[state.realm]} />
         </div>
 
         {/* bottom-left: the fox and its line */}
-        <Link to="/pet" className="absolute bottom-3 left-3 flex max-w-[calc(100%-5.5rem)] items-end gap-1">
+        <Link to="/pet" className={`absolute bottom-3 left-3 max-w-[calc(100%-5.5rem)] items-end gap-1 ${tutorialTarget ? "hidden" : "flex"}`}>
           <span className="shrink-0">
             <Fox mood={mood} size={64} tails={tailsFor(state.realm)} />
           </span>
           <span className="mb-3 max-w-[190px] rounded-2xl border-2 border-[#3b2a20] bg-white/95 px-3 py-2 text-[11px] leading-snug shadow-md sm:max-w-[240px] sm:text-xs">
+            <span className="block font-serif font-bold">{state.foxName}</span>
             <L block t={line} zhClassName="hidden text-ink-700 sm:block" />
             {state.blessingsToday > 0 && <span className="mt-1 block text-cinnabar-600">🌸 {state.blessingsToday} blessing(s) today</span>}
           </span>

@@ -13,6 +13,15 @@ import {
   REALM,
   RESOURCE,
   UNIT,
+  PROLOGUE,
+  SECT_NAME_SUGGESTIONS,
+  FOX_NAME_SUGGESTIONS,
+  TUTORIAL,
+  TUTORIAL_STUDY_TIP,
+  DAWN_BELL,
+  ENTER_SECT,
+  WELCOME_BACK,
+  BEGIN,
   label,
   type Bi,
 } from "../src/i18n";
@@ -48,6 +57,11 @@ describe("English (中文) labels", () => {
       ...Object.entries(PET_LINES).flatMap(([k, lines]) => lines.map((l, i) => [`${k}.${i}`, l] as [string, Bi])),
       ...PROVERBS.map((p, i) => [`proverb.${i}`, p] as [string, Bi]),
       ...SOLAR_TERMS.map((t) => [t.en, { en: t.tipEn, zh: t.tipZh }] as [string, Bi]),
+      ...PROLOGUE.map((p, i) => [`prologue.${i}`, p.line] as [string, Bi]),
+      ...SECT_NAME_SUGGESTIONS.map((b) => [`sect:${b.en}`, b] as [string, Bi]),
+      ...FOX_NAME_SUGGESTIONS.map((b) => [`fox:${b.en}`, b] as [string, Bi]),
+      ...Object.entries(TUTORIAL).map(([k, b]) => [`tutorial.${k}`, b] as [string, Bi]),
+      ...([["studyTip", TUTORIAL_STUDY_TIP], ["dawn", DAWN_BELL], ["enter", ENTER_SECT], ["welcomeBack", WELCOME_BACK], ["begin", BEGIN]] as [string, Bi][]),
     ];
     for (const [key, b] of all) {
       expect(b.en.trim(), `${key} is missing English`).not.toBe("");

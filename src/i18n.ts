@@ -108,10 +108,62 @@ export const PROVERBS: Bi[] = [
   { zh: "一张一弛，文武之道。", en: "Tension and rest in turn — the way of balance." },
 ];
 
+// ---------------------------------------------------------------- first run (V3)
+
+export const BEGIN: Bi = { en: "Begin", zh: "启程" };
+
+/** Prologue panels: art key + one line each. */
+export const PROLOGUE: { art: string; line: Bi }[] = [
+  {
+    art: "prologue/1-ruins",
+    line: { en: "High above the sea of clouds stands an old sect. Its halls have long been quiet.", zh: "云海之上，有一座沉睡已久的仙宗。" },
+  },
+  {
+    art: "prologue/2-fox-finds-you",
+    line: { en: "A little fox spirit finds you. “Every day you care for yourself, the sect wakes a little more.”", zh: "一只小灵狐找到了你：“你每照顾好自己一天，仙宗就苏醒一分。”" },
+  },
+  {
+    art: "prologue/3-sect-awakens",
+    line: { en: "A single lantern begins to glow. Your journey starts here.", zh: "一盏灯笼亮了起来。你的修行之路，由此开始。" },
+  },
+];
+
+export const SECT_NAME_SUGGESTIONS: Bi[] = [
+  { en: "Azure Cloud Sect", zh: "青云宗" },
+  { en: "Peach Spring Sect", zh: "桃源宗" },
+  { en: "Moonlit Pine Sect", zh: "月松宗" },
+  { en: "Jade Lotus Sect", zh: "玉莲宗" },
+];
+
+export const FOX_NAME_SUGGESTIONS: Bi[] = [
+  { en: "Mochi", zh: "麻薯" },
+  { en: "Tangyuan", zh: "汤圆" },
+  { en: "Ember", zh: "小焰" },
+  { en: "Maple", zh: "小枫" },
+];
+
+/** Tutorial lines; {fox} and {sect} are replaced with the player's names. */
+export const TUTORIAL: Record<number, Bi> = {
+  1: { en: "Welcome to {sect}! Tap the Training Grounds in the middle to begin your practice.", zh: "欢迎来到{sect}！点击中央的修炼场开始修行。" },
+  2: { en: "Log any habit — try +250 mL at the Water card. Rewards fly to your buildings.", zh: "记录任意一项——试试饮水 +250 毫升。奖励会飞进你的建筑。" },
+  3: { en: "Rewards are waiting in your building. Return to the sect and tap it to collect!", zh: "奖励已在建筑中等候。回到宗门，点击建筑领取！" },
+  4: { en: "Now make it stronger: tap Upgrade. Upgrades boost all future rewards.", zh: "现在升级它吧：点击“升级”。升级会提高之后的奖励。" },
+  5: { en: "Well done! Here's a welcome gift of 30 Scholar's Heart. Study earns more — let's plant something.", zh: "做得好！送你 30 文心作为见面礼。学习还能赚更多——去种点花木吧。" },
+};
+export const TUTORIAL_STUDY_TIP: Bi = {
+  en: "Study fills your wallet directly. Try Water or Exercise to fill the Mine.",
+  zh: "学习的奖励直接进入背包。试试饮水或运动来充实灵石矿。",
+};
+
+export const DAWN_BELL: Bi = { en: "Dawn Bell", zh: "晨钟" };
+export const ENTER_SECT: Bi = { en: "Enter the Sect", zh: "入宗" };
+export const WELCOME_BACK: Bi = { en: "Welcome back! The sect kept your place warm.", zh: "欢迎回来！宗门一直为你留着位置。" };
+
 export const ERRORS: Record<ErrorCode, Bi> = {
   not_signed_in: { zh: "请先登录", en: "Please sign in first" },
   username_invalid: { zh: "道号需 3–20 个字（字母、数字、汉字或下划线）", en: "Username must be 3–20 letters, digits, CJK or _" },
   username_taken: { zh: "此道号已被使用", en: "That username is taken" },
+  name_invalid: { zh: "名字需 1–24 个字", en: "Names need 1–24 characters" },
   password_short: { zh: "密码至少 6 位", en: "Password must be at least 6 characters" },
   bad_credentials: { zh: "道号或密码不正确", en: "Wrong username or password" },
   invalid_input: { zh: "输入无效", en: "Invalid input" },

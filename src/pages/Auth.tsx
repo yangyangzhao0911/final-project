@@ -8,7 +8,7 @@ import { Button, L, Toasts } from "../components/ui";
 const PREVIEW_LEVELS = { hall: 4, mine: 3, array: 3 };
 const PREVIEW_DECOR = { 1: "peach", 2: "bamboo", 3: "spring", 4: "peony", 5: "bamboo", 6: "peach" };
 
-export function AuthPage() {
+export function AuthPage({ onReplayStory }: { onReplayStory?: () => void }) {
   const { backend, refresh } = useGame();
   const [mode, setMode] = useState<"signin" | "signup">("signup");
   const [username, setUsername] = useState("");
@@ -80,6 +80,14 @@ export function AuthPage() {
         </div>
 
         <form onSubmit={submit} className="rounded-3xl border border-paper-200 bg-paper-50 p-6 shadow-sm">
+          {mode === "signup" && (
+            <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-ink-700" aria-label="Step 1 of 4">
+              {[1, 2, 3, 4].map((s) => (
+                <span key={s} className={`h-2 flex-1 rounded-full ${s === 1 ? "bg-cinnabar-500" : "bg-paper-200"}`} />
+              ))}
+              <span className="whitespace-nowrap">Step 1 of 4</span>
+            </div>
+          )}
           <div className="mb-5 grid grid-cols-2 rounded-xl bg-paper-200 p-1 text-sm font-semibold">
             {(["signup", "signin"] as const).map((m) => (
               <button
@@ -114,12 +122,17 @@ export function AuthPage() {
             </div>
           )}
           <Button type="submit" className="w-full" disabled={busy}>
-            {mode === "signup" ? "Found my sect (开宗立派)" : "Enter the sect (进入宗门)"}
+            {mode === "signup" ? "Create account (创建账号) →" : "Enter the sect (进入宗门)"}
           </Button>
           {mode === "signup" && (
             <p className="mt-3 text-xs text-ink-700">
               Timezone (时区): {tz}. You start with 150 Spirit Stones and 100 Qi.
             </p>
+          )}
+          {onReplayStory && (
+            <button type="button" onClick={onReplayStory} className="mt-3 text-xs font-semibold text-jade-700 underline">
+              ↺ Watch the story again (重温序章)
+            </button>
           )}
           <L
             block

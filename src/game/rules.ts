@@ -46,6 +46,18 @@ export const DEFAULT_GOALS: Goals = Object.fromEntries(
 ) as Goals;
 
 export const START_BALANCES: Balances = { stone: 150, qi: 100, wen: 0 };
+
+/** One-time Scholar's Heart gift at the end (or skip) of the tutorial — enough for a bamboo. */
+export const WELCOME_GIFT_WEN = 30;
+/** Tutorial steps 1–5; this value means finished. */
+export const TUTORIAL_DONE = 6;
+/** Sect and fox names: 1–24 characters after trimming, no control characters. */
+export const NAME_MAX = 24;
+export function cleanName(s: string): string | null {
+  const t = (s ?? "").replace(/\s+/g, " ").trim();
+  if (t.length < 1 || [...t].length > NAME_MAX || /[\u0000-\u001f\u007f<>]/.test(t)) return null;
+  return t;
+}
 export const MAX_LEVEL = 4;
 
 /** Bonus % on future rewards for mine / array at each level (index = level). */

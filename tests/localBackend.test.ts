@@ -225,3 +225,103 @@ describe("friends and leaderboard", () => {
     expect(await a.searchUsers("bob")).toHaveLength(0);
   });
 });
+
+describe("first run (V3)", () => {
+  const goals = { diet: 1, exercise: 40, outdoor: 20, sleep: 8, water: 2500, study: 45 };
+
+  it("new accounts start unfounded; founding names the sect/fox and sets goals for today", async () => {
+    const a = await newUser("alice");
+    let s = await a.getState();
+    expect(s.onboarding).toEqual({ founded: false, tutorialStep: 0, giftClaimed: false });
+    expect(s.dawnBellDue).toBe(false);
+    await expectCode(a.completeFounding({ sectName: "   ", foxName: "Mochi", goals }), "name_invalid");
+    await expectCode(a.completeFounding({ sectName: "x".repeat(25), foxName: "Mochi", goals }), "name_invalid");
+    await a.completeFounding({ sectName: "  Azure   Cloud Sect ", foxName: "Mochi", goals });
+    s = await a.getState();
+    expect(s.sectName).toBe("Azure Cloud Sect");
+    expect(s.foxName).toBe("Mochi");
+    expect(s.onboarding).toMatchObject({ founded: true, tutorialStep: 1 });
+    expect(s.goalsToday.exercise).toBe(40); // first goals apply today
+    expect(s.goalsNext).toBeNull();
+    expect(s.dawnBellDue).toBe(false);
+  });
+
+  it("founding only happens once", async () => {
+    const a = await newUser("alice");
+    await a.completeFounding({ sectName: "First", foxName: "Mochi", goals });
+    await a.completeFounding({ sectName: "Second", foxName: "Ember", goals: { ...goals, exercise: 90 } });
+    const s = await a.getState();
+    expect(s.sectName).toBe("First");
+    expect(s.goalsToday.exercise).toBe(40);
+  });
+
+  it("the tutorial only moves forward; the gift is granted once and finishes it", async () => {
+    const a = await newUser("alice");
+    await a.completeFounding({ sectName: "Sect", foxName: "Mochi", goals });
+    await a.advanceTutorial(3);
+    await a.advanceTutorial(2);
+    expect((await a.getState()).onboarding.tutorialStep).toBe(3);
+    await expectCode(a.advanceTutorial(99), "invalid_input");
+    expect(await a.claimWelcomeGift("gift-1")).toEqual({ wen: 30 });
+    expect(await a.claimWelcomeGift("gift-1")).toEqual({ wen: 30 }); // replay returns the stored result…
+    expect(await a.claimWelcomeGift("gift-2")).toEqual({ wen: 0 }); // …and a new request gets nothing
+    const s = await a.getState();
+    expect(s.balances.wen).toBe(30);
+    expect(s.onboarding).toEqual({ founded: true, tutorialStep: 6, giftClaimed: true });
+  });
+
+  it("the Dawn Bell is due on a new day after the tutorial, and clears when rung", async () => {
+    const a = await newUser("alice");
+    await a.completeFounding({ sectName: "Sect", foxName: "Mochi", goals });
+    await a.claimWelcomeGift(rid());
+    expect((await a.getState()).dawnBellDue).toBe(false); // founding day
+    nowMs += 86_400_000;
+    expect((await a.getState()).dawnBellDue).toBe(true);
+    await a.ringDawnBell();
+    expect((await a.getState()).dawnBellDue).toBe(false);
+  });
+
+  it("reports yesterday's score and blessings, and days since the last log", async () => {
+    const a = await newUser("alice");
+    const b = await newUser("bob");
+    await a.completeFounding({ sectName: "Sect", foxName: "Mochi", goals });
+    expect((await a.getState()).daysSinceLastLog).toBeNull();
+    await a.sendFriendRequest(b.currentUserId()!);
+    await b.respondFriendRequest((await b.listFriends()).requests[0].id, true);
+    await a.saveDailyRecord({ requestId: rid(), category: "study", mode: "add", amount: 45 });
+    await b.sendBlessing(a.currentUserId()!);
+    nowMs += 86_400_000;
+    let s = await a.getState();
+    expect(s.yesterdayScore).toEqual({ wellness: 0, study: 10 });
+    expect(s.blessingsYesterday).toBe(1);
+    expect(s.daysSinceLastLog).toBe(1);
+    nowMs += 3 * 86_400_000;
+    s = await a.getState();
+    expect(s.daysSinceLastLog).toBe(4);
+  });
+
+  it("accounts saved before V3 count as founded and finished", async () => {
+    const a = await newUser("alice");
+    const db = JSON.parse(kv.getItem("immortal-life.db.v1")!);
+    for (const u of Object.values(db.users) as Record<string, unknown>[]) {
+      delete u.onboarding;
+      delete u.sectName;
+      delete u.foxName;
+      delete u.lastDawnBell;
+    }
+    kv.setItem("immortal-life.db.v1", JSON.stringify(db));
+    const s = await a.getState();
+    expect(s.onboarding).toEqual({ founded: true, tutorialStep: 6, giftClaimed: true });
+    expect(s.sectName).toBe("alice's Sect");
+    expect(s.dawnBellDue).toBe(true);
+  });
+
+  it("friends see the sect name", async () => {
+    const a = await newUser("alice");
+    const b = await newUser("bob");
+    await b.completeFounding({ sectName: "Peach Spring Sect", foxName: "Ember", goals });
+    await a.sendFriendRequest(b.currentUserId()!);
+    await b.respondFriendRequest((await b.listFriends()).requests[0].id, true);
+    expect((await a.getPublicSect(b.currentUserId()!)).sectName).toBe("Peach Spring Sect");
+  });
+});

@@ -16,6 +16,9 @@ import {
   SCALE,
   SLOT_COUNT,
   START_BALANCES,
+  TUTORIAL_DONE,
+  WELCOME_GIFT_WEN,
+  cleanName,
   baseReward,
   bonusPct,
   clampGoal,
@@ -27,7 +30,7 @@ import {
   upgradeBlock,
   upgradeCost,
 } from "../game/rules";
-import { LEADERBOARD_TZ, addDays, localDate, weekDates, weekStart } from "../game/time";
+import { LEADERBOARD_TZ, addDays, daysBetween, localDate, weekDates, weekStart } from "../game/time";
 import type {
   Balances,
   BuildingState,
@@ -40,6 +43,7 @@ import type {
   GameState,
   Goals,
   LeaderboardRow,
+  Onboarding,
   PlacedDecoration,
   PublicSect,
   RecordResult,
@@ -61,6 +65,19 @@ interface UserRow {
   buildings: Record<BuildingType, BuildingState>;
   decorations: PlacedDecoration[];
   isDemo?: boolean;
+  // V3 first-run fields — optional so older saves keep loading (no DB version bump).
+  sectName?: string;
+  foxName?: string;
+  onboarding?: Onboarding;
+  lastDawnBell?: string;
+}
+
+/** Accounts created before V3 have no onboarding record: treat them as founded and finished. */
+function onboardingOf(u: UserRow): Onboarding {
+  return u.onboarding ?? { founded: true, tutorialStep: TUTORIAL_DONE, giftClaimed: true };
+}
+function sectNameOf(u: UserRow): string {
+  return u.sectName ?? `${u.username}'s Sect`;
 }
 
 interface GoalRow {
@@ -288,6 +305,7 @@ export class LocalBackend implements Backend {
         balances: { ...START_BALANCES },
         buildings: freshBuildings(),
         decorations: [],
+        onboarding: { founded: false, tutorialStep: 0, giftClaimed: false },
       };
       db.users[user.id] = user;
       db.goals[user.id] = [{ effectiveDate: "0000-01-01", goals: { ...DEFAULT_GOALS } }];
@@ -330,8 +348,22 @@ export class LocalBackend implements Backend {
     const records = db.records[user.id]?.[today] ?? {};
     const scores = db.scores[user.id] ?? {};
     const lifetime = this.lifetimePoints(db, user.id);
+    const ob = onboardingOf(user);
+    const yesterday = addDays(today, -1);
+    const loggedDays = Object.entries(db.records[user.id] ?? {})
+      .filter(([, recs]) => Object.values(recs).some((r) => (r?.value ?? 0) > 0))
+      .map(([d]) => d)
+      .sort();
+    const lastLog = loggedDays[loggedDays.length - 1];
     return {
       user: { id: user.id, username: user.username, timezone: user.timezone, createdAt: user.createdAt },
+      sectName: sectNameOf(user),
+      foxName: user.foxName ?? "Mochi",
+      onboarding: { ...ob },
+      dawnBellDue: ob.founded && ob.tutorialStep >= TUTORIAL_DONE && user.lastDawnBell !== today,
+      yesterdayScore: scores[yesterday] ?? { wellness: 0, study: 0 },
+      blessingsYesterday: db.blessings.filter((b) => b.to === user.id && b.date === yesterday).length,
+      daysSinceLastLog: lastLog ? daysBetween(lastLog, today) : null,
       today,
       balances: { ...user.balances },
       buildings: structuredClone(user.buildings),
@@ -437,6 +469,50 @@ export class LocalBackend implements Backend {
       if (cost.stone) this.ledger(db, user, "upgrade:" + building, "stone", -cost.stone * SCALE, requestId);
       if (cost.qi) this.ledger(db, user, "upgrade:" + building, "qi", -cost.qi * SCALE, requestId);
       return { level: user.buildings[building].level };
+    });
+  }
+
+  // ---------- first run (V3) ----------
+
+  async completeFounding(input: { sectName: string; foxName: string; goals: Goals }): Promise<void> {
+    const sectName = cleanName(input.sectName);
+    const foxName = cleanName(input.foxName);
+    if (!sectName || !foxName) throw new GameError("name_invalid");
+    return this.mutate(null, (db, user) => {
+      const ob = onboardingOf(user);
+      if (ob.founded) return; // founding happens once; later changes go through settings
+      const clean = Object.fromEntries(CATEGORIES.map((c) => [c, clampGoal(c, input.goals[c])])) as Goals;
+      // First goals apply today (nothing has been logged yet); later changes start tomorrow.
+      db.goals[user.id] = [{ effectiveDate: "0000-01-01", goals: clean }];
+      user.sectName = sectName;
+      user.foxName = foxName;
+      user.onboarding = { ...ob, founded: true, tutorialStep: Math.max(ob.tutorialStep, 1) };
+      user.lastDawnBell = this.today(db, user); // no Dawn Bell on founding day
+    });
+  }
+
+  async advanceTutorial(step: number): Promise<void> {
+    if (!Number.isInteger(step) || step < 0 || step > TUTORIAL_DONE) throw new GameError("invalid_input");
+    return this.mutate(null, (_db, user) => {
+      const ob = onboardingOf(user);
+      if (step > ob.tutorialStep) user.onboarding = { ...ob, tutorialStep: step };
+    });
+  }
+
+  async claimWelcomeGift(requestId: string): Promise<{ wen: number }> {
+    return this.mutate(requestId, (db, user) => {
+      const ob = onboardingOf(user);
+      user.onboarding = { ...ob, tutorialStep: TUTORIAL_DONE, giftClaimed: true };
+      if (ob.giftClaimed) return { wen: 0 };
+      user.balances.wen += WELCOME_GIFT_WEN;
+      this.ledger(db, user, "gift:welcome", "wen", WELCOME_GIFT_WEN * SCALE, requestId);
+      return { wen: WELCOME_GIFT_WEN };
+    });
+  }
+
+  async ringDawnBell(): Promise<void> {
+    return this.mutate(null, (db, user) => {
+      user.lastDawnBell = this.today(db, user);
     });
   }
 
@@ -580,6 +656,7 @@ export class LocalBackend implements Backend {
     const today = this.today(db, u);
     return {
       username: u.username,
+      sectName: sectNameOf(u),
       realm: realmFor(this.lifetimePoints(db, userId)),
       buildings: { hall: u.buildings.hall.level, mine: u.buildings.mine.level, array: u.buildings.array.level },
       decorations: u.decorations.filter((d) => d.slot !== null).map((d) => ({ itemId: d.itemId, slot: d.slot! })),
@@ -681,6 +758,8 @@ export class LocalBackend implements Backend {
             slot: i + 1,
           })),
           isDemo: true,
+          sectName: `${name}'s Sect`,
+          foxName: "Mochi",
         };
         db.users[bot.id] = bot;
         const today = localDate(this.now(db), LEADERBOARD_TZ);

@@ -10,7 +10,7 @@
 - A **static, local-first** React + TypeScript web game. **No backend, no external APIs, no paid services, no API keys** (this is a hard constraint from the project owner).
 - All persistence goes through **one interface** (`src/api/backend.ts`), implemented by `LocalBackend` (`src/api/localBackend.ts`) on top of `localStorage`.
 - All game numbers and formulas live in **one pure module**: `src/game/rules.ts`. UI code never does reward math itself.
-- The **full MVP from the original requirements is implemented**, and `npm test` (48 tests) plus `npm run build` both pass.
+- The **full MVP from the original requirements is implemented**, and `npm test` (55 tests) plus `npm run build` both pass.
 - Before you push: `npm test && npm run build` must pass.
 - **Next direction: Proposal v2, “make it feel like a real game”.** Read [`docs/proposal-v2.md`](docs/proposal-v2.md) (title screen → Begin → explorable sect map where every function is a place) and [`docs/art-guide.md`](docs/art-guide.md) (style guide + a prompt for every image). The work is split in §8.
 
@@ -55,7 +55,7 @@ CI (`.github/workflows/ci.yml`) runs typecheck, tests and build on every push an
 ```
 src/
   main.tsx               creates LocalBackend → <GameProvider> → <App>
-  App.tsx                auth gate + HashRouter with 5 routes
+  App.tsx                opening flow: Title → Prologue → Auth → Founding → Dawn Bell → HashRouter (+ TutorialGuide in Layout)
   api/
     backend.ts           Backend interface (every server-side operation), GameError codes, newRequestId()
     localBackend.ts      localStorage implementation: locking, idempotency, all mutations
@@ -77,8 +77,10 @@ src/
     BuildingModal.tsx    claim / upgrade dialog
     SealJournal.tsx      weekly seal (印章) journal
     SettingsSheet.tsx    profile, realm, demo tools, export, delete account, sign out
+    TutorialGuide.tsx    first-loop guide (steps 1–5), tutorialPlace() for map highlights
+    Petals.tsx           CSS petal drift for title/story screens
     Layout.tsx, ui.tsx   shell, nav, buttons, cards, modal, toasts
-  pages/                 Auth, Sect (world map), Practice, Pet, Garden, Friends, ArtGallery (#/art), MapReference (#/map-reference, no sign-in)
+  pages/                 Title, Prologue, Auth (founding step 1), Founding (steps 2–4), DawnBell, Sect (world map), Practice, Pet, Garden, Friends, ArtGallery (#/art), MapReference (#/map-reference, no sign-in)
   art/catalog.json       list of all 108 game images (export width, size limit, task group)
   art/index.tsx          art lookup + <SvgArt>/<ArtImg>/<ArtIcon>; images found via import.meta.glob
   assets/art/            optimized WebP art (added by Codex via npm run art:optimize)
@@ -184,7 +186,7 @@ Put your name (`claude` / `codex`) in **Owner** when you start, and record it in
 |---|---|---|---|
 | V1 | **English (中文) labels (complete)** via one `<L>` component (`src/components/L.tsx`) + `label()` helper; `tests/i18n.test.ts` [§1] | S | claude |
 | V2 | **Art pipeline (complete)** `src/art/catalog.json`, automatic WebP detection and SVG fallbacks, and `npm run art:optimize` (local `sharp`, PNG → WebP, chroma-key) [§9, art-guide §1, §3] | M | claude |
-| V3 | **Title screen → Prologue → Founding → Tutorial**, Dawn Bell; DB v1 → v2 migration [§2, §6] | L | claude |
+| V3 | **Opening flow (complete)**: Title (Begin 启程, once per tab) → Prologue (3 panels, once per browser, replayable) → sign-up = Founding step 1 → Founding steps 2–4 (sect name, fox name, first goals effective today) → 5-step TutorialGuide that advances from game state (Training Grounds → log → claim → upgrade → +30 gift) → Dawn Bell once per local day. New ops `completeFounding`, `advanceTutorial`, `claimWelcomeGift`, `ringDawnBell`; optional user fields with read-time defaults (no DB version bump; pre-V3 accounts count as founded + done). Uses `title/*`, `prologue/*`, `dawn/bell` art when present [§2, §6] | L | claude |
 | V4 | **Explorable world map (complete)**: `src/components/map/` — drag/pinch/wheel/keys, momentum, camera memory, Places list; 17 places (3 cloud-locked until Hall Lv2/3/4) laid out in `layout.ts`; code-drawn cartoon terrain (cliffs, hall terrace, spire, pillar, knoll, moat + bridges, plaza, stream + waterfall, paths, trees); painted art (`buildings/*`, `places/*`, `decorations/*`, `map/island-base`) replaces placeholders automatically; habit places open Practice focused on that habit; `tests/map.test.ts` [§3.1, §3.3] | L | claude |
 | V5 | **HUD + Quick Log sheet + scene-page framework** (`#/place/<id>`, cloud transition); move the v1 pages into place panels [§3.2, §3.4, §7] | L | claude |
 | V6 | **Juice layer**: reward flights, claim burst, upgrade reveal, ambient cranes and fox walk, reduced-motion fallbacks, optional Web Audio sounds [§4] | M | claude |
@@ -245,6 +247,8 @@ Ideas must respect C1–C5.
 ## 11. Status log
 
 Newest first. Format: `YYYY-MM-DD · agent · summary · next`.
+
+- **2026-12-01 · claude** · **V3 complete: opening flow.** Title → story → found your sect (name sect + fox, first goals today) → guided first loop (tap Training Grounds → log water → claim → upgrade → +30 Scholar's Heart gift → Garden) → Dawn Bell each new day (solar term, fortune slip, yesterday's seal, blessings, gentle "welcome back" after 3+ days; no streaks). Map got `still`, `highlight` (ring + arrow; `tall` per place) and `flyTo`. Sect/fox names shown on the map chip, fox bubble, Pet page, Settings, friend visits. **Important for both agents:** `localBackend.load()` discards a DB whose `version` isn't 1 — never bump it; add optional fields with defaults instead (see `onboardingOf`). 55 tests; Playwright flow (fresh, skip-everything, next-day Dawn Bell, legacy account, phone) passes. **Next:** Codex A2 art lands → check title/prologue/dawn screens; Claude V5 (HUD + scene pages) or V6 (juice).
 
 - **2026-12-01 · claude** · **V4 complete: explorable world map** in the owner's chosen style (cozy cartoon floating island, bold outlines). New `src/components/map/` (WorldMap, layout, Terrain, PlaceArt, Scenery, buildings); the Sect page is now a full-screen map with season/progress chips, a fox bubble and a Places list; Garden placement, friend visits and the sign-in preview use the same map. Habit places open Practice scrolled to that habit; the stele opens the leaderboard. Night darkens the whole scene with the moon/stars on top. Generated **`docs/map-layout-reference.png`** (1536×1024, exactly the `map/island-base` frame) and rewrote the art guide's style blocks to the cartoon look plus the island-base prompt around that reference. Removed the old fixed `SectScene`. 48 tests; full Playwright playthrough passes. **Next:** Codex A2 (island base + screens) and A3 (buildings); Claude V5 (HUD + scene pages) or V3 (title → prologue → founding → tutorial).
 
