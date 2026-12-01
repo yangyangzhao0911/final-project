@@ -589,9 +589,22 @@ const World = memo(function World({
         const s = p.width / 260;
         return (
           <g key={`lock-${p.id}`} data-locked={p.id} onClick={interactive ? () => onSelect?.(p.id) : undefined} className={interactive ? "hotspot" : undefined} pointerEvents={interactive ? undefined : "none"}>
-            <Cloud x={x - 60 * s} y={y - 120 * s} s={0.9 * s} />
-            <Cloud x={x + 70 * s} y={y - 70 * s} s={0.8 * s} />
-            <Cloud x={x} y={y - 10 * s} s={1.05 * s} />
+            {interactive && hasArt("map/cloud-fog") && (
+              <ellipse cx={x} cy={y - 98 * s} rx={195 * s} ry={112 * s} fill="transparent" pointerEvents="all" />
+            )}
+            <SvgArt
+              id="map/cloud-fog"
+              x={x}
+              y={y + 100 * s}
+              width={400 * s}
+              fallback={
+                <>
+                  <Cloud x={x - 60 * s} y={y - 120 * s} s={0.9 * s} />
+                  <Cloud x={x + 70 * s} y={y - 70 * s} s={0.8 * s} />
+                  <Cloud x={x} y={y - 10 * s} s={1.05 * s} />
+                </>
+              }
+            />
           </g>
         );
       })}

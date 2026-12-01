@@ -316,10 +316,10 @@ Order: **references first**, then screens and map, then buildings (they are the 
 - [x] `companions/rabbit-1` · [x] `companions/rabbit-2` · [x] `companions/rabbit-3` · [x] `companions/rabbit-4` · [x] `companions/rabbit-5`
 
 **Screens and map**
-- [ ] `title/key-art` · [ ] `title/key-art-mobile`
-- [ ] `prologue/1-ruins` · [ ] `prologue/2-fox-finds-you` · [ ] `prologue/3-sect-awakens`
-- [ ] `dawn/bell`
-- [x] `map/island-base` · [ ] `map/cloud-fog`
+- [x] `title/key-art` · [x] `title/key-art-mobile`
+- [x] `prologue/1-ruins` · [x] `prologue/2-fox-finds-you` · [x] `prologue/3-sect-awakens`
+- [x] `dawn/bell`
+- [x] `map/island-base` · [x] `map/cloud-fog`
 
 **Buildings**
 - [ ] `buildings/hall-2` · [ ] `buildings/hall-3` · [ ] `buildings/hall-4`

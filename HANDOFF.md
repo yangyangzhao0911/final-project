@@ -199,7 +199,7 @@ Put your name (`claude` / `codex`) in **Owner** when you start, and record it in
 | ID | Task | Size | Owner |
 |---|---|---|---|
 | A1 | **References (complete)** Autumn Lantern fox and hall, plus the turtle, fox, horse and rabbit evolution sheets (cut automatically into `companions/<id>-1..5`, used by the companion feature) [art-guide §7, §10] | S | codex |
-| A2 | Screens + map (1 of 8 complete). The approved Honey Stone `map/island-base` follows [`docs/map-layout-reference.png`](docs/map-layout-reference.png). See art-guide §6. | M | codex |
+| A2 | **Screens + map (8 of 8 complete)**. Approved landscape and mobile titles, three prologue panels, Dawn Bell, Honey Stone island base, and clouds for locked map areas. See art-guide §§5–6. | M | codex |
 | A3 | Buildings + construction overlay (12) | M | codex |
 | A4 | Places (14) | M | codex |
 | A5 | Fox poses + tail + wardrobe (11) | M | codex |
@@ -250,6 +250,8 @@ Ideas must respect C1–C5.
 ## 11. Status log
 
 Newest first. Format: `YYYY-MM-DD · agent · summary · next`.
+
+- **2026-11-30 · codex** · Finished A2 with the approved B artwork. Optimized the landscape and mobile title, three prologue panels, Dawn Bell, and cloud fog. Verified the art in the opening flow and Art Gallery, and confirmed that tapping the painted fog shows the existing lock notice. **Next** · Review A3 building art on its own branch.
 
 - **2026-12-01 · claude** · Merged Codex's **PR #2** (Honey Stone `map/island-base`) and **`codex/art-pet-evolutions`** (4 companion evolution sheets) into `main`, resolving HANDOFF conflicts (kept every entry). **Island:** `art:optimize` now removes the painting's own sky (flood fill from the border + a hazy-sky pass in the top half; pond and waterfall untouched) and the map feathers its edges and matches the daytime sky, so there's no square edge by day or night. **Companions (owner's choice):** founding step 3 is now *Choose your companion* (Sea Guardian Turtle, Autumn Lantern Fox, Cloud-Striding Horse, Moon Palace Rabbit) + name with per-companion suggestions; `art:optimize` cuts each sheet into `companions/<id>-1..5` (column gaps, or connected blobs where forms overlap); `<Companion>` shows the form for the player's realm on the map beside the renamed **Companion Lodge (灵宠居)**, in the bubble, Dawn Bell, tutorial, Settings and friend visits; the **Companion (灵宠)** page shows the 5-form evolution path. `GameState.foxName` → `companionName` (still stored as `foxName`); pre-companion accounts keep the fox. 62 tests; Playwright: all four companions, legacy account, night/day zoom-out, phone. **Next for Codex:** pull `main`, then A2 screens and A3 buildings (optional later: dedicated sprites for any `companions/<id>-<n>`).
 
