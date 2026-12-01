@@ -284,8 +284,8 @@ Template: **[Style U] A round cinnabar-and-gold achievement medallion with a clo
 Order: **references first**, then screens and map, then buildings (they are the most visible), then places, fox, scenes, decorations, UI, achievements. Tick a box when its WebP is in `src/assets/art/` (made by `npm run art:optimize`). `npm test` checks that every file name is in the catalog and within its size limit.
 
 **References**
-- [ ] `fox/sheet`
-- [ ] `buildings/hall-1`
+- [x] `fox/sheet`
+- [x] `buildings/hall-1`
 
 **Screens and map**
 - [ ] `title/key-art` · [ ] `title/key-art-mobile`
