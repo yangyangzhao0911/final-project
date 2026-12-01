@@ -47,7 +47,7 @@ export function Fox({ mood, size = 220, tails = 1 }: { mood: PetMood; size?: num
   const sleeping = mood === "rest";
   const happy = mood === "celebrate";
   return (
-    <svg viewBox="0 0 240 220" width={size} height={size * (220 / 240)} role="img" aria-label="小灵狐 Spirit fox" className={happy ? "bounce" : undefined}>
+    <svg viewBox="0 0 240 220" width={size} height={size * (220 / 240)} role="img" aria-label="Spirit fox (小灵狐)" className={happy ? "bounce" : undefined}>
       <defs>
         <radialGradient id="foxAura">
           <stop offset="0" stopColor="#fff3c4" stopOpacity="0.9" />

@@ -2,7 +2,7 @@ import type { ErrorCode } from "./api/backend";
 import type { BuildingType, Category, Resource } from "./game/types";
 import type { PetMood } from "./game/rules";
 
-/** Every label is a Chinese/English pair; the UI shows Chinese first with English beneath or beside it. */
+/** Every label is an English/Chinese pair; the UI shows English first with Chinese in parentheses (see components/L.tsx). */
 export type Bi = { zh: string; en: string };
 
 export const APP_NAME: Bi = { zh: "万道仙宗", en: "Immortal Life" };
@@ -136,6 +136,13 @@ export function errorText(e: unknown): Bi {
   return (code && ERRORS[code]) || ERRORS.unknown;
 }
 
-export function bi(b: Bi): string {
-  return `${b.zh} · ${b.en}`;
+/** Label order for the whole app (see components/L.tsx). A future setting may flip it. */
+export const LABEL_ORDER = "en-first" as const;
+
+/** Plain-text label: "English (中文)". Use <L> in JSX for styled output. */
+export function label(b: Bi): string {
+  return b.zh ? `${b.en} (${b.zh})` : b.en;
 }
+
+/** @deprecated use label() */
+export const bi = label;

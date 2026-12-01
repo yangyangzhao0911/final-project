@@ -2,7 +2,7 @@ import { useState } from "react";
 import { newRequestId } from "../api/backend";
 import { DecorationIcon } from "../components/Decorations";
 import { SectScene } from "../components/SectScene";
-import { Button, Card, SectionTitle } from "../components/ui";
+import { Button, Card, L, SectionTitle } from "../components/ui";
 import { DECORATION_CATALOG, SLOT_COUNT } from "../game/rules";
 import { DECORATION } from "../i18n";
 import { useMediaQuery } from "../hooks";
@@ -21,7 +21,7 @@ export function GardenPage() {
   const pickSlot = async (slot: number) => {
     if (!selected) return;
     if (slots[slot]) {
-      toast("error", { zh: "该位置已有布置，请先收回", en: "That spot is taken — remove its item first" });
+      toast("error", { en: "That spot is taken — remove its item first", zh: "该位置已有布置，请先收回" });
       return;
     }
     const ok = await run(
@@ -29,7 +29,7 @@ export function GardenPage() {
         await backend.placeDecoration(selected, slot);
         return true;
       },
-      () => ({ zh: `已摆放在 ${slot} 号位`, en: `Placed in spot ${slot}` }),
+      () => ({ en: `Placed in spot ${slot}`, zh: `已摆放在 ${slot} 号位` }),
     );
     if (ok) setSelected(null);
   };
@@ -38,15 +38,19 @@ export function GardenPage() {
     <div className="grid gap-4">
       <div>
         <h1 className="font-serif text-2xl font-black">
-          灵植园 <span className="font-sans text-base font-medium opacity-70">Spirit Garden</span>
+          <L t={{ en: "Spirit Garden", zh: "灵植园" }} zhClassName="font-sans text-base font-medium" />
         </h1>
         <p className="text-sm text-ink-700">
-          学习与阅读带来 📜 文心，用它种下花木。 Study and reading earn 📜 Scholar's Heart; spend it on plants. 余额 Balance: <b>{state.balances.wen}</b>
+          Study and reading earn 📜 Scholar's Heart; spend it on plants.{" "}
+          <span lang="zh" className="opacity-70">
+            (学习与阅读带来文心，用它种下花木。)
+          </span>{" "}
+          Balance: <b>{state.balances.wen}</b>
         </p>
       </div>
 
       <Card>
-        <SectionTitle t={{ zh: "花木商店", en: "Shop" }} />
+        <SectionTitle t={{ en: "Shop", zh: "花木商店" }} />
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {DECORATION_CATALOG.map((item) => {
             const owned = state.decorations.filter((d) => d.itemId === item.id).length;
@@ -54,8 +58,10 @@ export function GardenPage() {
             return (
               <div key={item.id} className="flex flex-col items-center rounded-2xl bg-paper-100 p-3 text-center">
                 <DecorationIcon itemId={item.id} size={88} />
-                <div className="font-serif font-bold">{DECORATION[item.id].zh}</div>
-                <div className="text-xs text-ink-700">{DECORATION[item.id].en}</div>
+                <div className="font-serif font-bold">{DECORATION[item.id].en}</div>
+                <div lang="zh" className="text-xs text-ink-700">
+                  ({DECORATION[item.id].zh})
+                </div>
                 <div className="my-1 text-sm font-semibold">📜 {item.cost}</div>
                 <Button
                   kind={afford ? "primary" : "ghost"}
@@ -66,14 +72,14 @@ export function GardenPage() {
                       () => backend.buyDecoration(newRequestId(), item.id),
                       (d) => {
                         setSelected(d.id);
-                        return { zh: `购得 ${DECORATION[item.id].zh}，选个位置吧`, en: `Bought ${DECORATION[item.id].en} — pick a spot` };
+                        return { en: `Bought ${DECORATION[item.id].en} — pick a spot`, zh: `购得 ${DECORATION[item.id].zh}，选个位置吧` };
                       },
                     )
                   }
                 >
-                  {afford ? "购买 Buy" : `还差 ${item.cost - state.balances.wen}`}
+                  {afford ? "Buy (购买)" : `Need ${item.cost - state.balances.wen} more`}
                 </Button>
-                {owned > 0 && <div className="mt-1 text-[11px] text-ink-700/70">已拥有 Owned ×{owned}</div>}
+                {owned > 0 && <div className="mt-1 text-[11px] text-ink-700/70">Owned ×{owned} (已拥有)</div>}
               </div>
             );
           })}
@@ -82,14 +88,18 @@ export function GardenPage() {
 
       <Card>
         <SectionTitle
-          t={{ zh: "布置宗门", en: "Arrange your sect" }}
-          right={<span className="text-xs text-ink-700">{placed.length}/{SLOT_COUNT} 已布置 placed</span>}
+          t={{ en: "Arrange Your Sect", zh: "布置宗门" }}
+          right={
+            <span className="text-xs text-ink-700">
+              {placed.length}/{SLOT_COUNT} placed
+            </span>
+          }
         />
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <span className="text-sm font-semibold">
-            背包 <span className="font-normal opacity-70">Inventory</span>:
+            <L t={{ en: "Inventory", zh: "背包" }} />:
           </span>
-          {inventory.length === 0 && <span className="text-sm text-ink-700/70">空 · empty</span>}
+          {inventory.length === 0 && <span className="text-sm text-ink-700/70">empty (空)</span>}
           {inventory.map((d) => (
             <button
               key={d.id}
@@ -98,14 +108,16 @@ export function GardenPage() {
               aria-pressed={selected === d.id}
             >
               <DecorationIcon itemId={d.itemId} size={36} />
-              {DECORATION[d.itemId].zh}
+              {DECORATION[d.itemId].en}
             </button>
           ))}
         </div>
         <p className="mb-2 text-xs text-cinnabar-600" aria-live="polite">
-          {selectedItem
-            ? `选好了 ${DECORATION[selectedItem.itemId].zh}，点击地图上的空位摆放 · Now tap an empty spot on the map`
-            : "先在背包中选择一件花木 · Pick an item from your inventory first"}
+          {selectedItem ? (
+            <L t={{ en: `${DECORATION[selectedItem.itemId].en} selected — now tap an empty spot on the map`, zh: "点击地图上的空位摆放" }} />
+          ) : (
+            <L t={{ en: "Pick an item from your inventory first", zh: "先在背包中选择一件花木" }} />
+          )}
         </p>
         <div className="overflow-hidden rounded-2xl border border-paper-200">
           <SectScene
@@ -121,18 +133,22 @@ export function GardenPage() {
             {placed.map((d) => (
               <li key={d.id} className="flex items-center gap-1 rounded-xl bg-paper-100 py-1 pl-2 pr-1 text-sm">
                 <span className="grid h-5 w-5 place-items-center rounded-full bg-cinnabar-500 text-[11px] font-bold text-white">{d.slot}</span>
-                {DECORATION[d.itemId].zh}
+                {DECORATION[d.itemId].en}
                 <button
                   className="ml-1 min-h-[32px] rounded-lg px-2 text-xs text-ink-700 hover:bg-paper-200"
-                  onClick={() => run(() => backend.placeDecoration(d.id, null), () => ({ zh: "已收回背包", en: "Moved back to inventory" }))}
+                  onClick={() => run(() => backend.placeDecoration(d.id, null), () => ({ en: "Moved back to inventory", zh: "已收回背包" }))}
                 >
-                  收回 Remove
+                  Remove (收回)
                 </button>
               </li>
             ))}
           </ul>
         )}
-        <p className="mt-2 text-xs text-ink-700/70">装饰只改变外观，不提供资源加成；仙友可以看到你的布置。 Decorations are cosmetic only; friends can see your layout.</p>
+        <L
+          block
+          className="mt-2 text-xs text-ink-700/70"
+          t={{ en: "Decorations are cosmetic only; friends can see your layout.", zh: "装饰只改变外观，不提供资源加成；仙友可以看到你的布置。" }}
+        />
       </Card>
     </div>
   );

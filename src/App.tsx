@@ -14,7 +14,9 @@ export default function App() {
   if (loading) {
     return (
       <div className="grid min-h-screen place-items-center bg-paper-100 font-serif text-xl text-ink-700">
-        <span className="pulse">万道仙宗…</span>
+        <span className="pulse">
+          Immortal Life <span lang="zh">(万道仙宗)</span>…
+        </span>
       </div>
     );
   }

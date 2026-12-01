@@ -651,7 +651,7 @@ export class LocalBackend implements Backend {
 
     /** Creates a bot cultivator with some practice this week and befriends the current user. */
     createDemoFriend: async (): Promise<string> => {
-      const names = ["竹林道友", "青云散人", "白鹤童子", "清风居士", "明月仙子", "听雨真人"];
+      const names = ["BambooHermit", "CloudWanderer", "CraneChild", "BreezeSage", "MoonlitImmortal", "RainListener"];
       return this.locked(() => {
         const db = this.load();
         const me = this.requireUser(db);

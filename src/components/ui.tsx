@@ -1,25 +1,12 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import type { Bi } from "../i18n";
-import { RESOURCE } from "../i18n";
+import { RESOURCE, label } from "../i18n";
 import type { Resource } from "../game/types";
 import { useGame } from "../state/GameContext";
 import { ArtIcon } from "../art";
+import { L } from "./L";
 
-/** Chinese label with the English underneath (or inline). */
-export function BiText({ t, inline, className = "" }: { t: Bi; inline?: boolean; className?: string }) {
-  if (inline)
-    return (
-      <span className={className}>
-        {t.zh} <span className="text-[0.8em] font-normal opacity-70">{t.en}</span>
-      </span>
-    );
-  return (
-    <span className={`inline-flex flex-col leading-tight ${className}`}>
-      <span>{t.zh}</span>
-      <span className="text-[0.72em] font-normal opacity-70">{t.en}</span>
-    </span>
-  );
-}
+export { L };
 
 export const RESOURCE_ICON: Record<Resource, string> = { stone: "💎", qi: "✨", wen: "📜" };
 
@@ -27,11 +14,11 @@ export function ResourcePill({ resource, amount, compact }: { resource: Resource
   return (
     <span
       className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-gold-500/40 bg-paper-50/90 px-2.5 py-1 text-sm font-semibold text-ink-800 shadow-sm"
-      title={`${RESOURCE[resource].zh} ${RESOURCE[resource].en}`}
+      title={label(RESOURCE[resource])}
     >
       <ArtIcon id={`icons/${resource}`} emoji={RESOURCE_ICON[resource]} />
       <span className="tabular-nums">{amount}</span>
-      {!compact && <span className="hidden text-xs font-normal text-ink-700/70 xl:inline">{RESOURCE[resource].zh}</span>}
+      {!compact && <span className="hidden text-xs font-normal text-ink-700/70 xl:inline">{RESOURCE[resource].en}</span>}
     </span>
   );
 }
@@ -44,7 +31,7 @@ export function SectionTitle({ t, right }: { t: Bi; right?: ReactNode }) {
   return (
     <div className="mb-3 flex items-end justify-between gap-2">
       <h2 className="font-serif text-xl font-bold text-ink-900">
-        {t.zh} <span className="font-sans text-sm font-medium text-ink-700/70">{t.en}</span>
+        <L t={t} zhClassName="font-sans text-ink-700" />
       </h2>
       {right}
     </div>
@@ -110,8 +97,10 @@ export function Toasts() {
             t.kind === "error" ? "bg-cinnabar-500 text-white" : t.kind === "success" ? "bg-jade-700 text-white" : "bg-ink-800 text-paper-50"
           }`}
         >
-          <div>{t.text.zh}</div>
-          <div className="text-xs opacity-80">{t.text.en}</div>
+          <div>{t.text.en}</div>
+          <div lang="zh" className="text-xs opacity-80">
+            {t.text.zh}
+          </div>
         </div>
       ))}
     </div>

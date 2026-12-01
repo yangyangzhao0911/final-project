@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { NavLink } from "react-router-dom";
-import { APP_NAME, NAV, REALM } from "../i18n";
+import { APP_NAME, NAV, REALM, label } from "../i18n";
 import { useGameState } from "../state/GameContext";
 import { ResourcePill, Toasts } from "./ui";
 import { SettingsSheet } from "./SettingsSheet";
@@ -17,8 +17,10 @@ export function Layout({ children }: { children: ReactNode }) {
           <div className="flex min-w-0 items-center gap-2">
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-cinnabar-500 font-serif text-lg font-black text-white">仙</span>
             <div className="hidden min-w-0 leading-tight sm:block">
-              <div className="font-serif text-base font-bold text-ink-900">{APP_NAME.zh}</div>
-              <div className="text-[11px] text-ink-700/70">{APP_NAME.en}</div>
+              <div className="font-serif text-base font-bold text-ink-900">{APP_NAME.en}</div>
+              <div lang="zh" className="text-[11px] text-ink-700/70">
+                ({APP_NAME.zh})
+              </div>
             </div>
           </div>
           <nav className="ml-4 hidden gap-1 md:flex" aria-label="Main">
@@ -28,10 +30,13 @@ export function Layout({ children }: { children: ReactNode }) {
                 to={n.path}
                 end={n.path === "/"}
                 className={({ isActive }) =>
-                  `rounded-lg px-3 py-1.5 text-sm font-semibold transition ${isActive ? "bg-jade-700 text-white" : "text-ink-800 hover:bg-paper-200"}`
+                  `flex flex-col rounded-lg px-3 py-1 text-sm font-semibold leading-tight transition ${isActive ? "bg-jade-700 text-white" : "text-ink-800 hover:bg-paper-200"}`
                 }
               >
-                {n.label.zh} <span className="text-xs font-normal opacity-75">{n.label.en}</span>
+                <span>{n.label.en}</span>
+                <span lang="zh" className="text-[11px] font-normal opacity-75">
+                  ({n.label.zh})
+                </span>
               </NavLink>
             ))}
           </nav>
@@ -42,8 +47,8 @@ export function Layout({ children }: { children: ReactNode }) {
             <button
               onClick={() => setSettings(true)}
               className="ml-1 grid h-10 w-10 place-items-center rounded-full border border-paper-200 bg-white text-sm font-bold text-jade-700 hover:bg-paper-100"
-              aria-label="我的 Me / settings"
-              title={`${state.user.username} · ${realm.zh}`}
+              aria-label="Me / settings (我的)"
+              title={`${state.user.username} · ${label(realm)}`}
             >
               {state.user.username.slice(0, 1).toUpperCase()}
             </button>
@@ -67,8 +72,10 @@ export function Layout({ children }: { children: ReactNode }) {
               <span className="text-xl" aria-hidden>
                 {n.icon}
               </span>
-              <span>{n.label.zh}</span>
-              <span className="-mt-1 text-[9px] font-normal opacity-70">{n.label.en}</span>
+              <span>{n.label.en}</span>
+              <span lang="zh" className="-mt-1 text-[9px] font-normal opacity-70">
+                ({n.label.zh})
+              </span>
             </NavLink>
           ))}
         </div>
