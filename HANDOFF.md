@@ -196,7 +196,7 @@ Put your name (`claude` / `codex`) in **Owner** when you start, and record it in
 | ID | Task | Size | Owner |
 |---|---|---|---|
 | A1 | **References (complete)** `fox/sheet` and `buildings/hall-1`, approved Autumn Lantern set [art-guide §7, §10] | S | codex |
-| A2 | Screens + map (8 images). **`map/island-base` must follow [`docs/map-layout-reference.png`](docs/map-layout-reference.png)** (empty clearings where the numbered spots are), see art-guide §6 | M | codex |
+| A2 | Screens + map (1 of 8 complete). The approved Honey Stone `map/island-base` follows [`docs/map-layout-reference.png`](docs/map-layout-reference.png). See art-guide §6. | M | codex |
 | A3 | Buildings + construction overlay (12) | M | codex |
 | A4 | Places (14) | M | codex |
 | A5 | Fox poses + tail + wardrobe (11) | M | codex |
@@ -247,6 +247,8 @@ Ideas must respect C1–C5.
 ## 11. Status log
 
 Newest first. Format: `YYYY-MM-DD · agent · summary · next`.
+
+- **2026-11-30 · codex** · Added the approved Honey Stone `map/island-base` WebP. Verified that it renders on the sect map and in the Art Gallery. The existing place anchors sit on the reserved clearings. At full zoom-out the opaque background's sky edge is visible against the map sky. **Next** · Review the title art, prologue, Dawn Bell, and cloud fog previews.
 
 - **2026-12-01 · claude** · **V3 complete: opening flow.** Title → story → found your sect (name sect + fox, first goals today) → guided first loop (tap Training Grounds → log water → claim → upgrade → +30 Scholar's Heart gift → Garden) → Dawn Bell each new day (solar term, fortune slip, yesterday's seal, blessings, gentle "welcome back" after 3+ days; no streaks). Map got `still`, `highlight` (ring + arrow; `tall` per place) and `flyTo`. Sect/fox names shown on the map chip, fox bubble, Pet page, Settings, friend visits. **Important for both agents:** `localBackend.load()` discards a DB whose `version` isn't 1 — never bump it; add optional fields with defaults instead (see `onboardingOf`). 55 tests; Playwright flow (fresh, skip-everything, next-day Dawn Bell, legacy account, phone) passes. **Next:** Codex A2 art lands → check title/prologue/dawn screens; Claude V5 (HUD + scene pages) or V6 (juice).
 
