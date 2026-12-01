@@ -3,6 +3,7 @@ import type { Bi } from "../i18n";
 import { RESOURCE } from "../i18n";
 import type { Resource } from "../game/types";
 import { useGame } from "../state/GameContext";
+import { ArtIcon } from "../art";
 
 /** Chinese label with the English underneath (or inline). */
 export function BiText({ t, inline, className = "" }: { t: Bi; inline?: boolean; className?: string }) {
@@ -28,7 +29,7 @@ export function ResourcePill({ resource, amount, compact }: { resource: Resource
       className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-gold-500/40 bg-paper-50/90 px-2.5 py-1 text-sm font-semibold text-ink-800 shadow-sm"
       title={`${RESOURCE[resource].zh} ${RESOURCE[resource].en}`}
     >
-      <span aria-hidden>{RESOURCE_ICON[resource]}</span>
+      <ArtIcon id={`icons/${resource}`} emoji={RESOURCE_ICON[resource]} />
       <span className="tabular-nums">{amount}</span>
       {!compact && <span className="hidden text-xs font-normal text-ink-700/70 xl:inline">{RESOURCE[resource].zh}</span>}
     </span>

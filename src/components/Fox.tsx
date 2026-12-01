@@ -1,4 +1,40 @@
 import type { PetMood } from "../game/rules";
+import { artUrl } from "../art";
+
+const POSE: Record<PetMood, string> = {
+  welcome: "fox/welcome",
+  reminder: "fox/reminder",
+  celebrate: "fox/celebrate",
+  rest: "fox/sleep",
+};
+
+/** Painted fox: pose image plus (tails − 1) extra tail sprites fanned out behind it. */
+function FoxArt({ url, mood, size, tails }: { url: string; mood: PetMood; size: number; tails: number }) {
+  const tailUrl = artUrl("fox/tail");
+  const extra = tailUrl && mood !== "rest" ? Math.max(0, Math.min(5, tails) - 1) : 0;
+  return (
+    <div className={`relative ${mood === "celebrate" ? "bounce" : ""}`} style={{ width: size, height: size }} role="img" aria-label="Spirit fox (小灵狐)">
+      {Array.from({ length: extra }, (_, i) => (
+        <img
+          key={i}
+          src={tailUrl!}
+          alt=""
+          draggable={false}
+          className="wag absolute"
+          style={{
+            width: size * 0.42,
+            left: "52%",
+            bottom: "14%",
+            transformOrigin: "8% 92%",
+            transform: `rotate(${-50 + (i * 100) / Math.max(1, extra)}deg)`,
+            animationDelay: `${i * 0.15}s`,
+          }}
+        />
+      ))}
+      <img src={url} alt="" draggable={false} className="relative h-full w-full object-contain" />
+    </div>
+  );
+}
 
 /** The little spirit fox (小灵狐). Expression and pose follow the day's mood. */
 /**
@@ -6,6 +42,8 @@ import type { PetMood } from "../game/rules";
  * where a fox gains tails as it cultivates. Purely cosmetic.
  */
 export function Fox({ mood, size = 220, tails = 1 }: { mood: PetMood; size?: number; tails?: number }) {
+  const poseUrl = artUrl(POSE[mood]) ?? (mood === "rest" ? null : artUrl("fox/idle"));
+  if (poseUrl) return <FoxArt url={poseUrl} mood={mood} size={size} tails={tails} />;
   const sleeping = mood === "rest";
   const happy = mood === "celebrate";
   return (

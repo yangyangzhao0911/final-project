@@ -7,6 +7,7 @@ import { PracticePage } from "./pages/Practice";
 import { PetPage } from "./pages/Pet";
 import { GardenPage } from "./pages/Garden";
 import { FriendsPage } from "./pages/Friends";
+import { ArtGalleryPage } from "./pages/ArtGallery";
 
 export default function App() {
   const { state, loading, signedIn } = useGame();
@@ -28,6 +29,7 @@ export default function App() {
           <Route path="/pet" element={<PetPage />} />
           <Route path="/garden" element={<GardenPage />} />
           <Route path="/friends" element={<FriendsPage />} />
+          <Route path="/art" element={<ArtGalleryPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Layout>

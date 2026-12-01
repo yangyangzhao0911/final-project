@@ -15,13 +15,13 @@
 3. **Attach the reference images** listed for that asset (always `fox/sheet` for any fox image, and `buildings/hall-1` for any building or place).
 4. Generate at the **generation size** given. Choose a transparent background for sprites (see §3 if transparency isn't available).
 5. Check the result against the [quality checklist](#4-quality-checklist). Regenerate or edit if needed.
-6. Save the PNG to `art-src/<asset-id>.png`, e.g. `art-src/buildings/mine-2.png`. (`art-src/` is git-ignored because source PNGs are large; only the optimized WebP in `public/art/` is committed. Keep your own copy of the sources, e.g. in a cloud drive.)
-7. Run `npm run art:optimize`. It writes `public/art/<asset-id>.webp` at the export size. (This script is task P1-art in HANDOFF; until it exists, save the WebP yourself.)
-8. In `src/art/manifest.ts`, set that asset's `available: true`. The game shows the new image immediately, and until then it keeps using the SVG placeholder.
+6. Save the PNG to `art-src/<asset-id>.png`, e.g. `art-src/buildings/mine-2.png`. (`art-src/` is git-ignored because source PNGs are large; only the optimized WebP in `src/assets/art/` is committed. Keep your own copy of the sources, e.g. in a cloud drive.)
+7. Run `npm run art:optimize`. It resizes and compresses every new source into `src/assets/art/<asset-id>.webp` (and removes a key-color background, see §3). It prints each file's size and the overall coverage. `npm run art:check` prints the report without converting anything.
+8. **That's it: the game picks the file up automatically.** There is no flag to flip, because an image counts as available as soon as its WebP exists. Anything still missing keeps its hand-drawn SVG placeholder. Check it in the game (Settings → **Art Gallery (美术图鉴)**, or open `#/art`) and on the sect map.
 9. Tick the checklist box here and commit on a branch `codex/art-<group>`.
 
 **Template for asking the Codex agent:**
-> Read `docs/art-guide.md`. Generate asset `buildings/mine-2` using Style Block S + its prompt, with `public/art/buildings/mine-1.webp` and `public/art/buildings/hall-1.webp` as style references. Save the source to `art-src/buildings/mine-2.png` (transparent background), run `npm run art:optimize`, set `available: true` for `buildings/mine-2` in `src/art/manifest.ts`, tick it in the checklist, run `npm test && npm run build`, and commit on branch `codex/art-buildings`.
+> Read `docs/art-guide.md`. Generate asset `buildings/mine-2` using Style Block S + its prompt, with `src/assets/art/buildings/mine-1.webp` and `src/assets/art/buildings/hall-1.webp` as style references. Save the source to `art-src/buildings/mine-2.png` (transparent background), run `npm run art:optimize`, tick it in the checklist, run `npm test && npm run build`, and commit the new `.webp` plus the checklist on branch `codex/art-buildings`.
 
 ---
 
@@ -52,7 +52,7 @@
 | Title (phone) | 1024 × 1536 | 1024 px | 400 KB | opaque |
 | Map base | 1536 × 1024 | 1536 px (shown at 2×) | 600 KB | opaque |
 
-- **Total budget:** about 12 MB for all art.
+- **Total budget:** about 12 MB for all art. The sizes, limits and budget live in `src/art/catalog.json` (the single list of all 108 images); `npm test` fails if a file is unknown or too large.
 - **Isometric consistency:** every building and place is drawn from the same front-left, 2:1 three-quarter angle, with its **ground footprint touching the bottom edge** of the image (so the code can anchor it by its bottom center).
 - **Scale reference:** in the game, Sect Hall Lv1 is about 360 world units wide; small places (well, stele) about 160–220; mid places 260–320. Draw every sprite to fill most of its canvas; the code scales them.
 - **Palette (for checking colors):** jade `#2f9a6c` · teal `#3f7f7a` · cinnabar `#c8402b` · gold `#e9c25a` · paper `#f4eedf` · ink `#26221e` · misty blue `#b9cfc8`.
@@ -281,7 +281,7 @@ Template: **[Style U] A round cinnabar-and-gold achievement medallion with a clo
 
 ## 13. Checklist
 
-Order: **references first**, then screens and map, then buildings (they are the most visible), then places, fox, scenes, decorations, UI, achievements. Tick a box when the WebP is in `public/art/` and its manifest flag is `available: true`.
+Order: **references first**, then screens and map, then buildings (they are the most visible), then places, fox, scenes, decorations, UI, achievements. Tick a box when its WebP is in `src/assets/art/` (made by `npm run art:optimize`). `npm test` checks that every file name is in the catalog and within its size limit.
 
 **References**
 - [ ] `fox/sheet`

@@ -6,5 +6,5 @@ test-results
 screenshots-tmp
 *.tsbuildinfo
 
-# large source images for art (only optimized WebP in public/art is committed)
+# large source images for art (only optimized WebP in src/assets/art is committed)
 art-src/

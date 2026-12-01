@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { ART_CATALOG, availableArtKeys } from "../art";
 import { REALM } from "../i18n";
 import { REALMS } from "../game/rules";
 import { useGameState } from "../state/GameContext";
@@ -6,6 +8,7 @@ import { BiText, Button, Modal, ProgressBar } from "./ui";
 
 export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { state, backend, run, toast } = useGameState();
+  const navigate = useNavigate();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [password, setPassword] = useState("");
   const realmIdx = REALMS.findIndex((r) => r.id === state.realm);
@@ -83,6 +86,22 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
           {state.demoDayOffset > 0 && <div className="mt-2 text-xs text-cinnabar-600">模拟时间 +{state.demoDayOffset} 天 · Simulated +{state.demoDayOffset} day(s)</div>}
         </div>
       )}
+
+      <div className="mb-5">
+        <Button
+          kind="ghost"
+          className="w-full justify-between"
+          onClick={() => {
+            onClose();
+            navigate("/art");
+          }}
+        >
+          <span>🎨 Art Gallery (美术图鉴)</span>
+          <span className="text-xs font-normal">
+            {availableArtKeys().length}/{Object.keys(ART_CATALOG).length} ready
+          </span>
+        </Button>
+      </div>
 
       <div className="mb-5">
         <div className="mb-2 text-sm font-semibold">

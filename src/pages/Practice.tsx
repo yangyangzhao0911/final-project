@@ -6,6 +6,7 @@ import { BUILDING, CATEGORY, RESOURCE, UNIT } from "../i18n";
 import { useGameState } from "../state/GameContext";
 import { BiText, Button, Card, ProgressBar, RESOURCE_ICON, SectionTitle } from "../components/ui";
 import { SealJournal } from "../components/SealJournal";
+import { ArtIcon } from "../art";
 
 const SLEEP_OPTIONS = Array.from({ length: 21 }, (_, i) => 3 + i * 0.5); // 3h – 13h
 
@@ -89,7 +90,7 @@ function PracticeCard({ category, onSave }: { category: Category; onSave: (c: Ca
     <Card className={`relative flex flex-col ${done ? "border-jade-300" : ""}`}>
       <div className="mb-2 flex items-start gap-3">
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-paper-100 text-2xl" aria-hidden>
-          {label.icon}
+          <ArtIcon id={`icons/${category}`} emoji={label.icon} size="1.6em" />
         </span>
         <div className="min-w-0 flex-1">
           <div className="font-serif text-lg font-bold leading-tight">

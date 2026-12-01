@@ -46,6 +46,8 @@ Then open the address it prints (usually **http://localhost:5173**) in your brow
 | `npm run typecheck` | Type-check all TypeScript |
 | `npm run build` | Type-check and build the production site into `dist/` |
 | `npm run preview` | Serve the built `dist/` folder at http://localhost:4173 |
+| `npm run art:optimize` | Convert new images in `art-src/` into game-ready WebP in `src/assets/art/` (see `docs/art-guide.md`) |
+| `npm run art:check` | Show which of the 108 planned images exist and the total size |
 
 The built `dist/` folder is plain static files that work from any static host (it uses hash URLs like `/#/garden`, so no server rewrites are needed).
 

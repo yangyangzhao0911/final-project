@@ -300,7 +300,7 @@ New backend operations (in the `Backend` interface, each with tests): `completeF
 | `ScenePage` frame + 14 place panels | Background art, panel, Return; routes `#/place/<id>` |
 | `Juice` layer | Reward flights, claim burst, upgrade reveal; reduced-motion fallbacks |
 | `L` label component | English (中文) everywhere; Chinese styled lighter |
-| `art/manifest.ts` + `<Art>` | Uses the image when `available: true`, otherwise the existing SVG |
+| Art pipeline (**done, V2**) | `src/art/catalog.json` + `src/art/index.tsx`: an image is used automatically when `src/assets/art/<key>.webp` exists, otherwise the existing SVG; `npm run art:optimize` / `art:check`; Art Gallery page at `#/art` |
 
 The v1 pages are reused inside the scene panels (Practice → Training Grounds plus the six habit places; Garden; Friends → Sky Ferry Pier plus the Ranking Stele; Pet → Fox Den). No game logic is rewritten.
 
@@ -321,8 +321,8 @@ The v1 pages are reused inside the scene panels (Practice → Training Grounds p
 | Phase | Owner | Content | Done when |
 |---|---|---|---|
 | **P1 Structure** | Claude | §7 checklist using the **current SVG art as placeholders**; the art manifest; an `npm run art:optimize` script (local `sharp`, converts PNG → WebP, optional chroma-key) | The whole flow is playable on phone and desktop, all v1 tests pass, and new flow tests are added |
-| **P2 Art** | Codex | Generate every asset in [`art-guide.md`](art-guide.md), optimize, place in `public/art/…`, flip `available: true`, tick the checklist | Every checklist box is ticked and the art budget is ≤ 12 MB |
+| **P2 Art** | Codex | Generate every asset in [`art-guide.md`](art-guide.md), run `npm run art:optimize` (writes `src/assets/art/…`), tick the checklist | Every checklist box is ticked and the art budget is ≤ 12 MB |
 | **P3 Functions** | Split (claim on the HANDOFF task board) | Group B (5.1–5.8) | Each has tests + UI |
 | **P4 Polish** | Either | Group C, performance pass, accessibility pass | Lighthouse performance ≥ 85 on mobile; keyboard and screen-reader paths work |
 
-P1 and P2 can run **at the same time**: Claude builds with placeholders while Codex makes art, and each image appears as soon as its manifest flag is flipped.
+P1 and P2 can run **at the same time**: Claude builds with placeholders while Codex makes art, and each image appears in the game as soon as its WebP file is added.

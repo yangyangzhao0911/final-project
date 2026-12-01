@@ -7,6 +7,7 @@ import type { KeyboardEvent, ReactNode } from "react";
 import { Box, HipRoof, IsoEllipse, poly } from "./iso";
 import { Decoration } from "./Decorations";
 import { BUILDING } from "../i18n";
+import { SvgArt, hasArt } from "../art";
 import type { BuildingType } from "../game/types";
 
 export type Hotspot = BuildingType | "pet" | "garden";
@@ -60,6 +61,17 @@ export function SectScene({ levels, decorations, pending = {}, time = "day", onS
   // Narrow screens get a tighter crop so text and hit areas stay large.
   const viewBox = compact ? "110 150 780 520" : "0 0 1000 700";
 
+  /** Painted sprite when its file exists (anchored at the ground point), otherwise the SVG drawing. */
+  const sprite = (key: string, x: number, y: number, width: number, fallback: ReactNode, level?: number) =>
+    hasArt(key) ? (
+      <g>
+        <SvgArt id={key} x={x} y={y} width={width} dim={night} />
+        {level !== undefined && <LevelPips x={x} y={y - 8} level={level} />}
+      </g>
+    ) : (
+      fallback
+    );
+
   const hot = (id: Hotspot, art: ReactNode, hitR: number) => {
     const [x, y] = HOTSPOT_POS[id];
     const label = BUILDING[id];
@@ -78,6 +90,8 @@ export function SectScene({ levels, decorations, pending = {}, time = "day", onS
         aria-label={interactive ? `${label.zh} ${label.en}` : undefined}
         onClick={interactive ? () => onSelect?.(id) : undefined}
         onKeyDown={interactive ? onKey : undefined}
+        // in garden placement mode, buildings must not block taps on the slots
+        pointerEvents={interactive ? undefined : "none"}
         data-hotspot={id}
       >
         {/* generous invisible hit area (doc risk ②: small targets on mobile) */}
@@ -129,18 +143,18 @@ export function SectScene({ levels, decorations, pending = {}, time = "day", onS
       <GroundDetails night={night} />
 
       {/* draw back-to-front so nearer art overlaps farther art */}
-      {hot("hall", <Hall level={levels.hall} x={500} y={300} night={night} />, 120)}
+      {hot("hall", sprite(`buildings/hall-${levels.hall}`, 500, 348, 280, <Hall level={levels.hall} x={500} y={300} night={night} />, levels.hall), 120)}
       {[4, 5, 1, 2].map((s) => (
-        <Slot key={s} slot={s} item={decorations[s]} slotMode={slotMode} />
+        <Slot key={s} slot={s} item={decorations[s]} slotMode={slotMode} dim={night} />
       ))}
-      {hot("mine", <Mine level={levels.mine} x={262} y={420} />, 95)}
-      {hot("array", <QiArray level={levels.array} x={738} y={420} />, 95)}
+      {hot("mine", sprite(`buildings/mine-${levels.mine}`, 262, 458, 210, <Mine level={levels.mine} x={262} y={420} />, levels.mine), 95)}
+      {hot("array", sprite(`buildings/array-${levels.array}`, 738, 458, 220, <QiArray level={levels.array} x={738} y={420} />, levels.array), 95)}
       {[3].map((s) => (
-        <Slot key={s} slot={s} item={decorations[s]} slotMode={slotMode} />
+        <Slot key={s} slot={s} item={decorations[s]} slotMode={slotMode} dim={night} />
       ))}
-      {hot("pet", <PetLodge x={345} y={548} night={night} />, 75)}
-      {hot("garden", <GardenGate x={655} y={548} />, 75)}
-      <Slot slot={6} item={decorations[6]} slotMode={slotMode} />
+      {hot("pet", sprite("places/fox-den", 345, 584, 150, <PetLodge x={345} y={548} night={night} />), 75)}
+      {hot("garden", sprite("places/garden-gate", 655, 584, 150, <GardenGate x={655} y={548} />), 75)}
+      <Slot slot={6} item={decorations[6]} slotMode={slotMode} dim={night} />
 
       {Object.entries(decorations).some(([, id]) => id === "peach") && <Petals />}
 
@@ -476,7 +490,7 @@ function LevelPips({ x, y, level }: { x: number; y: number; level: number }) {
 
 // ---------------------------------------------------------------- slots
 
-function Slot({ slot, item, slotMode }: { slot: number; item?: string; slotMode?: Props["slotMode"] }) {
+function Slot({ slot, item, slotMode, dim }: { slot: number; item?: string; slotMode?: Props["slotMode"]; dim?: boolean }) {
   const [x, y] = SLOT_POS[slot];
   const selected = slotMode?.selected === slot;
   return (
@@ -506,7 +520,7 @@ function Slot({ slot, item, slotMode }: { slot: number; item?: string; slotMode?
       )}
       {item && (
         <g pointerEvents="none">
-          <Decoration itemId={item} x={x} y={y} />
+          <SvgArt id={`decorations/${item}`} x={x} y={y + 14} width={112} dim={dim} fallback={<Decoration itemId={item} x={x} y={y} />} />
         </g>
       )}
     </g>

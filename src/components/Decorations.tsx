@@ -1,5 +1,6 @@
 /** Hand-drawn SVG garden decorations. (x, y) is the ground anchor point. */
 import { IsoEllipse } from "./iso";
+import { artUrl } from "../art";
 
 export function Decoration({ itemId, x, y }: { itemId: string; x: number; y: number }) {
   switch (itemId) {
@@ -67,6 +68,8 @@ export function Decoration({ itemId, x, y }: { itemId: string; x: number; y: num
 
 /** Standalone icon version for shop cards. */
 export function DecorationIcon({ itemId, size = 96 }: { itemId: string; size?: number }) {
+  const url = artUrl(`decorations/${itemId}`);
+  if (url) return <img src={url} width={size} height={size} alt="" style={{ objectFit: "contain" }} draggable={false} />;
   return (
     <svg viewBox="-60 -110 120 140" width={size} height={size} aria-hidden="true">
       <defs>

@@ -1,0 +1,654 @@
+{
+  "$comment": "Every game image. Key = path under src/assets/art without .webp. width = export width in px; maxKB = size limit after optimization. Edit together with docs/art-guide.md.",
+  "budgetKB": 12288,
+  "assets": {
+    "fox/sheet": {
+      "width": 1024,
+      "maxKB": 300,
+      "kind": "sprite",
+      "group": "A1"
+    },
+    "buildings/hall-1": {
+      "width": 768,
+      "maxKB": 300,
+      "kind": "sprite",
+      "group": "A1"
+    },
+    "title/key-art": {
+      "width": 1536,
+      "maxKB": 450,
+      "kind": "background",
+      "group": "A2"
+    },
+    "prologue/1-ruins": {
+      "width": 1536,
+      "maxKB": 450,
+      "kind": "background",
+      "group": "A2"
+    },
+    "prologue/2-fox-finds-you": {
+      "width": 1536,
+      "maxKB": 450,
+      "kind": "background",
+      "group": "A2"
+    },
+    "prologue/3-sect-awakens": {
+      "width": 1536,
+      "maxKB": 450,
+      "kind": "background",
+      "group": "A2"
+    },
+    "dawn/bell": {
+      "width": 1536,
+      "maxKB": 450,
+      "kind": "background",
+      "group": "A2"
+    },
+    "title/key-art-mobile": {
+      "width": 1024,
+      "maxKB": 400,
+      "kind": "background",
+      "group": "A2"
+    },
+    "map/island-base": {
+      "width": 1536,
+      "maxKB": 600,
+      "kind": "background",
+      "group": "A2"
+    },
+    "map/cloud-fog": {
+      "width": 768,
+      "maxKB": 200,
+      "kind": "sprite",
+      "group": "A2"
+    },
+    "buildings/hall-2": {
+      "width": 768,
+      "maxKB": 300,
+      "kind": "sprite",
+      "group": "A3"
+    },
+    "buildings/hall-3": {
+      "width": 768,
+      "maxKB": 300,
+      "kind": "sprite",
+      "group": "A3"
+    },
+    "buildings/hall-4": {
+      "width": 768,
+      "maxKB": 300,
+      "kind": "sprite",
+      "group": "A3"
+    },
+    "buildings/mine-1": {
+      "width": 768,
+      "maxKB": 300,
+      "kind": "sprite",
+      "group": "A3"
+    },
+    "buildings/mine-2": {
+      "width": 768,
+      "maxKB": 300,
+      "kind": "sprite",
+      "group": "A3"
+    },
+    "buildings/mine-3": {
+      "width": 768,
+      "maxKB": 300,
+      "kind": "sprite",
+      "group": "A3"
+    },
+    "buildings/mine-4": {
+      "width": 768,
+      "maxKB": 300,
+      "kind": "sprite",
+      "group": "A3"
+    },
+    "buildings/array-1": {
+      "width": 768,
+      "maxKB": 300,
+      "kind": "sprite",
+      "group": "A3"
+    },
+    "buildings/array-2": {
+      "width": 768,
+      "maxKB": 300,
+      "kind": "sprite",
+      "group": "A3"
+    },
+    "buildings/array-3": {
+      "width": 768,
+      "maxKB": 300,
+      "kind": "sprite",
+      "group": "A3"
+    },
+    "buildings/array-4": {
+      "width": 768,
+      "maxKB": 300,
+      "kind": "sprite",
+      "group": "A3"
+    },
+    "buildings/construction-overlay": {
+      "width": 768,
+      "maxKB": 300,
+      "kind": "sprite",
+      "group": "A3"
+    },
+    "places/training-grounds": {
+      "width": 768,
+      "maxKB": 300,
+      "kind": "sprite",
+      "group": "A4"
+    },
+    "places/kitchen": {
+      "width": 768,
+      "maxKB": 300,
+      "kind": "sprite",
+      "group": "A4"
+    },
+    "places/jade-well": {
+      "width": 768,
+      "maxKB": 300,
+      "kind": "sprite",
+      "group": "A4"
+    },
+    "places/martial-plaza": {
+      "width": 768,
+      "maxKB": 300,
+      "kind": "sprite",
+      "group": "A4"
+    },
+    "places/cloud-terrace": {
+      "width": 768,
+      "maxKB": 300,
+      "kind": "sprite",
+      "group": "A4"
+    },
+    "places/moon-pavilion": {
+      "width": 768,
+      "maxKB": 300,
+      "kind": "sprite",
+      "group": "A4"
+    },
+    "places/scripture-pavilion": {
+      "width": 768,
+      "maxKB": 300,
+      "kind": "sprite",
+      "group": "A4"
+    },
+    "places/fox-den": {
+      "width": 768,
+      "maxKB": 300,
+      "kind": "sprite",
+      "group": "A4"
+    },
+    "places/garden-gate": {
+      "width": 768,
+      "maxKB": 300,
+      "kind": "sprite",
+      "group": "A4"
+    },
+    "places/sky-pier": {
+      "width": 768,
+      "maxKB": 300,
+      "kind": "sprite",
+      "group": "A4"
+    },
+    "places/ranking-stele": {
+      "width": 768,
+      "maxKB": 300,
+      "kind": "sprite",
+      "group": "A4"
+    },
+    "places/treasure-pavilion": {
+      "width": 768,
+      "maxKB": 300,
+      "kind": "sprite",
+      "group": "A4"
+    },
+    "places/lotus-lake": {
+      "width": 768,
+      "maxKB": 300,
+      "kind": "sprite",
+      "group": "A4"
+    },
+    "places/summit-pagoda": {
+      "width": 768,
+      "maxKB": 300,
+      "kind": "sprite",
+      "group": "A4"
+    },
+    "fox/idle": {
+      "width": 512,
+      "maxKB": 200,
+      "kind": "sprite",
+      "group": "A5"
+    },
+    "fox/welcome": {
+      "width": 512,
+      "maxKB": 200,
+      "kind": "sprite",
+      "group": "A5"
+    },
+    "fox/reminder": {
+      "width": 512,
+      "maxKB": 200,
+      "kind": "sprite",
+      "group": "A5"
+    },
+    "fox/celebrate": {
+      "width": 512,
+      "maxKB": 200,
+      "kind": "sprite",
+      "group": "A5"
+    },
+    "fox/sleep": {
+      "width": 512,
+      "maxKB": 200,
+      "kind": "sprite",
+      "group": "A5"
+    },
+    "fox/walk": {
+      "width": 512,
+      "maxKB": 200,
+      "kind": "sprite",
+      "group": "A5"
+    },
+    "fox/peek": {
+      "width": 512,
+      "maxKB": 200,
+      "kind": "sprite",
+      "group": "A5"
+    },
+    "fox/tail": {
+      "width": 512,
+      "maxKB": 200,
+      "kind": "sprite",
+      "group": "A5"
+    },
+    "fox/wardrobe-scarf": {
+      "width": 384,
+      "maxKB": 120,
+      "kind": "sprite",
+      "group": "A5"
+    },
+    "fox/wardrobe-lantern": {
+      "width": 384,
+      "maxKB": 120,
+      "kind": "sprite",
+      "group": "A5"
+    },
+    "fox/wardrobe-straw-hat": {
+      "width": 384,
+      "maxKB": 120,
+      "kind": "sprite",
+      "group": "A5"
+    },
+    "scenes/sect-hall": {
+      "width": 1536,
+      "maxKB": 450,
+      "kind": "background",
+      "group": "A6"
+    },
+    "scenes/training-grounds": {
+      "width": 1536,
+      "maxKB": 450,
+      "kind": "background",
+      "group": "A6"
+    },
+    "scenes/mine": {
+      "width": 1536,
+      "maxKB": 450,
+      "kind": "background",
+      "group": "A6"
+    },
+    "scenes/array": {
+      "width": 1536,
+      "maxKB": 450,
+      "kind": "background",
+      "group": "A6"
+    },
+    "scenes/kitchen": {
+      "width": 1536,
+      "maxKB": 450,
+      "kind": "background",
+      "group": "A6"
+    },
+    "scenes/jade-well": {
+      "width": 1536,
+      "maxKB": 450,
+      "kind": "background",
+      "group": "A6"
+    },
+    "scenes/martial-plaza": {
+      "width": 1536,
+      "maxKB": 450,
+      "kind": "background",
+      "group": "A6"
+    },
+    "scenes/cloud-terrace": {
+      "width": 1536,
+      "maxKB": 450,
+      "kind": "background",
+      "group": "A6"
+    },
+    "scenes/moon-pavilion": {
+      "width": 1536,
+      "maxKB": 450,
+      "kind": "background",
+      "group": "A6"
+    },
+    "scenes/scripture-pavilion": {
+      "width": 1536,
+      "maxKB": 450,
+      "kind": "background",
+      "group": "A6"
+    },
+    "scenes/fox-den": {
+      "width": 1536,
+      "maxKB": 450,
+      "kind": "background",
+      "group": "A6"
+    },
+    "scenes/garden": {
+      "width": 1536,
+      "maxKB": 450,
+      "kind": "background",
+      "group": "A6"
+    },
+    "scenes/sky-pier": {
+      "width": 1536,
+      "maxKB": 450,
+      "kind": "background",
+      "group": "A6"
+    },
+    "scenes/ranking-stele": {
+      "width": 1536,
+      "maxKB": 450,
+      "kind": "background",
+      "group": "A6"
+    },
+    "scenes/treasure-pavilion": {
+      "width": 1536,
+      "maxKB": 450,
+      "kind": "background",
+      "group": "A6"
+    },
+    "scenes/lotus-lake": {
+      "width": 1536,
+      "maxKB": 450,
+      "kind": "background",
+      "group": "A6"
+    },
+    "decorations/bamboo": {
+      "width": 384,
+      "maxKB": 120,
+      "kind": "sprite",
+      "group": "A7"
+    },
+    "decorations/peach": {
+      "width": 384,
+      "maxKB": 120,
+      "kind": "sprite",
+      "group": "A7"
+    },
+    "decorations/peony": {
+      "width": 384,
+      "maxKB": 120,
+      "kind": "sprite",
+      "group": "A7"
+    },
+    "decorations/spring": {
+      "width": 384,
+      "maxKB": 120,
+      "kind": "sprite",
+      "group": "A7"
+    },
+    "decorations/plum": {
+      "width": 384,
+      "maxKB": 120,
+      "kind": "sprite",
+      "group": "A7"
+    },
+    "decorations/maple": {
+      "width": 384,
+      "maxKB": 120,
+      "kind": "sprite",
+      "group": "A7"
+    },
+    "decorations/lotus": {
+      "width": 384,
+      "maxKB": 120,
+      "kind": "sprite",
+      "group": "A7"
+    },
+    "decorations/lantern-pair": {
+      "width": 384,
+      "maxKB": 120,
+      "kind": "sprite",
+      "group": "A7"
+    },
+    "decorations/willow": {
+      "width": 384,
+      "maxKB": 120,
+      "kind": "sprite",
+      "group": "A7"
+    },
+    "decorations/dragon-boat": {
+      "width": 384,
+      "maxKB": 120,
+      "kind": "sprite",
+      "group": "A7"
+    },
+    "decorations/moon-stand": {
+      "width": 384,
+      "maxKB": 120,
+      "kind": "sprite",
+      "group": "A7"
+    },
+    "decorations/snow-plum": {
+      "width": 384,
+      "maxKB": 120,
+      "kind": "sprite",
+      "group": "A7"
+    },
+    "ui/panel-scroll": {
+      "width": 768,
+      "maxKB": 150,
+      "kind": "ui",
+      "group": "A7"
+    },
+    "ui/frame-jade": {
+      "width": 512,
+      "maxKB": 120,
+      "kind": "ui",
+      "group": "A7"
+    },
+    "ui/button-lacquer": {
+      "width": 512,
+      "maxKB": 120,
+      "kind": "ui",
+      "group": "A7"
+    },
+    "ui/plaque": {
+      "width": 512,
+      "maxKB": 120,
+      "kind": "ui",
+      "group": "A7"
+    },
+    "ui/talisman-quicklog": {
+      "width": 256,
+      "maxKB": 60,
+      "kind": "ui",
+      "group": "A7"
+    },
+    "ui/seal-stamp": {
+      "width": 256,
+      "maxKB": 60,
+      "kind": "ui",
+      "group": "A7"
+    },
+    "ui/badge-cloud": {
+      "width": 128,
+      "maxKB": 30,
+      "kind": "ui",
+      "group": "A7"
+    },
+    "icons/stone": {
+      "width": 256,
+      "maxKB": 40,
+      "kind": "icon",
+      "group": "A7"
+    },
+    "icons/qi": {
+      "width": 256,
+      "maxKB": 40,
+      "kind": "icon",
+      "group": "A7"
+    },
+    "icons/wen": {
+      "width": 256,
+      "maxKB": 40,
+      "kind": "icon",
+      "group": "A7"
+    },
+    "icons/diet": {
+      "width": 256,
+      "maxKB": 40,
+      "kind": "icon",
+      "group": "A7"
+    },
+    "icons/exercise": {
+      "width": 256,
+      "maxKB": 40,
+      "kind": "icon",
+      "group": "A7"
+    },
+    "icons/outdoor": {
+      "width": 256,
+      "maxKB": 40,
+      "kind": "icon",
+      "group": "A7"
+    },
+    "icons/sleep": {
+      "width": 256,
+      "maxKB": 40,
+      "kind": "icon",
+      "group": "A7"
+    },
+    "icons/water": {
+      "width": 256,
+      "maxKB": 40,
+      "kind": "icon",
+      "group": "A7"
+    },
+    "icons/study": {
+      "width": 256,
+      "maxKB": 40,
+      "kind": "icon",
+      "group": "A7"
+    },
+    "icons/app": {
+      "width": 512,
+      "maxKB": 120,
+      "kind": "icon",
+      "group": "A7"
+    },
+    "achievements/first-step": {
+      "width": 256,
+      "maxKB": 40,
+      "kind": "icon",
+      "group": "A7"
+    },
+    "achievements/stone-gatherer": {
+      "width": 256,
+      "maxKB": 40,
+      "kind": "icon",
+      "group": "A7"
+    },
+    "achievements/builder": {
+      "width": 256,
+      "maxKB": 40,
+      "kind": "icon",
+      "group": "A7"
+    },
+    "achievements/full-day": {
+      "width": 256,
+      "maxKB": 40,
+      "kind": "icon",
+      "group": "A7"
+    },
+    "achievements/seven-seals": {
+      "width": 256,
+      "maxKB": 40,
+      "kind": "icon",
+      "group": "A7"
+    },
+    "achievements/bookworm": {
+      "width": 256,
+      "maxKB": 40,
+      "kind": "icon",
+      "group": "A7"
+    },
+    "achievements/sunseeker": {
+      "width": 256,
+      "maxKB": 40,
+      "kind": "icon",
+      "group": "A7"
+    },
+    "achievements/well-rested": {
+      "width": 256,
+      "maxKB": 40,
+      "kind": "icon",
+      "group": "A7"
+    },
+    "achievements/hydrated": {
+      "width": 256,
+      "maxKB": 40,
+      "kind": "icon",
+      "group": "A7"
+    },
+    "achievements/gardener": {
+      "width": 256,
+      "maxKB": 40,
+      "kind": "icon",
+      "group": "A7"
+    },
+    "achievements/collector": {
+      "width": 256,
+      "maxKB": 40,
+      "kind": "icon",
+      "group": "A7"
+    },
+    "achievements/kind-heart": {
+      "width": 256,
+      "maxKB": 40,
+      "kind": "icon",
+      "group": "A7"
+    },
+    "achievements/fellow-travelers": {
+      "width": 256,
+      "maxKB": 40,
+      "kind": "icon",
+      "group": "A7"
+    },
+    "achievements/golden-core": {
+      "width": 256,
+      "maxKB": 40,
+      "kind": "icon",
+      "group": "A7"
+    },
+    "achievements/immortal-sect": {
+      "width": 256,
+      "maxKB": 40,
+      "kind": "icon",
+      "group": "A7"
+    },
+    "achievements/deep-focus": {
+      "width": 256,
+      "maxKB": 40,
+      "kind": "icon",
+      "group": "A7"
+    }
+  }
+}
