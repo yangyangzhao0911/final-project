@@ -5,3 +5,6 @@ dist
 test-results
 screenshots-tmp
 *.tsbuildinfo
+
+# large source images for art (only optimized WebP in public/art is committed)
+art-src/

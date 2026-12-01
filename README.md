@@ -79,6 +79,8 @@ One-time setup (only needed once):
 ## Project docs
 
 - [`HANDOFF.md`](HANDOFF.md) — architecture, game rules, how to add features, idea backlog, and the working agreement for AI coding assistants (Claude Code and Codex).
+- [`docs/proposal-v2.md`](docs/proposal-v2.md) — **next version**: title screen, explorable sect map, places, new functions.
+- [`docs/art-guide.md`](docs/art-guide.md) — art style guide and image prompts (for generating the game's pictures with Codex).
 - [`docs/original-handoff-v1.md`](docs/original-handoff-v1.md) — the original product requirements (Chinese).
 
 ## Tech

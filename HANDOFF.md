@@ -12,6 +12,7 @@
 - All game numbers and formulas live in **one pure module**: `src/game/rules.ts`. UI code never does reward math itself.
 - The **full MVP from the original requirements is implemented**, and `npm test` (27 tests) plus `npm run build` both pass.
 - Before you push: `npm test && npm run build` must pass.
+- **Next direction: Proposal v2, “make it feel like a real game”.** Read [`docs/proposal-v2.md`](docs/proposal-v2.md) (title screen → Begin → explorable sect map where every function is a place) and [`docs/art-guide.md`](docs/art-guide.md) (style guide + a prompt for every image). The work is split in §8.
 
 ## 1. Project constraints (from the owner — do not break)
 
@@ -19,7 +20,7 @@
 |---|---|
 | C1 | **No external APIs or paid services.** No Supabase/Firebase/OpenAI/etc. Everything runs as code in the browser. Don't add network calls, CDN scripts or web fonts at runtime. |
 | C2 | Development is done by **Claude Code and Codex collaborating through GitHub** (this repo). |
-| C3 | UI is **bilingual: Chinese first, English beside or under it**. Every new label needs both (`src/i18n.ts` or inline `{zh, en}`). |
+| C3 | UI is **bilingual, English first with Chinese in parentheses**: `Spirit Stone Mine (灵石矿)` (changed 2026-12-01; the current MVP still shows Chinese first until task V1 converts it). Every new label needs both (`src/i18n.ts` or inline `{en, zh}`). |
 | C4 | Keep the original product decisions: **no gacha/summons, no disciples, no equipment, no PvE/PvP, no territory wars, no idle/offline auto-production.** Resources only come from real-life logging. |
 | C5 | Health safety: rewards are capped by **personal goals**; nothing rewards extremes (more water/sleep/sun/exercise beyond the goal pays nothing). Never show raw health data to other users. Not medical advice. |
 | C6 | **Manual input only.** Players type in their own records; no Apple Watch / Apple Health / wearable or other automatic sync. |
@@ -161,20 +162,49 @@ UI event → useGame().run(() => backend.someOp({requestId,…}))
 
 ## 8. Task board
 
-Put your name (`claude` / `codex`) in **Owner** when you start, and move the row to *Done* in the status log when you finish.
+Put your name (`claude` / `codex`) in **Owner** when you start, and record it in the status log when you finish. Details and acceptance criteria for every V-task are in [`docs/proposal-v2.md`](docs/proposal-v2.md) (section numbers in brackets).
+
+### Proposal v2: P1 structure (Claude, using the current SVG art as placeholders)
 
 | ID | Task | Size | Owner |
 |---|---|---|---|
-| T1 | **Backup import** (pairs with Export): import the JSON backup to restore or move to another browser. Validate the shape and merge carefully. | M | |
-| T2 | **闭关 Focus timer** on the study card: a 25-min Pomodoro that logs study minutes through `saveDailyRecord` when it finishes. Must survive a tab refresh (store the start time). | M | |
-| T3 | **PWA**: `manifest.webmanifest` + a small service worker so it installs on phones and works offline (no external hosts). | M | |
-| T4 | **仙缘图鉴 Achievements**: computed badges (first log, first upgrade, hall Lv4, all 4 decorations, first friend, 7 seals in a week). Derive from existing data where possible. | M | |
-| T5 | **Seasonal sect skins** from `solarTermFor()`: snow on roofs in winter, lotus in the spring pond in summer, maple leaves in autumn. | S–M | |
-| T6 | **Cross-device friend cards (名帖)**: since there's no server, let a player export a short code / QR (public sect + weekly points only) that a friend can paste in to show them on their leaderboard as a read-only “visiting card”. | L | |
-| T7 | **E2E tests** with Playwright (`npm run e2e`): sign up two users → log → claim → upgrade → garden → friends. A dev dependency only. | M | |
-| T8 | **Week recap card**: draw the week's seals + sect onto a `<canvas>` and offer “save as PNG” for sharing (no raw health data). | M | |
-| T9 | **Accessibility pass**: font-size toggle, high-contrast mode, screen-reader text for the SVG map state. | S | |
-| T10 | **Gentle return**: if the last log was ≥3 days ago, the fox says “welcome back” (no guilt, no lost progress). | S | |
+| V1 | **English (中文) labels** everywhere via one `<L>` component + `label()` helper [§1] | S | claude |
+| V2 | **Art manifest** `src/art/manifest.ts` + `<Art>` (image when `available`, SVG fallback otherwise) + `npm run art:optimize` (local `sharp`, PNG → WebP, chroma-key) [§9, art-guide §1, §3] | M | claude |
+| V3 | **Title screen → Prologue → Founding → Tutorial**, Dawn Bell; DB v1 → v2 migration [§2, §6] | L | claude |
+| V4 | **Explorable world map** (pan, zoom, inertia, camera memory, Places list), 14 places + 3 cloud-locked areas, code-drawn paths, badges [§3.1, §3.3] | L | claude |
+| V5 | **HUD + Quick Log sheet + scene-page framework** (`#/place/<id>`, cloud transition); move the v1 pages into place panels [§3.2, §3.4, §7] | L | claude |
+| V6 | **Juice layer**: reward flights, claim burst, upgrade reveal, ambient cranes and fox walk, reduced-motion fallbacks, optional Web Audio sounds [§4] | M | claude |
+
+### Proposal v2: P2 art (Codex)
+
+| ID | Task | Size | Owner |
+|---|---|---|---|
+| A1 | References first: `fox/sheet`, `buildings/hall-1` [art-guide §7, §10] | S | codex |
+| A2 | Screens + map (8 images) | M | codex |
+| A3 | Buildings + construction overlay (12) | M | codex |
+| A4 | Places (14) | M | codex |
+| A5 | Fox poses + tail + wardrobe (11) | M | codex |
+| A6 | Scene backgrounds (16) | L | codex |
+| A7 | Decorations (12), UI kit + icons (17), achievement seals (16) | L | codex |
+
+The art can start right away. Until V2 lands, save sources in `art-src/` and WebPs in `public/art/` and tick the art-guide checklist; V2 will pick them up.
+
+### Proposal v2: P3 new functions (claim one at a time)
+
+| ID | Task | Size | Owner |
+|---|---|---|---|
+| F1 | **Seclusion Timer (闭关修炼)** at the Scripture Pavilion: logs study via `saveDailyRecord`, survives a refresh [§5.1] | M | |
+| F2 | **Book of Fate (仙缘录)**: 16 achievements, cosmetic titles [§5.2] | M | |
+| F3 | **Sect Missions (宗门任务)**: 3 per week, +10 Scholar's Heart each, capped at 30 per week [§5.3] | M | |
+| F4 | **Fox growth**: name, tail ceremony, wardrobe (40/60/80 Scholar's Heart), petting [§5.4] | M | |
+| F5 | **Festivals** with a date table and one free gift decoration per year each [§5.5] | M | |
+| F6 | **Sect Chronicle (宗门志)** from the ledger [§5.6] | S | |
+| F7 | **Backup import** (pairs with Export) [§5.7] | M | |
+| F8 | **Friend visits** by flying boat + paper-crane blessing [§5.8] | M | |
+| F9 | **E2E tests** with Playwright (`npm run e2e`): founding → tutorial loop → garden → friends | M | |
+
+### P4 polish (either agent)
+PWA install · sound pack · text-size and contrast options · photo mode at the Summit Pagoda · language-order toggle · cross-device friend “visiting cards” (名帖: a code with only the public sect + weekly points) · Lighthouse mobile performance ≥ 85.
 
 ## 9. Idea backlog (unscheduled — pick, discuss, or drop)
 
@@ -201,6 +231,8 @@ Ideas must respect C1–C5.
 ## 11. Status log
 
 Newest first. Format: `YYYY-MM-DD · agent · summary · next`.
+
+- **2026-12-01 · claude** · Wrote **Proposal v2** (`docs/proposal-v2.md`): English-first labels, title → prologue → founding → tutorial → Dawn Bell, an explorable sect map where every function is a place (Training Grounds hub + 6 habit places + 8 more, 3 unlocked by Hall level), scene pages, juice, and new functions (Seclusion Timer, achievements, missions, fox wardrobe, festivals, chronicle, import, friend visits). Wrote `docs/art-guide.md` with style blocks, specs and prompts for about 108 images, for Codex. Replaced the task board with V/A/F tasks and changed C3 to English (中文). No code changes. **Next:** Claude starts V1–V2; Codex starts A1 (fox sheet + hall-1) as soon as possible.
 
 - **2026-11-30 · claude** · Added GitHub Pages deployment (`deploy.yml`, auto on push to `main`), the play-online link and publishing steps in README, and constraint C6 (manual input only — owner decided against Apple Watch/Health sync). **Next:** owner makes the repo public and sets Pages source to GitHub Actions; then T1/T7 remain the most valuable tasks.
 
