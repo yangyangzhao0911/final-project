@@ -293,7 +293,7 @@ Order: **references first**, then screens and map, then buildings (they are the 
 - [ ] `title/key-art` · [ ] `title/key-art-mobile`
 - [ ] `prologue/1-ruins` · [ ] `prologue/2-fox-finds-you` · [ ] `prologue/3-sect-awakens`
 - [ ] `dawn/bell`
-- [ ] `map/island-base` · [ ] `map/cloud-fog`
+- [x] `map/island-base` · [ ] `map/cloud-fog`
 
 **Buildings**
 - [ ] `buildings/hall-2` · [ ] `buildings/hall-3` · [ ] `buildings/hall-4`

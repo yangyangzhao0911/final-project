@@ -194,7 +194,7 @@ Put your name (`claude` / `codex`) in **Owner** when you start, and record it in
 | ID | Task | Size | Owner |
 |---|---|---|---|
 | A1 | **References (complete)** `fox/sheet` and `buildings/hall-1`, approved Autumn Lantern set [art-guide §7, §10] | S | codex |
-| A2 | Screens + map (8 images). **`map/island-base` must follow [`docs/map-layout-reference.png`](docs/map-layout-reference.png)** (empty clearings where the numbered spots are), see art-guide §6 | M | codex |
+| A2 | Screens + map (1 of 8 complete). The approved Honey Stone `map/island-base` follows [`docs/map-layout-reference.png`](docs/map-layout-reference.png). See art-guide §6. | M | codex |
 | A3 | Buildings + construction overlay (12) | M | codex |
 | A4 | Places (14) | M | codex |
 | A5 | Fox poses + tail + wardrobe (11) | M | codex |
@@ -245,6 +245,8 @@ Ideas must respect C1–C5.
 ## 11. Status log
 
 Newest first. Format: `YYYY-MM-DD · agent · summary · next`.
+
+- **2026-11-30 · codex** · Added the approved Honey Stone `map/island-base` WebP. Verified that it renders on the sect map and in the Art Gallery. The existing place anchors sit on the reserved clearings. At full zoom-out the opaque background's sky edge is visible against the map sky. **Next** · Review the title art, prologue, Dawn Bell, and cloud fog previews.
 
 - **2026-12-01 · claude** · **V4 complete: explorable world map** in the owner's chosen style (cozy cartoon floating island, bold outlines). New `src/components/map/` (WorldMap, layout, Terrain, PlaceArt, Scenery, buildings); the Sect page is now a full-screen map with season/progress chips, a fox bubble and a Places list; Garden placement, friend visits and the sign-in preview use the same map. Habit places open Practice scrolled to that habit; the stele opens the leaderboard. Night darkens the whole scene with the moon/stars on top. Generated **`docs/map-layout-reference.png`** (1536×1024, exactly the `map/island-base` frame) and rewrote the art guide's style blocks to the cartoon look plus the island-base prompt around that reference. Removed the old fixed `SectScene`. 48 tests; full Playwright playthrough passes. **Next:** Codex A2 (island base + screens) and A3 (buildings); Claude V5 (HUD + scene pages) or V3 (title → prologue → founding → tutorial).
 
