@@ -1,0 +1,241 @@
+# HANDOFF — 万道仙宗 · Immortal Life
+
+**Audience:** the AI coding assistants on this project (Claude Code and OpenAI Codex) and any human teammate.
+**Read this file before you change anything.** Update the [Status log](#11-status-log) at the end of every working session.
+
+---
+
+## 0. TL;DR
+
+- A **static, local-first** React + TypeScript web game. **No backend, no external APIs, no paid services, no API keys** (this is a hard constraint from the project owner).
+- All persistence goes through **one interface** (`src/api/backend.ts`), implemented by `LocalBackend` (`src/api/localBackend.ts`) on top of `localStorage`.
+- All game numbers and formulas live in **one pure module**: `src/game/rules.ts`. UI code never does reward math itself.
+- The **full MVP from the original requirements is implemented**, and `npm test` (27 tests) plus `npm run build` both pass.
+- Before you push: `npm test && npm run build` must pass.
+- **Next direction: Proposal v2, “make it feel like a real game”.** Read [`docs/proposal-v2.md`](docs/proposal-v2.md) (title screen → Begin → explorable sect map where every function is a place) and [`docs/art-guide.md`](docs/art-guide.md) (style guide + a prompt for every image). The work is split in §8.
+
+## 1. Project constraints (from the owner — do not break)
+
+| # | Constraint |
+|---|---|
+| C1 | **No external APIs or paid services.** No Supabase/Firebase/OpenAI/etc. Everything runs as code in the browser. Don't add network calls, CDN scripts or web fonts at runtime. |
+| C2 | Development is done by **Claude Code and Codex collaborating through GitHub** (this repo). |
+| C3 | UI is **bilingual, English first with Chinese in parentheses**: `Spirit Stone Mine (灵石矿)` (changed 2026-12-01; the current MVP still shows Chinese first until task V1 converts it). Every new label needs both (`src/i18n.ts` or inline `{en, zh}`). |
+| C4 | Keep the original product decisions: **no gacha/summons, no disciples, no equipment, no PvE/PvP, no territory wars, no idle/offline auto-production.** Resources only come from real-life logging. |
+| C5 | Health safety: rewards are capped by **personal goals**; nothing rewards extremes (more water/sleep/sun/exercise beyond the goal pays nothing). Never show raw health data to other users. Not medical advice. |
+| C6 | **Manual input only.** Players type in their own records; no Apple Watch / Apple Health / wearable or other automatic sync. |
+
+The original requirements doc (Chinese) is kept at [`docs/original-handoff-v1.md`](docs/original-handoff-v1.md). Where it says “Supabase/server”, read “`LocalBackend`” (C1 replaced that decision).
+
+## 2. Run & verify
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+```bash
+npm test
+```
+
+```bash
+npm run build
+```
+
+Node 18+ (CI uses Node 20). `npm run preview` serves the production build at http://localhost:4173.
+CI (`.github/workflows/ci.yml`) runs typecheck, tests and build on every push and PR.
+
+**Live site:** https://yangyangzhao0911.github.io/final-project/ — `.github/workflows/deploy.yml` publishes it to GitHub Pages on every push to `main`. **Merging to `main` = deploying to players**, so only merge green, finished work. The build must keep working from a sub-path: keep `base: "./"` in `vite.config.ts` and the `HashRouter` in `App.tsx` (no server rewrites on Pages).
+
+## 3. Architecture
+
+```
+src/
+  main.tsx               creates LocalBackend → <GameProvider> → <App>
+  App.tsx                auth gate + HashRouter with 5 routes
+  api/
+    backend.ts           Backend interface (every server-side operation), GameError codes, newRequestId()
+    localBackend.ts      localStorage implementation: locking, idempotency, all mutations
+  game/
+    rules.ts             ALL constants & formulas (pure, unit-tested)
+    types.ts             shared types (GameState, records, leaderboard rows…)
+    time.ts              timezone-aware dates, Monday weeks, LEADERBOARD_TZ
+    solarTerms.ts        24 solar terms (节气) table
+  state/GameContext.tsx  React context: state snapshot, refresh(), run() wrapper, toasts
+  components/
+    SectScene.tsx        the isometric sect map (inline SVG), hotspots, slots, badges
+    iso.tsx              iso projection helpers (Box, HipRoof, IsoEllipse)
+    Decorations.tsx      SVG art for the 4 garden items
+    Fox.tsx              SVG spirit fox (4 moods, 1–5 tails)
+    BuildingModal.tsx    claim / upgrade dialog
+    SealJournal.tsx      weekly seal (印章) journal
+    SettingsSheet.tsx    profile, realm, demo tools, export, delete account, sign out
+    Layout.tsx, ui.tsx   shell, nav, buttons, cards, modal, toasts
+  pages/                 Auth, Sect (仙府), Practice (每日修行), Pet (灵宠), Garden (灵植园), Friends (仙友)
+  i18n.ts                all bilingual strings, error messages, fox lines, proverbs
+  hooks.ts               useMediaQuery, useHour, pickByDate
+tests/
+  rules.test.ts          formula/edge-case tests
+  localBackend.test.ts   end-to-end rule tests against LocalBackend with an in-memory store
+```
+
+### Data flow
+
+```
+UI event → useGame().run(() => backend.someOp({requestId,…}))
+        → LocalBackend.mutate(): lock → load DB → idempotency check → apply rules → save DB
+        → GameContext.refresh() → backend.getState() → re-render
+```
+
+- **Client never writes balances directly.** Pages call backend operations only.
+- **Idempotency:** resource-changing operations take a `requestId` (`newRequestId()`); a replayed id returns the stored result and changes nothing.
+- **Cross-tab safety:** mutations are serialized with the Web Locks API (`navigator.locks`) when available. Each mutation is a synchronous read-modify-write, and a `storage` event listener refreshes other tabs.
+- **Demo clock:** `db.demoDayOffset` shifts “now” for the whole browser (Settings → Demo tools → Next day).
+
+### localStorage layout
+
+| Key | Content |
+|---|---|
+| `immortal-life.db.v1` | the whole DB (JSON), shape `DB` in `localBackend.ts` |
+| `immortal-life.session` | signed-in user id |
+
+`DB` tables (mirroring the original data model): `users` (profile + balances + buildings + decorations), `goals` (per-user rows with `effectiveDate`), `records` (`user → date → category → {value, creditedBase}`), `scores` (`user → date → {wellness, study}`), `ledger` (audit, capped at 3000), `processed` (idempotency, capped at 300 per user), `friendRequests`, `blessings`.
+
+**If you change the DB shape**, bump `version` and write a migration in `load()`. Never silently drop user data.
+
+## 4. Game rules (source of truth: `src/game/rules.ts`)
+
+| Category | Quick input | Resource → destination | Daily cap | Rule |
+|---|---|---|---:|---|
+| 饮食 diet | “I ate today” | 灵气 qi → 聚灵阵 array | 20 | once |
+| 运动 exercise | +5/+10/+30 min | 灵石 stone → 灵石矿 mine | 30 | ratio of goal (default 30 min) |
+| 户外 outdoor | +5/+10/+15 min | qi → array | 15 | ratio (default 15 min) |
+| 睡眠 sleep | pick hours | qi → array | 25 | once (hours don't matter) |
+| 饮水 water | +250/+500 mL | stone → mine | 20 | ratio (default 2000 mL) |
+| 学习 study | +15/+30 min | 文心 wen → wallet | 30 | ratio (default 60 min) |
+
+- `base = floor(cap × min(value/goal, 1))`. Only **base above the day's credited high-water mark** pays (`rewardIncrement`). Lowering a value never claws back, and raising it again never re-pays.
+- Building bonus: mine/array Lv1–4 = +0/10/20/30% on **future** rewards. Pending storage is kept in **centi-units** (`SCALE = 100`). Claims move whole units and keep the remainder.
+- Upgrade costs: `UPGRADE_COSTS`. Mine and array can be at most **hall level + 1**. Start balance is 150 stone / 100 qi / 0 wen.
+- Goals: limited to `GOAL_LIMITS`; changes take effect **tomorrow** (`effectiveDate = today + 1`).
+- Decorations: bamboo 20, peach 50, peony 80, spring 120 wen. There are 6 slots and one item per slot. Cosmetic only.
+- Leaderboard points: each wellness category gives ≤10 points/day (≤50 total), and study gives ≤10/day, by % of the personal goal. The week runs Monday 00:00 → Sunday in `LEADERBOARD_TZ = America/Detroit`. Sect points are a snapshot: `(sum of levels − 3) × 20 + placed decorations × 5`.
+- Realm titles (cosmetic) come from lifetime points: 练气 0 · 筑基 300 · 金丹 1000 · 元婴 2500 · 化神 5000. The fox has one tail per realm.
+
+## 5. How to add a feature (the pattern)
+
+1. **Rules first:** add constants or pure functions to `src/game/rules.ts` and unit tests to `tests/rules.test.ts`.
+2. **Backend op:** add the method to the `Backend` interface, implement it in `LocalBackend` inside `this.mutate(requestId, (db, user) => …)` for writes, and throw `GameError(code)` for rule violations (add the code to `ErrorCode` **and** `ERRORS` in `i18n.ts`). Test it in `tests/localBackend.test.ts`.
+3. **UI:** call it through `run(() => backend.x(...), successMessage)`. Strings go in `i18n.ts` as `{zh, en}`.
+4. **Check mobile** (≤390 px wide): no horizontal scroll, tap targets ≥44 px.
+5. `npm test && npm run build`, then update this file's status log.
+
+## 6. Collaboration protocol (Claude ⇄ Codex)
+
+1. **Pull first.** Run `git pull` on `main` before starting work.
+2. **Claim a task** by putting your name next to it in [§8 Task board](#8-task-board) and pushing that change first (small commit: `docs: claim <task>`). Don't work on a task someone else has claimed.
+3. **Branch per task:** `claude/<short-name>` or `codex/<short-name>`. Keep changes focused and avoid drive-by refactors in files the other agent is likely to touch.
+4. **Commit messages:** `feat: …`, `fix: …`, `docs: …`, `test: …`, `refactor: …`.
+5. **Before pushing:** `npm test && npm run build` must pass. Add tests for every new rule.
+6. **Merge:** open a PR into `main` (or fast-forward if the owner prefers). CI must be green. If both agents touched the same file, the second to merge rebases and re-runs tests.
+7. **Leave notes:** add a dated entry to [§11 Status log](#11-status-log) with what changed, what's next, and any gotchas.
+8. **Never:** add API keys or secrets, add paid or external services (C1), commit `node_modules/` or `dist/`, or rewrite `main` history.
+
+## 7. Acceptance checklist (original §8) → where it's covered
+
+| Requirement | Covered by |
+|---|---|
+| Two users register/login, data isolated, persists after reload | `localBackend.test.ts › accounts` + e2e |
+| Six quick inputs; goals editable, effective next day | Practice page; `goal changes take effect tomorrow` |
+| 10→20 min pays only the delta; repeat save pays nothing | `10 → 20 minutes pays only the delta…` |
+| Diet/sleep reward once, not by amount | `diet and sleep reward once…` |
+| Stone/qi to buildings, wen to wallet; unclaimed can't be spent | `stone/qi go to building storage…` |
+| Concurrent tabs: no double claim / negative balance | `concurrent claims from two tabs pay once`, `never goes negative…` |
+| Upgrades only affect future rewards | `upgrades only boost future rewards…` |
+| Fox reflects the day, never punishes | `fox mood follows the day…`, Pet page copy |
+| Decoration costs wen; one per slot; layout persists | `garden` test |
+| Friend requests; leaderboard shows only game points | `friends and leaderboard` (checks no raw data in payload) |
+| Desktop + mobile usable; works with no records | manual / Playwright pass, 390 px no horizontal scroll |
+
+## 8. Task board
+
+Put your name (`claude` / `codex`) in **Owner** when you start, and record it in the status log when you finish. Details and acceptance criteria for every V-task are in [`docs/proposal-v2.md`](docs/proposal-v2.md) (section numbers in brackets).
+
+### Proposal v2: P1 structure (Claude, using the current SVG art as placeholders)
+
+| ID | Task | Size | Owner |
+|---|---|---|---|
+| V1 | **English (中文) labels** everywhere via one `<L>` component + `label()` helper [§1] | S | claude |
+| V2 | **Art pipeline (complete)** `src/art/catalog.json`, automatic WebP detection and SVG fallbacks, and `npm run art:optimize` (local `sharp`, PNG → WebP, chroma-key) [§9, art-guide §1, §3] | M | claude |
+| V3 | **Title screen → Prologue → Founding → Tutorial**, Dawn Bell; DB v1 → v2 migration [§2, §6] | L | claude |
+| V4 | **Explorable world map** (pan, zoom, inertia, camera memory, Places list), 14 places + 3 cloud-locked areas, code-drawn paths, badges [§3.1, §3.3] | L | claude |
+| V5 | **HUD + Quick Log sheet + scene-page framework** (`#/place/<id>`, cloud transition); move the v1 pages into place panels [§3.2, §3.4, §7] | L | claude |
+| V6 | **Juice layer**: reward flights, claim burst, upgrade reveal, ambient cranes and fox walk, reduced-motion fallbacks, optional Web Audio sounds [§4] | M | claude |
+
+### Proposal v2: P2 art (Codex)
+
+| ID | Task | Size | Owner |
+|---|---|---|---|
+| A1 | **References (complete)** `fox/sheet` and `buildings/hall-1`, approved Autumn Lantern set [art-guide §7, §10] | S | codex |
+| A2 | Screens + map (8 images) | M | codex |
+| A3 | Buildings + construction overlay (12) | M | codex |
+| A4 | Places (14) | M | codex |
+| A5 | Fox poses + tail + wardrobe (11) | M | codex |
+| A6 | Scene backgrounds (16) | L | codex |
+| A7 | Decorations (12), UI kit + icons (17), achievement seals (16) | L | codex |
+
+Save source PNGs in `art-src/`, run `npm run art:optimize`, and tick the art-guide checklist. Commit the optimized WebPs in `src/assets/art/`, where the game detects them automatically.
+
+### Proposal v2: P3 new functions (claim one at a time)
+
+| ID | Task | Size | Owner |
+|---|---|---|---|
+| F1 | **Seclusion Timer (闭关修炼)** at the Scripture Pavilion: logs study via `saveDailyRecord`, survives a refresh [§5.1] | M | |
+| F2 | **Book of Fate (仙缘录)**: 16 achievements, cosmetic titles [§5.2] | M | |
+| F3 | **Sect Missions (宗门任务)**: 3 per week, +10 Scholar's Heart each, capped at 30 per week [§5.3] | M | |
+| F4 | **Fox growth**: name, tail ceremony, wardrobe (40/60/80 Scholar's Heart), petting [§5.4] | M | |
+| F5 | **Festivals** with a date table and one free gift decoration per year each [§5.5] | M | |
+| F6 | **Sect Chronicle (宗门志)** from the ledger [§5.6] | S | |
+| F7 | **Backup import** (pairs with Export) [§5.7] | M | |
+| F8 | **Friend visits** by flying boat + paper-crane blessing [§5.8] | M | |
+| F9 | **E2E tests** with Playwright (`npm run e2e`): founding → tutorial loop → garden → friends | M | |
+
+### P4 polish (either agent)
+PWA install · sound pack · text-size and contrast options · photo mode at the Summit Pagoda · language-order toggle · cross-device friend “visiting cards” (名帖: a code with only the public sect + weekly points) · Lighthouse mobile performance ≥ 85.
+
+## 9. Idea backlog (unscheduled — pick, discuss, or drop)
+
+Ideas must respect C1–C5.
+
+- **九尾 milestone:** realms beyond 化神 that unlock the 6th–9th fox tails, plus a fox-outfit wardrobe (scarf, lantern, hat) bought with wen.
+- **宗门任务 weekly quests:** gentle opt-in quests (“read on 3 different days this week”) with a small capped wen bonus. No penalties for missing them.
+- **结伴修行 co-op goal:** friends' combined weekly points light up a shared 仙桥 bridge decoration in each friend's sect.
+- **节日 festival events:** 春节 lanterns, 中秋 moon-cake stall, 端午 dragon boat on the spring pond. Each is a free one-time decoration on that date.
+- **古琴 ambience:** optional calm background tones synthesized with the Web Audio API (no audio files, no network).
+- **Building interiors:** tapping the hall shows a small interior scene that changes by level (scrolls, a 宗门 history of your upgrades from the ledger).
+- **History heatmap:** a month view of seals; tap a day to see that day's game points (not raw data to others).
+- **Ink-wash theme:** a monochrome 水墨 skin toggle; true dark mode.
+- **Fox reactions on the map:** the fox walks between buildings on the sect map after you log (a simple path animation).
+- **Habit insight (private):** “you tend to log water in the afternoon”. Computed locally and shown only to the user.
+
+## 10. Known limitations
+
+- Single-device data (by design, C1). This is also true on the public website: each visitor's data lives only in their own browser. Friends must share the browser unless T6 is built.
+- `localStorage` limit is ~5 MB; the ledger and idempotency tables are capped to stay small.
+- Solar-term dates are fixed approximations (±1 day).
+- The leaderboard week is computed in `America/Detroit`. Records use each user's own timezone for “today”.
+
+## 11. Status log
+
+Newest first. Format: `YYYY-MM-DD · agent · summary · next`.
+
+- **2026-11-30 · codex** · Completed A1 with the approved Autumn Lantern references. Saved the source PNGs under `art-src/`, optimized both WebPs, and checked off `fox/sheet` and `buildings/hall-1` in the art guide. The catalog test now includes completed checklist entries. Restored the handoff from Git history and updated the V2 art workflow. **Next** · Use the approved art as references for A2 (screens and map).
+
+- **2026-12-01 · claude** · Wrote **Proposal v2** (`docs/proposal-v2.md`): English-first labels, title → prologue → founding → tutorial → Dawn Bell, an explorable sect map where every function is a place (Training Grounds hub + 6 habit places + 8 more, 3 unlocked by Hall level), scene pages, juice, and new functions (Seclusion Timer, achievements, missions, fox wardrobe, festivals, chronicle, import, friend visits). Wrote `docs/art-guide.md` with style blocks, specs and prompts for about 108 images, for Codex. Replaced the task board with V/A/F tasks and changed C3 to English (中文). No code changes. **Next:** Claude starts V1–V2; Codex starts A1 (fox sheet + hall-1) as soon as possible.
+
+- **2026-11-30 · claude** · Added GitHub Pages deployment (`deploy.yml`, auto on push to `main`), the play-online link and publishing steps in README, and constraint C6 (manual input only — owner decided against Apple Watch/Health sync). **Next:** owner makes the repo public and sets Pages source to GitHub Actions; then T1/T7 remain the most valuable tasks.
+
+- **2026-11-30 · claude** · Built the full MVP from scratch: rules + LocalBackend + 27 tests; isometric SVG sect (5 hotspots, level-based art, 6 slots, day/dusk/night sky, peach petals); Practice (6 quick cards, goal editor, seal journal); Fox page (4 moods, tails by realm, daily fortune, breathing exercise); Garden (shop + placement on the map); Friends (search, requests, blessings, weekly board, visit sect); Settings (realm, demo tools, export, delete). Dropped the planned Supabase layer per the owner's no-API constraint. Verified in Chromium at desktop and iPhone sizes. **Next:** see the task board; T1 (import) and T7 (e2e) are the most valuable.

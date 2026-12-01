@@ -20,7 +20,7 @@ describe("art catalog", () => {
     const guide = fs.readFileSync(path.join(ROOT, "docs/art-guide.md"), "utf8");
     const checklist = guide.slice(guide.indexOf("## 13. Checklist"));
     const keys = new Set(
-      [...checklist.matchAll(/\[ \] `([^`]+)`/g)].map((m) => (m[1].includes("/") ? m[1] : `achievements/${m[1]}`)),
+      [...checklist.matchAll(/\[[ xX]\] `([^`]+)`/g)].map((m) => (m[1].includes("/") ? m[1] : `achievements/${m[1]}`)),
     );
     expect([...keys].sort()).toEqual(Object.keys(catalog.assets).sort());
   });
