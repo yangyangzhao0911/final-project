@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { SectScene, timeOfDay, type Hotspot } from "../components/SectScene";
 import { BuildingModal } from "../components/BuildingModal";
 import { Fox } from "../components/Fox";
-import { BiText, Card, ProgressBar } from "../components/ui";
+import { Card, L, ProgressBar } from "../components/ui";
 import { CATEGORIES, CATEGORY_RULES, SCALE, petMood, tailsFor } from "../game/rules";
 import { solarTermFor } from "../game/solarTerms";
 import { CATEGORY, PET_LINES, REALM } from "../i18n";
@@ -40,13 +40,19 @@ export function SectPage() {
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span className="rounded-full bg-jade-700 px-3 py-1 font-serif font-bold text-white">
-          {term.zh} <span className="font-sans text-xs font-normal opacity-80">{term.en}</span>
+          {term.en}{" "}
+          <span lang="zh" className="font-sans text-xs font-normal opacity-80">
+            ({term.zh})
+          </span>
         </span>
         <span className="text-ink-700">
-          {term.tipZh} <span className="opacity-70">{term.tipEn}</span>
+          {term.tipEn}{" "}
+          <span lang="zh" className="opacity-70">
+            ({term.tipZh})
+          </span>
         </span>
         <span className="ml-auto rounded-full border border-gold-500/50 bg-paper-50 px-3 py-1 text-xs font-semibold">
-          {state.user.username} · <BiText t={REALM[state.realm]} inline />
+          {state.user.username} · <L t={REALM[state.realm]} />
         </span>
       </div>
 
@@ -58,18 +64,21 @@ export function SectPage() {
           time={timeOfDay(hour)}
           onSelect={select}
           compact={narrow}
-          title={`${state.user.username} 的宗门 sect`}
+          title={`${state.user.username}'s sect`}
         />
       </div>
       <p className="-mt-2 text-center text-xs text-ink-700/80">
-        点击建筑领取资源或升级 · Tap a building to claim or upgrade
+        Tap a building to claim or upgrade{" "}
+        <span lang="zh" className="opacity-80">
+          (点击建筑领取资源或升级)
+        </span>
       </p>
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <div className="mb-2 flex items-center justify-between">
             <h2 className="font-serif text-lg font-bold">
-              今日修行 <span className="font-sans text-sm font-normal opacity-70">Today</span>
+              <L t={{ en: "Today's Practice", zh: "今日修行" }} zhClassName="font-sans text-sm" />
             </h2>
             <span className="text-sm font-semibold text-jade-700">{logged} / 6</span>
           </div>
@@ -81,26 +90,27 @@ export function SectPage() {
               return (
                 <span key={c} className={`rounded-full px-2 py-1 ${done ? "bg-jade-100 text-jade-900" : "bg-paper-200 text-ink-700"}`}>
                   {done ? "✓ " : ""}
-                  {CATEGORY[c].zh}
+                  {CATEGORY[c].en}
                   <span className="opacity-60"> {res === "stone" ? "💎" : res === "qi" ? "✨" : "📜"}</span>
                 </span>
               );
             })}
           </div>
           <Link to="/practice" className="mt-4 inline-flex min-h-[44px] items-center rounded-xl bg-cinnabar-500 px-4 text-sm font-semibold text-white hover:bg-cinnabar-600">
-            去打卡 Log practice →
+            Log practice (去打卡) →
           </Link>
         </Card>
         <Link to="/pet" className="group">
           <Card className="flex h-full items-center gap-3 transition group-hover:border-gold-500">
             <Fox mood={mood} size={110} tails={tailsFor(state.realm)} />
             <div className="text-sm">
-              <div className="mb-1 font-serif font-bold">小灵狐 · Spirit fox</div>
-              <p>{line.zh}</p>
-              <p className="text-ink-700/80">{line.en}</p>
+              <div className="mb-1 font-serif font-bold">
+                <L t={{ en: "Spirit Fox", zh: "小灵狐" }} />
+              </div>
+              <L block t={line} zhClassName="text-ink-700" />
               {state.blessingsToday > 0 && (
                 <p className="mt-1 text-xs text-cinnabar-600">
-                  🌸 今天收到 {state.blessingsToday} 份仙友祝福 · {state.blessingsToday} blessing(s) from friends today
+                  🌸 {state.blessingsToday} blessing(s) from friends today (仙友祝福)
                 </p>
               )}
             </div>

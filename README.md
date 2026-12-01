@@ -54,13 +54,13 @@ The built `dist/` folder is plain static files that work from any static host (i
 ## Try the full demo in 2 minutes
 
 1. **Sign up** as `alice` (any password of 6+ characters).
-2. Open **每日修行 Practice** and tap a few quick buttons (+10 min exercise, +500 mL water, “I ate today”, sleep → Save, +30 min study).
-3. Go back to **仙府 Sect**. The Spirit Stone Mine and Qi Array show red `+N` badges. Tap a building → **Claim** → **Upgrade**.
-4. Open **灵植园 Garden**, buy Green Bamboo (20 📜), then tap a numbered spot on the map to place it.
+2. Open **Practice (每日修行)** and tap a few quick buttons (+10 min exercise, +500 mL water, “I ate today”, sleep → Save, +30 min study).
+3. Go back to **Sect (仙府)**. The Spirit Stone Mine and Qi Array show red `+N` badges. Tap a building → **Claim** → **Upgrade**.
+4. Open **Garden (灵植园)**, buy Green Bamboo (20 📜), then tap a numbered spot on the map to place it.
 5. Tap your avatar (top right) → **Demo tools**:
    - **Sample friend** adds a bot friend so the leaderboard has someone on it.
    - **Next day** moves the simulated clock forward, so you can test “goals start tomorrow” and daily limits.
-6. For two real accounts: sign out, sign up as `bob`, search for `alice` on **仙友 Friends** and send a request; sign back in as alice and accept it.
+6. For two real accounts: sign out, sign up as `bob`, search for `alice` on **Friends (仙友)** and send a request; sign back in as alice and accept it.
 
 ## Publishing (GitHub Pages)
 

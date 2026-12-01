@@ -87,7 +87,7 @@ export function SectScene({ levels, decorations, pending = {}, time = "day", onS
         className={interactive ? "hotspot" : undefined}
         role={interactive ? "button" : undefined}
         tabIndex={interactive ? 0 : undefined}
-        aria-label={interactive ? `${label.zh} ${label.en}` : undefined}
+        aria-label={interactive ? `${label.en} (${label.zh})` : undefined}
         onClick={interactive ? () => onSelect?.(id) : undefined}
         onKeyDown={interactive ? onKey : undefined}
         // in garden placement mode, buildings must not block taps on the slots
@@ -103,7 +103,7 @@ export function SectScene({ levels, decorations, pending = {}, time = "day", onS
   };
 
   return (
-    <svg viewBox={viewBox} className="block h-auto w-full select-none" role="img" aria-label={title ?? "宗门 Sect map"}>
+    <svg viewBox={viewBox} className="block h-auto w-full select-none" role="img" aria-label={title ?? "Sect map (宗门)"}>
       <defs>
         <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={SKY[time][0]} />
@@ -239,15 +239,16 @@ function GroundDetails({ night }: { night: boolean }) {
 }
 
 function NamePlate({ x, y, zh, en, night }: { x: number; y: number; zh: string; en: string; night: boolean }) {
-  const w = Math.max(zh.length * 22 + 20, en.length * 7.6 + 18);
+  // English is the main line, Chinese sits below in parentheses (HANDOFF C3).
+  const w = Math.max(en.length * 9.4 + 24, (zh.length + 2) * 13 + 20);
   return (
     <g pointerEvents="none">
       <rect x={x - w / 2} y={y} width={w} height="42" rx="8" fill={night ? "rgba(23,20,17,.78)" : "rgba(251,248,241,.92)"} stroke={night ? "#c99a2e" : "#a5301f"} strokeWidth="1.5" />
-      <text x={x} y={y + 21} textAnchor="middle" fontSize="20" fontWeight="700" fill={night ? "#f3d98b" : "#3a2a1c"} className="font-serif">
-        {zh}
-      </text>
-      <text x={x} y={y + 36} textAnchor="middle" fontSize="12" fill={night ? "#d8cfbf" : "#6b5b4a"}>
+      <text x={x} y={y + 20} textAnchor="middle" fontSize="17" fontWeight="700" fill={night ? "#f3d98b" : "#3a2a1c"} className="font-serif">
         {en}
+      </text>
+      <text x={x} y={y + 36} textAnchor="middle" fontSize="12" fill={night ? "#d8cfbf" : "#6b5b4a"} lang="zh">
+        ({zh})
       </text>
     </g>
   );
@@ -499,7 +500,7 @@ function Slot({ slot, item, slotMode, dim }: { slot: number; item?: string; slot
         <g
           role="button"
           tabIndex={0}
-          aria-label={`位置 ${slot} Spot ${slot}`}
+          aria-label={`Spot ${slot} (位置 ${slot})`}
           className="hotspot"
           onClick={() => slotMode.onPick(slot)}
           onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && slotMode.onPick(slot)}

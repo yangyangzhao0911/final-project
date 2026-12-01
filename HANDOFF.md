@@ -10,7 +10,7 @@
 - A **static, local-first** React + TypeScript web game. **No backend, no external APIs, no paid services, no API keys** (this is a hard constraint from the project owner).
 - All persistence goes through **one interface** (`src/api/backend.ts`), implemented by `LocalBackend` (`src/api/localBackend.ts`) on top of `localStorage`.
 - All game numbers and formulas live in **one pure module**: `src/game/rules.ts`. UI code never does reward math itself.
-- The **full MVP from the original requirements is implemented**, and `npm test` (27 tests) plus `npm run build` both pass.
+- The **full MVP from the original requirements is implemented**, and `npm test` (42 tests) plus `npm run build` both pass.
 - Before you push: `npm test && npm run build` must pass.
 - **Next direction: Proposal v2, “make it feel like a real game”.** Read [`docs/proposal-v2.md`](docs/proposal-v2.md) (title screen → Begin → explorable sect map where every function is a place) and [`docs/art-guide.md`](docs/art-guide.md) (style guide + a prompt for every image). The work is split in §8.
 
@@ -20,7 +20,7 @@
 |---|---|
 | C1 | **No external APIs or paid services.** No Supabase/Firebase/OpenAI/etc. Everything runs as code in the browser. Don't add network calls, CDN scripts or web fonts at runtime. |
 | C2 | Development is done by **Claude Code and Codex collaborating through GitHub** (this repo). |
-| C3 | UI is **bilingual, English first with Chinese in parentheses**: `Spirit Stone Mine (灵石矿)` (changed 2026-12-01; the current MVP still shows Chinese first until task V1 converts it). Every new label needs both (`src/i18n.ts` or inline `{en, zh}`). |
+| C3 | UI is **bilingual, English first with Chinese in parentheses**: `Spirit Stone Mine (灵石矿)` (changed 2026-12-01, done in V1). Every new label needs both: put pairs in `src/i18n.ts` or inline `{ en, zh }`, and render them with `<L t={…} />` (inline) / `<L block t={…} />` (sentence + Chinese line) from `src/components/L.tsx`, or `label()` for plain strings. Never hand-write the order. `tests/i18n.test.ts` checks every entry has both languages. |
 | C4 | Keep the original product decisions: **no gacha/summons, no disciples, no equipment, no PvE/PvP, no territory wars, no idle/offline auto-production.** Resources only come from real-life logging. |
 | C5 | Health safety: rewards are capped by **personal goals**; nothing rewards extremes (more water/sleep/sun/exercise beyond the goal pays nothing). Never show raw health data to other users. Not medical advice. |
 | C6 | **Manual input only.** Players type in their own records; no Apple Watch / Apple Health / wearable or other automatic sync. |
@@ -74,12 +74,21 @@ src/
     SealJournal.tsx      weekly seal (印章) journal
     SettingsSheet.tsx    profile, realm, demo tools, export, delete account, sign out
     Layout.tsx, ui.tsx   shell, nav, buttons, cards, modal, toasts
-  pages/                 Auth, Sect (仙府), Practice (每日修行), Pet (灵宠), Garden (灵植园), Friends (仙友)
-  i18n.ts                all bilingual strings, error messages, fox lines, proverbs
+  pages/                 Auth, Sect, Practice, Pet, Garden, Friends, ArtGallery (#/art)
+  art/catalog.json       list of all 108 game images (export width, size limit, task group)
+  art/index.tsx          art lookup + <SvgArt>/<ArtImg>/<ArtIcon>; images found via import.meta.glob
+  assets/art/            optimized WebP art (added by Codex via npm run art:optimize)
+  components/L.tsx       <L> bilingual label component (English first, Chinese in parentheses)
+  i18n.ts                all bilingual strings, error messages, fox lines, proverbs; label() helper
   hooks.ts               useMediaQuery, useHour, pickByDate
+scripts/
+  art-optimize.mjs       npm run art:optimize / art:check (local sharp)
 tests/
   rules.test.ts          formula/edge-case tests
   localBackend.test.ts   end-to-end rule tests against LocalBackend with an in-memory store
+  art.test.ts            art catalog = art-guide checklist; file names, size limits, budget
+  i18n.test.ts           English (中文) format; every label has both languages
+  docs.test.ts           key docs (HANDOFF, README, AGENTS, CLAUDE, proposal, art guide) are not empty
 ```
 
 ### Data flow
@@ -168,7 +177,7 @@ Put your name (`claude` / `codex`) in **Owner** when you start, and record it in
 
 | ID | Task | Size | Owner |
 |---|---|---|---|
-| V1 | **English (中文) labels** everywhere via one `<L>` component + `label()` helper [§1] | S | claude |
+| V1 | **English (中文) labels (complete)** via one `<L>` component (`src/components/L.tsx`) + `label()` helper; `tests/i18n.test.ts` [§1] | S | claude |
 | V2 | **Art pipeline (complete)** `src/art/catalog.json`, automatic WebP detection and SVG fallbacks, and `npm run art:optimize` (local `sharp`, PNG → WebP, chroma-key) [§9, art-guide §1, §3] | M | claude |
 | V3 | **Title screen → Prologue → Founding → Tutorial**, Dawn Bell; DB v1 → v2 migration [§2, §6] | L | claude |
 | V4 | **Explorable world map** (pan, zoom, inertia, camera memory, Places list), 14 places + 3 cloud-locked areas, code-drawn paths, badges [§3.1, §3.3] | L | claude |
@@ -231,6 +240,8 @@ Ideas must respect C1–C5.
 ## 11. Status log
 
 Newest first. Format: `YYYY-MM-DD · agent · summary · next`.
+
+- **2026-12-01 · claude** · **V1 complete: English (中文) everywhere.** New `<L>` component + `label()`; converted nav, map plaques, all pages, modals, toasts, errors, settings; units now `min`/`mL`/`h`; demo friends have English names; `<html lang="en">`. Kept decorative Chinese on purpose: the 仙 emblem, the hall's in-world sign, and the seal-stamp characters (with English meaning). Added `tests/i18n.test.ts` and `tests/docs.test.ts` (fails if a key doc is emptied or loses its sections, after my V2 commit accidentally emptied this file; thanks Codex for restoring it and for fixing the art test to accept ticked boxes). 42 tests. Playwright playthrough passes at 390/768/1280 px. **Next:** Codex A2 (screens + map); Claude V3 (title → prologue → founding → tutorial) or V4 (explorable map).
 
 - **2026-11-30 · codex** · Completed A1 with the approved Autumn Lantern references. Saved the source PNGs under `art-src/`, optimized both WebPs, and checked off `fox/sheet` and `buildings/hall-1` in the art guide. The catalog test now includes completed checklist entries. Restored the handoff from Git history and updated the V2 art workflow. **Next** · Use the approved art as references for A2 (screens and map).
 
