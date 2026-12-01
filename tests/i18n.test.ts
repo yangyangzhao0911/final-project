@@ -7,7 +7,13 @@ import {
   CATEGORY,
   DECORATION,
   ERRORS,
-  NAV,
+  RETURN_TO_SECT,
+  QUICK_LOG,
+  PLACES_LABEL,
+  OPEN_TRAINING,
+  SECT_RANKS,
+  HABIT_TIPS,
+  LOCKED_PLACE,
   PET_LINES,
   PROVERBS,
   REALM,
@@ -18,6 +24,7 @@ import {
   COMPANION,
   TUTORIAL,
   TUTORIAL_STUDY_TIP,
+  TUTORIAL_CLAIM_HERE,
   DAWN_BELL,
   ENTER_SECT,
   WELCOME_BACK,
@@ -26,6 +33,7 @@ import {
   type Bi,
 } from "../src/i18n";
 import { SOLAR_TERMS } from "../src/game/solarTerms";
+import { SCENES } from "../src/components/map/places";
 
 describe("English (中文) labels", () => {
   it("label() puts English first and Chinese in parentheses", () => {
@@ -52,7 +60,6 @@ describe("English (中文) labels", () => {
       ...Object.entries(UNIT).filter(([k]) => k !== ""),
       ...Object.entries(DECORATION),
       ...Object.entries(REALM),
-      ...NAV.map((n) => [n.path, n.label] as [string, Bi]),
       ...Object.entries(ERRORS),
       ...Object.entries(PET_LINES).flatMap(([k, lines]) => lines.map((l, i) => [`${k}.${i}`, l] as [string, Bi])),
       ...PROVERBS.map((p, i) => [`proverb.${i}`, p] as [string, Bi]),
@@ -62,6 +69,10 @@ describe("English (中文) labels", () => {
       ...Object.entries(COMPANION).flatMap(([k, c]) => [[k, c], [`${k}.blurb`, c.blurb], ...c.names.map((n) => [`${k}:${n.en}`, n])] as [string, Bi][]),
       ...Object.entries(TUTORIAL).map(([k, b]) => [`tutorial.${k}`, b] as [string, Bi]),
       ...([["studyTip", TUTORIAL_STUDY_TIP], ["dawn", DAWN_BELL], ["enter", ENTER_SECT], ["welcomeBack", WELCOME_BACK], ["begin", BEGIN]] as [string, Bi][]),
+      ...([["claimHere", TUTORIAL_CLAIM_HERE], ["return", RETURN_TO_SECT], ["quickLog", QUICK_LOG], ["places", PLACES_LABEL], ["openTraining", OPEN_TRAINING], ["locked", LOCKED_PLACE(2)]] as [string, Bi][]),
+      ...SECT_RANKS.map((b, i) => [`rank.${i + 1}`, b] as [string, Bi]),
+      ...Object.entries(HABIT_TIPS).map(([k, b]) => [`tip.${k}`, b] as [string, Bi]),
+      ...Object.entries(SCENES).map(([k, s]) => [`scene.${k}`, s.blurb] as [string, Bi]),
     ];
     for (const [key, b] of all) {
       expect(b.en.trim(), `${key} is missing English`).not.toBe("");

@@ -3,11 +3,14 @@ import { BUILDING, ERRORS, RESOURCE } from "../i18n";
 import { MAX_LEVEL, SCALE, bonusPct, upgradeBlock, upgradeCost } from "../game/rules";
 import type { BuildingType } from "../game/types";
 import { useGameState } from "../state/GameContext";
-import { Button, L, Modal, RESOURCE_ICON } from "./ui";
+import { Button, L, RESOURCE_ICON } from "./ui";
 
-export function BuildingModal({ building, onClose }: { building: BuildingType | null; onClose: () => void }) {
+/**
+ * Claim and upgrade one building. Shown on the Mine and Qi Array place pages and
+ * (for all three buildings) in the Sect Hall. `heading` adds the name and level.
+ */
+export function BuildingPanel({ building, heading = false }: { building: BuildingType; heading?: boolean }) {
   const { state, backend, run } = useGameState();
-  if (!building) return null;
   const info = BUILDING[building];
   const b = state.buildings[building];
   const levels = { hall: state.buildings.hall.level, mine: state.buildings.mine.level, array: state.buildings.array.level };
@@ -31,15 +34,16 @@ export function BuildingModal({ building, onClose }: { building: BuildingType | 
     );
 
   return (
-    <Modal open onClose={onClose} label={info.en}>
+    <div data-building={building}>
       <div className="mb-1 flex items-start justify-between gap-2">
-        <div>
-          <h2 className="font-serif text-2xl font-black text-ink-900">{info.en}</h2>
-          <div lang="zh" className="text-sm text-ink-700">
-            ({info.zh})
-          </div>
-        </div>
-        <span className="rounded-full bg-gold-300 px-3 py-1 text-sm font-bold text-ink-900">
+        {heading ? (
+          <h3 className="font-serif text-xl font-black text-ink-900">
+            <L t={info} zhClassName="font-sans text-sm" />
+          </h3>
+        ) : (
+          <span />
+        )}
+        <span className="shrink-0 rounded-full bg-gold-300 px-3 py-1 text-sm font-bold text-ink-900">
           Lv.{b.level}
           <span className="font-normal opacity-70">/{MAX_LEVEL}</span>
         </span>
@@ -112,6 +116,6 @@ export function BuildingModal({ building, onClose }: { building: BuildingType | 
           <div className="text-sm text-jade-700">Max level reached ✨ (已达最高等级)</div>
         )}
       </div>
-    </Modal>
+    </div>
   );
 }

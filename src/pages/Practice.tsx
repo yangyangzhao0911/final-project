@@ -1,87 +1,121 @@
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
-import { newRequestId } from "../api/backend";
+import { Link } from "react-router-dom";
 import { CATEGORIES, CATEGORY_RULES, GOAL_LIMITS, baseReward } from "../game/rules";
-import type { Category, Goals, RecordResult } from "../game/types";
-import { BUILDING, CATEGORY, RESOURCE, UNIT } from "../i18n";
+import type { Category, Goals } from "../game/types";
+import { BUILDING, CATEGORY, HABIT_TIPS, OPEN_TRAINING, RESOURCE, UNIT } from "../i18n";
 import { useGameState } from "../state/GameContext";
-import { Button, Card, L, ProgressBar, RESOURCE_ICON, SectionTitle, useFocusTarget } from "../components/ui";
+import { useSaveRecord } from "../state/useSaveRecord";
+import { Button, Card, L, ProgressBar, RESOURCE_ICON, SectionTitle } from "../components/ui";
 import { SealJournal } from "../components/SealJournal";
+import { placePath } from "../components/map/places";
 import { ArtIcon } from "../art";
 
 const SLEEP_OPTIONS = Array.from({ length: 21 }, (_, i) => 3 + i * 0.5); // 3h – 13h
 
-export function PracticePage() {
-  const { state, backend, run, markRecorded } = useGameState();
-  const [params] = useSearchParams();
-  const focus = params.get("focus");
-  useFocusTarget(focus && (CATEGORIES as string[]).includes(focus) ? `habit-${focus}` : null);
+const DISCLAIMER = {
+  en: "Goals and rewards are game settings, not medical advice. Adjust them to suit your own body.",
+  zh: "以上目标和奖励只是游戏设定，不是医疗或健康建议；请按自己的身体状况调整。",
+};
 
-  const save = async (category: Category, mode: "add" | "set", amount: number) => {
-    const r = await run(
-      () => backend.saveDailyRecord({ requestId: newRequestId(), category, mode, amount }),
-      (res) => rewardMessage(res),
-    );
-    if (r) markRecorded();
-  };
+/** Today's two scores as small chips. */
+function ScoreChips() {
+  const { state } = useGameState();
+  return (
+    <div className="flex gap-2 text-xs">
+      <span className="rounded-full bg-paper-100 px-3 py-1">
+        💚 <L t={{ en: "Wellness", zh: "健康" }} /> {state.todayScore.wellness}/50
+      </span>
+      <span className="rounded-full bg-paper-100 px-3 py-1">
+        📖 <L t={{ en: "Study", zh: "勤学" }} /> {state.todayScore.study}/10
+      </span>
+    </div>
+  );
+}
 
+/** Training Grounds: all six habits, the seal journal and personal goals. */
+export function PracticeContent() {
+  const { state } = useGameState();
   return (
     <div className="grid gap-4">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h1 className="font-serif text-2xl font-black">
-            <L t={{ en: "Daily Practice", zh: "每日修行" }} zhClassName="font-sans text-base font-medium" />
-          </h1>
-          <p className="text-sm text-ink-700">
-            {state.today} · One tap to log; add more any time today <span lang="zh" className="opacity-70">(点一下就记录，可以随时补录)</span>
-          </p>
-        </div>
-        <div className="flex gap-2 text-xs">
-          <span className="rounded-full bg-paper-50 px-3 py-1">
-            💚 <L t={{ en: "Wellness", zh: "健康" }} /> {state.todayScore.wellness}/50
-          </span>
-          <span className="rounded-full bg-paper-50 px-3 py-1">
-            📖 <L t={{ en: "Study", zh: "勤学" }} /> {state.todayScore.study}/10
-          </span>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-ink-700">
+          {state.today} · One tap to log; add more any time today <span lang="zh" className="opacity-70">(点一下就记录，可以随时补录)</span>
+        </p>
+        <ScoreChips />
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {CATEGORIES.map((c) => (
-          <PracticeCard key={c} category={c} onSave={save} />
+          <PracticeCard key={c} category={c} />
         ))}
       </div>
 
       <SealJournal />
       <GoalsEditor />
-
-      <L
-        block
-        className="text-center text-xs text-ink-700/80"
-        t={{
-          en: "Goals and rewards are game settings, not medical advice. Adjust them to suit your own body.",
-          zh: "以上目标和奖励只是游戏设定，不是医疗或健康建议；请按自己的身体状况调整。",
-        }}
-      />
+      <L block className="text-center text-xs text-ink-700/80" t={DISCLAIMER} />
     </div>
   );
 }
 
-function rewardMessage(r: RecordResult) {
-  if (r.baseIncrement <= 0) return { en: "Saved (today's reward for this was already earned)", zh: "已保存（今日该项奖励已领取）" };
-  const amount = (r.gainedScaled / 100).toFixed(r.gainedScaled % 100 ? 1 : 0);
-  const dest =
-    r.destination === "wallet"
-      ? { en: "your wallet", zh: "背包" }
-      : { en: BUILDING[r.destination].en + " (to claim)", zh: BUILDING[r.destination].zh + "（待领取）" };
-  return {
-    en: `+${amount} ${RESOURCE[r.resource].en} → ${dest.en}`,
-    zh: `+${amount} ${RESOURCE[r.resource].zh} → ${dest.zh}`,
-  };
+/** One habit's own place (Jade Spring Well, Martial Plaza, …): its card, a tip and where the rewards go. */
+export function HabitContent({ category }: { category: Category }) {
+  const { state } = useGameState();
+  const rule = CATEGORY_RULES[category];
+  const logged = CATEGORIES.filter((c) => (state.records[c]?.value ?? 0) > 0).length;
+  const dest = rule.destination;
+  return (
+    <div className="grid gap-4 md:grid-cols-[1.15fr_1fr]">
+      <PracticeCard category={category} />
+      <div className="grid content-start gap-3">
+        <Card className="bg-[linear-gradient(135deg,#fbf8f1,#f4e7c9)]">
+          <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-700">
+            <L t={{ en: "Tip", zh: "小贴士" }} />
+          </div>
+          <L block className="text-sm" zhClassName="text-ink-700" t={HABIT_TIPS[category]} />
+        </Card>
+        <Card>
+          <div className="mb-2 flex gap-2 text-sm">
+            <span aria-hidden>{RESOURCE_ICON[rule.resource]}</span>
+            <L
+              block
+              zhClassName="text-ink-700"
+              t={
+                dest === "wallet"
+                  ? { en: `${RESOURCE[rule.resource].en} from this habit goes straight to your wallet.`, zh: `这项修行的${RESOURCE[rule.resource].zh}直接进入背包。` }
+                  : {
+                      en: `${RESOURCE[rule.resource].en} from this habit waits at the ${BUILDING[dest].en} until you claim it.`,
+                      zh: `这项修行的${RESOURCE[rule.resource].zh}会在${BUILDING[dest].zh}等你领取。`,
+                    }
+              }
+            />
+          </div>
+          {dest !== "wallet" && (
+            <Link to={placePath(dest)} className="mb-3 inline-block text-sm font-semibold text-jade-700 underline">
+              <L t={{ en: `Go to the ${BUILDING[dest].en}`, zh: `前往${BUILDING[dest].zh}` }} /> →
+            </Link>
+          )}
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-700">
+            <span>
+              <L t={{ en: "Logged today", zh: "今日已记录" }} /> {logged}/6
+            </span>
+            <ScoreChips />
+          </div>
+          <Link
+            to={placePath("training")}
+            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-paper-200 bg-paper-100 px-3 text-sm font-semibold hover:bg-paper-200"
+          >
+            <L t={OPEN_TRAINING} /> →
+          </Link>
+        </Card>
+        <L block className="text-xs text-ink-700/80" t={DISCLAIMER} />
+      </div>
+    </div>
+  );
 }
 
-function PracticeCard({ category, onSave }: { category: Category; onSave: (c: Category, mode: "add" | "set", n: number) => Promise<void> }) {
+export function PracticeCard({ category }: { category: Category }) {
   const { state } = useGameState();
+  const onSave = useSaveRecord();
   const rule = CATEGORY_RULES[category];
   const label = CATEGORY[category];
   const rec = state.records[category];

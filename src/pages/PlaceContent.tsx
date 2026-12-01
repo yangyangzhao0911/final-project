@@ -1,0 +1,198 @@
+/**
+ * Panels for places that don't have a page of their own from v1: the Sect Hall
+ * overview, the Mine / Qi Array, and the cloud-locked extras.
+ */
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { newRequestId } from "../api/backend";
+import { BuildingPanel } from "../components/BuildingPanel";
+import { RealmProgress, SettingsSheet } from "../components/SettingsSheet";
+import { PLACES, PLACE_BY_ID, type PlaceId } from "../components/map/layout";
+import { SCENES, habitPlace, placePath, unlockLevel } from "../components/map/places";
+import { Button, Card, L, RESOURCE_ICON, SectionTitle } from "../components/ui";
+import { CATEGORIES, CATEGORY_RULES, MAX_LEVEL, SCALE } from "../game/rules";
+import { BUILDING, CATEGORY, COMPANION, LOCKED_PLACE, RESOURCE, SECT_RANKS } from "../i18n";
+import { useGameState } from "../state/GameContext";
+
+/** Sect Hall: who you are, your sect's rank, every building, and what the hall unlocks. */
+export function SectHallContent() {
+  const { state } = useGameState();
+  const [settings, setSettings] = useState(false);
+  const hall = state.buildings.hall.level;
+  const rank = SECT_RANKS[hall - 1];
+  const nextRank = SECT_RANKS[hall];
+  const unlocks = PLACES.filter((p) => p.unlockHall).sort((a, b) => a.unlockHall! - b.unlockHall!);
+
+  return (
+    <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid content-start gap-4">
+        <Card>
+          <div className="mb-3 flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="truncate font-serif text-2xl font-black">{state.sectName}</h2>
+              <div className="text-sm text-ink-700">
+                {state.user.username} · {COMPANION[state.companion].emoji} {state.companionName}
+              </div>
+            </div>
+            <span className="shrink-0 rounded-xl border-2 border-[#3b2a20] bg-[#3b2a20] px-3 py-1 text-center font-serif text-sm font-bold leading-tight text-gold-300" data-sect-rank>
+              {rank.en}
+              <span lang="zh" className="block text-[11px] font-normal text-gold-300/80">
+                ({rank.zh})
+              </span>
+            </span>
+          </div>
+          <RealmProgress className="mb-3" />
+          <Button kind="ghost" className="w-full" onClick={() => setSettings(true)}>
+            ⚙ Profile & settings (我的)
+          </Button>
+        </Card>
+
+        <Card>
+          <SectionTitle t={{ en: "Clouds Part as the Hall Grows", zh: "大殿渐兴，云开雾散" }} />
+          <ul className="grid gap-2 text-sm">
+            {unlocks.map((p) => {
+              const open = hall >= p.unlockHall!;
+              return (
+                <li key={p.id} className={`flex items-center justify-between gap-2 rounded-xl p-2 ${open ? "bg-jade-50" : "bg-paper-100"}`}>
+                  {open ? (
+                    <Link to={placePath(p.id)} className="font-semibold text-jade-700 underline">
+                      <L t={p.name} />
+                    </Link>
+                  ) : (
+                    <L t={p.name} className="font-semibold text-ink-700" />
+                  )}
+                  <span className="text-xs">{open ? "✓" : `🔒 Lv.${p.unlockHall} · ${SECT_RANKS[p.unlockHall! - 1].en}`}</span>
+                </li>
+              );
+            })}
+          </ul>
+          {nextRank && (
+            <L
+              block
+              className="mt-2 text-xs text-ink-700"
+              t={{ en: `At Hall Lv.${hall + 1} your sect becomes a ${nextRank.en}.`, zh: `大殿升至 ${hall + 1} 级，宗门将成为「${nextRank.zh}」。` }}
+            />
+          )}
+        </Card>
+      </div>
+
+      <div className="grid content-start gap-4">
+        <Card>
+          <BuildingPanel building="hall" heading />
+        </Card>
+        <Card>
+          <SectionTitle t={{ en: "Storehouses", zh: "库房" }} />
+          <div className="grid gap-2">
+            <ClaimRow building="mine" />
+            <ClaimRow building="array" />
+          </div>
+        </Card>
+      </div>
+      <SettingsSheet open={settings} onClose={() => setSettings(false)} />
+    </div>
+  );
+}
+
+/** A compact claim line for the hall overview, with a link to the building's own page. */
+function ClaimRow({ building }: { building: "mine" | "array" }) {
+  const { state, backend, run } = useGameState();
+  const b = state.buildings[building];
+  const pending = Math.floor(b.pendingScaled / SCALE);
+  const res = building === "mine" ? "stone" : "qi";
+  return (
+    <div className="flex flex-wrap items-center gap-2 rounded-xl bg-paper-100 p-2 text-sm">
+      <Link to={placePath(building)} className="min-w-0 flex-1 font-semibold text-jade-700 hover:underline">
+        <L t={BUILDING[building]} /> <span className="text-xs font-normal text-ink-700">Lv.{b.level}/{MAX_LEVEL}</span>
+      </Link>
+      <span className="tabular-nums">
+        {RESOURCE_ICON[res]} {pending}
+      </span>
+      <Button
+        kind="secondary"
+        className="min-h-[38px] px-3 py-1"
+        disabled={pending <= 0}
+        onClick={() =>
+          run(
+            () => backend.claimBuildingRewards(newRequestId(), building),
+            (r) => (r.claimed > 0 ? { en: `Claimed ${r.claimed} ${RESOURCE[res].en}`, zh: `领取了 ${r.claimed} ${RESOURCE[res].zh}` } : null),
+          )
+        }
+      >
+        Claim (领取)
+      </Button>
+    </div>
+  );
+}
+
+/** Spirit Stone Mine / Qi Gathering Array: claim + upgrade, and which habits fill it. */
+export function BuildingContent({ building }: { building: "mine" | "array" }) {
+  const { state } = useGameState();
+  const feeds = CATEGORIES.filter((c) => CATEGORY_RULES[c].destination === building);
+  return (
+    <div className="grid gap-4 md:grid-cols-[1.2fr_1fr]">
+      <Card>
+        <BuildingPanel building={building} />
+      </Card>
+      <Card>
+        <SectionTitle t={{ en: "What Fills It", zh: "灵源" }} />
+        <ul className="grid gap-2">
+          {feeds.map((c) => {
+            const done = (state.records[c]?.value ?? 0) > 0;
+            const place = habitPlace(c);
+            return (
+              <li key={c}>
+                <Link to={placePath(place)} className="flex min-h-[44px] items-center justify-between gap-2 rounded-xl bg-paper-100 px-3 text-sm hover:bg-paper-200">
+                  <span>
+                    {CATEGORY[c].icon} <L t={CATEGORY[c]} className="font-semibold" />
+                    <span className="ml-1 text-xs text-ink-700">· {PLACE_BY_ID[place].name.en}</span>
+                  </span>
+                  <span className="text-xs">{done ? "✓" : "→"}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        <L
+          block
+          className="mt-3 text-xs text-ink-700"
+          t={{
+            en: "Rewards wait here until you claim them. Upgrades raise future rewards only.",
+            zh: "奖励会在这里等你领取。升级只提高之后的奖励。",
+          }}
+        />
+      </Card>
+    </div>
+  );
+}
+
+/** Treasure Pavilion, Lotus Lake, Summit Pagoda: open once the clouds part, but not built yet. */
+export function SoonContent({ id }: { id: PlaceId }) {
+  return (
+    <Card className="text-center">
+      <div className="mb-2 text-4xl" aria-hidden>
+        ✨
+      </div>
+      <L block className="font-serif text-lg font-bold" zhClassName="font-sans text-sm font-normal" t={SCENES[id].blurb} />
+      <L
+        block
+        className="mt-2 text-sm text-ink-700"
+        t={{ en: "The clouds have parted. Builders are still at work here.", zh: "云雾已散，工匠们还在这里忙碌。" }}
+      />
+    </Card>
+  );
+}
+
+/** Shown if someone opens a cloud-locked place by its link. */
+export function LockedContent({ id }: { id: PlaceId }) {
+  return (
+    <Card className="text-center">
+      <div className="mb-2 text-4xl" aria-hidden>
+        ☁️
+      </div>
+      <L block className="font-serif text-lg font-bold" zhClassName="font-sans text-sm font-normal" t={LOCKED_PLACE(unlockLevel(id))} />
+      <Link to={placePath("hall")} className="mt-3 inline-block text-sm font-semibold text-jade-700 underline">
+        <L t={{ en: "Visit the Sect Hall", zh: "前往宗门大殿" }} /> →
+      </Link>
+    </Card>
+  );
+}

@@ -1,6 +1,6 @@
 # 万道仙宗 · Immortal Life
 
-A xianxia-themed (国风修仙) habit game for the web. Log six everyday habits — meals, exercise, time outdoors, sleep, water and study/reading — and they become Spirit Stones, Qi and Scholar's Heart. Claim them from buildings in your isometric sect, upgrade the buildings, plant a garden, keep a little spirit fox company, and compare weekly points with friends.
+A xianxia-themed (国风修仙) habit game for the web. Log six everyday habits — meals, exercise, time outdoors, sleep, water and study/reading — and they become Spirit Stones, Qi and Scholar's Heart. Explore your floating-island sect, where every function is a place: claim rewards at the Mine, upgrade the Sect Hall, plant a garden, raise your spirit companion, and compare weekly points with friends.
 
 ### ▶ Play online: **https://yangyangzhao0911.github.io/final-project/**
 
@@ -49,18 +49,19 @@ Then open the address it prints (usually **http://localhost:5173**) in your brow
 | `npm run art:optimize` | Convert new images in `art-src/` into game-ready WebP in `src/assets/art/` (see `docs/art-guide.md`) |
 | `npm run art:check` | Show which catalog images exist and their total size |
 
-The built `dist/` folder is plain static files that work from any static host (it uses hash URLs like `/#/garden`, so no server rewrites are needed).
+The built `dist/` folder is plain static files that work from any static host (it uses hash URLs like `/#/place/garden`, so no server rewrites are needed).
 
 ## Try the full demo in 2 minutes
 
 1. Tap **Begin (启程)** on the title screen, watch (or skip) the 3-panel story, and **sign up** as `alice` (any password of 6+ characters). Name your sect, **choose your companion** (turtle, fox, horse or rabbit — it grows through five forms as your realm rises) and name it, set your goals, and follow its 5-step tutorial (it ends with a 30 Scholar's Heart welcome gift) — or tap *Skip tutorial*.
-2. Open **Practice (每日修行)** and tap a few quick buttons (+10 min exercise, +500 mL water, “I ate today”, sleep → Save, +30 min study).
-3. Go back to **Sect (仙府)**, a floating island you can **drag around and zoom** (pinch, mouse wheel or the +/− buttons). The Spirit Stone Mine and Qi Gathering Array show red `+N` badges. Tap a building → **Claim** → **Upgrade**. Every place on the island is tappable; the ☰ button lists them all.
-4. Open **Garden (灵植园)**, buy Green Bamboo (20 📜), then tap a numbered spot on the map to place it.
-5. Tap your avatar (top right) → **Demo tools**:
+2. The sect is a floating island you can **drag around and zoom** (pinch, mouse wheel or the +/− buttons). **Every place is tappable and opens its own page**; **Places (地点)** lists them all and **← Return to Sect (回宗门)** brings you back.
+3. Log habits: tap the **Training Grounds (修炼场)** for all six, a habit's own place (e.g. the **Jade Spring Well (玉泉井)** for water), or the **Quick Log talisman (符)** in the bottom-right corner from anywhere.
+4. Rewards from exercise and water wait at the **Spirit Stone Mine**; meals, sleep and outdoors at the **Qi Gathering Array**. Open one → **Claim** → **Upgrade**. The **Sect Hall** shows your sect's rank, every building and which clouded areas it unlocks.
+5. Open the **Spirit Garden (灵植园)**, buy Green Bamboo (20 📜), then tap a numbered spot on the map to place it.
+6. Tap your sect name (top left on the map) → **Demo tools**:
    - **Sample friend** adds a bot friend so the leaderboard has someone on it.
    - **Next day** moves the simulated clock forward, so you can test “goals start tomorrow” and daily limits.
-6. For two real accounts: sign out, sign up as `bob`, search for `alice` on **Friends (仙友)** and send a request; sign back in as alice and accept it.
+7. For two real accounts: sign out, sign up as `bob`, search for `alice` at the **Sky Ferry Pier (仙舟渡)** and send a request; sign back in as alice and accept it. The weekly ranking is on the **Heaven Ranking Stele (天榜碑)**.
 
 ## Publishing (GitHub Pages)
 
@@ -87,4 +88,4 @@ One-time setup (only needed once):
 
 ## Tech
 
-React 18 · TypeScript · Vite · Tailwind CSS · Vitest. All art is hand-drawn inline SVG; no image assets or external fonts.
+React 18 · TypeScript · Vite · Tailwind CSS · Vitest. Painted WebP art (made with Codex, optimized locally by `npm run art:optimize`) with hand-drawn inline SVG fallbacks; no external fonts, CDNs or services.

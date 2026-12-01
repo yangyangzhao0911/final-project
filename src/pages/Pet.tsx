@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Companion, EvolutionPath } from "../components/Companion";
+import { habitPlace, placePath } from "../components/map/places";
 import { Button, Card, L, SectionTitle } from "../components/ui";
 import { CATEGORIES, REALMS, companionStage, petMood } from "../game/rules";
 import { CATEGORY, COMPANION, PET_LINES, PROVERBS, REALM } from "../i18n";
 import { pickByDate } from "../hooks";
 import { useGameState } from "../state/GameContext";
 
-export function PetPage() {
+/** Companion Lodge: your companion, its evolution path, today's fortune slip and a breathing exercise. */
+export function CompanionContent() {
   const { state, lastRecordAt } = useGameState();
   const mood = petMood(state.records, state.goalsToday, Date.now() - lastRecordAt < 60_000);
   const line = pickByDate(PET_LINES[mood], state.today);
@@ -21,7 +23,7 @@ export function PetPage() {
   return (
     <div className="grid gap-4 md:grid-cols-[1fr_1fr]">
       <Card className="flex flex-col items-center text-center">
-        <h1 className="font-serif text-2xl font-black">{state.companionName}</h1>
+        <h2 className="font-serif text-2xl font-black">{state.companionName}</h2>
         <div className="mb-1 text-sm text-ink-700">
           {kind.emoji} {kind.en} <span lang="zh">({kind.zh})</span> · Form {stage}/5
         </div>
@@ -72,7 +74,7 @@ export function PetPage() {
             <ul className="flex flex-wrap gap-2">
               {missing.map((c) => (
                 <li key={c}>
-                  <Link to="/practice" className="inline-flex min-h-[40px] items-center gap-1 rounded-full bg-paper-100 px-3 text-sm hover:bg-paper-200">
+                  <Link to={placePath(habitPlace(c))} className="inline-flex min-h-[40px] items-center gap-1 rounded-full bg-paper-100 px-3 text-sm hover:bg-paper-200">
                     {CATEGORY[c].icon} <L t={CATEGORY[c]} />
                   </Link>
                 </li>

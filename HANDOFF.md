@@ -55,7 +55,9 @@ CI (`.github/workflows/ci.yml`) runs typecheck, tests and build on every push an
 ```
 src/
   main.tsx               creates LocalBackend → <GameProvider> → <App>
-  App.tsx                opening flow: Title → Prologue → Auth → Founding → Dawn Bell → HashRouter (+ TutorialGuide in Layout)
+  App.tsx                opening flow: Title → Prologue → Auth → Founding → Dawn Bell → HashRouter
+                         routes: #/ = map · #/place/<id> = a place's page · #/art = gallery · old #/practice,
+                         #/pet, #/garden, #/friends redirect to their places
   api/
     backend.ts           Backend interface (every server-side operation), GameError codes, newRequestId()
     localBackend.ts      localStorage implementation: locking, idempotency, all mutations
@@ -65,9 +67,12 @@ src/
     time.ts              timezone-aware dates, Monday weeks, LEADERBOARD_TZ
     solarTerms.ts        24 solar terms (节气) table
   state/GameContext.tsx  React context: state snapshot, refresh(), run() wrapper, toasts
+  state/useSaveRecord.ts save a habit + reward toast + markRecorded (Training Grounds, habit places, Quick Log)
   components/
     map/WorldMap.tsx     the explorable sect map: camera (pan/zoom/momentum/memory), places, plaques, badges, slots, night
     map/layout.ts        WHERE everything is: places (anchor, width, art key, habit, unlock), slots, paths, bridges, terrain
+    map/places.ts        WHAT each place opens: SCENES table (content kind, scenes/* art key, blurb, backdrop zoom),
+                         placePath(), habitPlace(), isPracticePlace(), legacy route mapping
     map/Terrain.tsx      code-drawn cartoon island (replaced by map/island-base art when it exists)
     map/PlaceArt.tsx     SVG placeholder for every place; map/buildings.tsx: hall/mine/array/fox-den/garden drawings
     map/Scenery.tsx      trees, rocks, lanterns, sect gate (depth-sorted with places)
@@ -75,13 +80,21 @@ src/
     Decorations.tsx      SVG art for the 4 garden items
     Companion.tsx        <Companion kind stage mood> (painted form per realm; SVG fox / emoji fallback) + <EvolutionPath>
     Fox.tsx              SVG spirit fox (4 moods, 1–5 tails) — fallback for the fox companion
-    BuildingModal.tsx    claim / upgrade dialog
+    ScenePage.tsx        place page frame: scenes/<id> art (or the still map zoomed on the place), plaque, scroll panel
+    CloudWipe.tsx        clouds part when a place or the map opens (instant with reduced motion)
+    GameHud.tsx          floating HUD: profile chip (map) or Return to Sect (places) + the three resources
+    QuickLog.tsx         Quick Log talisman (符) + sheet: all six habits as compact rows, from anywhere
+    BuildingPanel.tsx    claim / upgrade one building (Mine and Array pages, Sect Hall)
     SealJournal.tsx      weekly seal (印章) journal
     SettingsSheet.tsx    profile, realm, demo tools, export, delete account, sign out
     TutorialGuide.tsx    first-loop guide (steps 1–5), tutorialPlace() for map highlights
     Petals.tsx           CSS petal drift for title/story screens
-    Layout.tsx, ui.tsx   shell, nav, buttons, cards, modal, toasts
-  pages/                 Title, Prologue, Auth (founding step 1), Founding (steps 2–4), DawnBell, Sect (world map), Practice, Pet, Garden, Friends, ArtGallery (#/art), MapReference (#/map-reference, no sign-in)
+    Layout.tsx, ui.tsx   game shell (HUD, Quick Log, settings, tutorial; no tab bar), buttons, cards, modal, toasts
+  pages/                 Title, Prologue, Auth (founding step 1), Founding (steps 2–4), DawnBell, Sect (world map),
+                         Place (#/place/<id> → content below), ArtGallery (#/art), MapReference (#/map-reference, no sign-in)
+                         place content: Practice (PracticeContent = Training Grounds, HabitContent = one habit),
+                         Pet (CompanionContent), Garden (GardenContent), Friends (FriendsContent = pier,
+                         LeaderboardContent = stele), PlaceContent (SectHall, Building, Soon, Locked)
   art/catalog.json       list of all 108 game images (export width, size limit, task group)
   art/index.tsx          art lookup + <SvgArt>/<ArtImg>/<ArtIcon>; images found via import.meta.glob
   assets/art/            optimized WebP art (added by Codex via npm run art:optimize)
@@ -99,6 +112,7 @@ tests/
   docs.test.ts           key docs (HANDOFF, README, AGENTS, CLAUDE, proposal, art guide) are not empty
   map.test.ts            layout: art keys exist, places on the island, no overlapping footprints, one place per habit
   cut-sheet.test.ts      companion sheet cutter: synthetic cases + all four real sheets give 5 framed forms
+  places.test.ts         every place has a scene; habit places; tutorial step 1 places; locks; old-route redirects; ranks
 ```
 
 ### Data flow
@@ -191,7 +205,7 @@ Put your name (`claude` / `codex`) in **Owner** when you start, and record it in
 | V2 | **Art pipeline (complete)** `src/art/catalog.json`, automatic WebP detection and SVG fallbacks, and `npm run art:optimize` (local `sharp`, PNG → WebP, chroma-key) [§9, art-guide §1, §3] | M | claude |
 | V3 | **Opening flow (complete)**: Title (Begin 启程, once per tab) → Prologue (3 panels, once per browser, replayable) → sign-up = Founding step 1 → Founding steps 2–4 (sect name, fox name, first goals effective today) → 5-step TutorialGuide that advances from game state (Training Grounds → log → claim → upgrade → +30 gift) → Dawn Bell once per local day. New ops `completeFounding`, `advanceTutorial`, `claimWelcomeGift`, `ringDawnBell`; optional user fields with read-time defaults (no DB version bump; pre-V3 accounts count as founded + done). Uses `title/*`, `prologue/*`, `dawn/bell` art when present [§2, §6] | L | claude |
 | V4 | **Explorable world map (complete)**: `src/components/map/` — drag/pinch/wheel/keys, momentum, camera memory, Places list; 17 places (3 cloud-locked until Hall Lv2/3/4) laid out in `layout.ts`; code-drawn cartoon terrain (cliffs, hall terrace, spire, pillar, knoll, moat + bridges, plaza, stream + waterfall, paths, trees); painted art (`buildings/*`, `places/*`, `decorations/*`, `map/island-base`) replaces placeholders automatically; habit places open Practice focused on that habit; `tests/map.test.ts` [§3.1, §3.3] | L | claude |
-| V5 | **HUD + Quick Log sheet + scene-page framework** (`#/place/<id>`, cloud transition); move the v1 pages into place panels [§3.2, §3.4, §7] | L | claude |
+| V5 | **Place pages + HUD + Quick Log (complete)**: every place opens `#/place/<id>` (17 pages from the `SCENES` table in `map/places.ts`) with `scenes/*` art or the still map zoomed on the place, a name plaque, a paper-scroll panel and a cloud wipe; the floating `GameHud` replaces the header and tab bar; the Quick Log talisman logs any habit from anywhere; v1 pages became place content (Training Grounds = all habits, each habit place = its card + tip, Sect Hall = rank + realm + all buildings + unlocks, Mine/Array = claim/upgrade + what fills it, Pier = friends, Stele = leaderboard); old routes redirect; the tutorial runs through place pages [§3.2, §3.4, §7] | L | claude |
 | V6 | **Juice layer**: reward flights, claim burst, upgrade reveal, ambient cranes and fox walk, reduced-motion fallbacks, optional Web Audio sounds [§4] | M | claude |
 
 ### Proposal v2: P2 art (Codex)
@@ -250,6 +264,8 @@ Ideas must respect C1–C5.
 ## 11. Status log
 
 Newest first. Format: `YYYY-MM-DD · agent · summary · next`.
+
+- **2026-12-01 · claude** · Reviewed and merged Codex's **PR #3** (A2 screens + cloud fog; checked in the real game at desktop and phone width). **V5 complete: place pages, game HUD, Quick Log.** No more tab bar: the map is full-screen with a floating HUD (profile chip → settings, resources), season/today/Places chips, the companion bubble and the **Quick Log talisman (符)** bottom-right (uses `ui/talisman-quicklog` when it exists). Every place opens **`#/place/<id>`**: `ScenePage` shows `scenes/<id>` full-screen when painted, otherwise the map held still and zoomed on the place; plaque + scroll panel + peeking companion + cloud wipe. Content per place comes from the `SCENES` table (`src/components/map/places.ts`). New: Sect Hall overview with **sect ranks** (Humble Hermitage → Rising Sect → Renowned Sect → Immortal Sect), habit tips, "what fills it" on Mine/Array. `BuildingModal` → `BuildingPanel`; `useSaveRecord()` shared by every logging surface. Return to Sect lands with the place you left in view. Tutorial step 1 completes on the Training Grounds or any habit place; step 3 at the building says "Tap Claim". `NAV` removed. 71 tests; Playwright: full tutorial through place pages, all 17 places from the Places list, Quick Log, Jade Well logging, garden buy + place, sample friend on Pier/Stele, old links redirect, phone 390 px with no horizontal scroll, no console errors. **Art note for Codex (A6):** art-guide §9 now says where the panel sits (subject in the upper-middle third; phones show only the middle third of the width). **Next:** Codex A3 buildings, then A6 scenes; Claude V6 (juice).
 
 - **2026-11-30 · codex** · Finished A2 with the approved B artwork. Optimized the landscape and mobile title, three prologue panels, Dawn Bell, and cloud fog. Verified the art in the opening flow and Art Gallery, and confirmed that tapping the painted fog shows the existing lock notice. **Next** · Review A3 building art on its own branch.
 

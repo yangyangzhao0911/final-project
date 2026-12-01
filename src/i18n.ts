@@ -65,14 +65,6 @@ export const REALM: Record<string, Bi> = {
   spirit_severing: { zh: "化神期", en: "Spirit Severing" },
 };
 
-export const NAV: { path: string; label: Bi; icon: string }[] = [
-  { path: "/", label: { zh: "仙府", en: "Sect" }, icon: "⛩️" },
-  { path: "/practice", label: { zh: "每日修行", en: "Practice" }, icon: "🧘" },
-  { path: "/pet", label: { zh: "灵宠", en: "Companion" }, icon: "🐾" },
-  { path: "/garden", label: { zh: "灵植园", en: "Garden" }, icon: "🌸" },
-  { path: "/friends", label: { zh: "仙友", en: "Friends" }, icon: "🤝" },
-];
-
 export const PET_LINES: Record<PetMood, Bi[]> = {
   welcome: [
     { zh: "道友早安！今天想从哪一项修行开始？", en: "Good day, fellow cultivator! Where shall we begin today?" },
@@ -192,6 +184,7 @@ export const TUTORIAL: Record<number, Bi> = {
   4: { en: "Now make it stronger: tap Upgrade. Upgrades boost all future rewards.", zh: "现在升级它吧：点击“升级”。升级会提高之后的奖励。" },
   5: { en: "Well done! Here's a welcome gift of 30 Scholar's Heart. Study earns more — let's plant something.", zh: "做得好！送你 30 文心作为见面礼。学习还能赚更多——去种点花木吧。" },
 };
+export const TUTORIAL_CLAIM_HERE: Bi = { en: "Here they are! Tap Claim to collect your rewards.", zh: "奖励就在这里！点击“领取”收下吧。" };
 export const TUTORIAL_STUDY_TIP: Bi = {
   en: "Study fills your wallet directly. Try Water or Exercise to fill the Mine.",
   zh: "学习的奖励直接进入背包。试试饮水或运动来充实灵石矿。",
@@ -240,3 +233,51 @@ export function label(b: Bi): string {
 
 /** @deprecated use label() */
 export const bi = label;
+
+// ---------------------------------------------------------------- places & HUD (V5)
+
+export const RETURN_TO_SECT: Bi = { en: "Return to Sect", zh: "回宗门" };
+export const QUICK_LOG: Bi = { en: "Quick Log", zh: "速记符" };
+export const PLACES_LABEL: Bi = { en: "Places", zh: "地点" };
+export const OPEN_TRAINING: Bi = { en: "All six habits at the Training Grounds", zh: "去修炼场查看全部六项" };
+
+/** Sect rank by Sect Hall level 1–4 (proposal-v2 §3.3), shown in the hall and to friends. */
+export const SECT_RANKS: Bi[] = [
+  { en: "Humble Hermitage", zh: "草庐" },
+  { en: "Rising Sect", zh: "新兴之宗" },
+  { en: "Renowned Sect", zh: "名门" },
+  { en: "Immortal Sect", zh: "仙门" },
+];
+
+/** A gentle tip on each habit's own place page. Never pushes past the goal. */
+export const HABIT_TIPS: Record<Category, Bi> = {
+  diet: {
+    en: "Meals are never scored by amount or type. Eating at all today is what counts.",
+    zh: "饮食从不按分量或种类打分，今天好好吃了饭就算。",
+  },
+  exercise: {
+    en: "Short bursts add up: three 10-minute walks are as good as one 30-minute one here.",
+    zh: "零碎的运动也算：三次 10 分钟散步和一次 30 分钟一样。",
+  },
+  outdoor: {
+    en: "Morning light is lovely. Mind the sun at midday, and wear a hat if it's strong.",
+    zh: "清晨的阳光最舒服。正午注意防晒，阳光强时戴顶帽子。",
+  },
+  sleep: {
+    en: "Log last night's sleep once each morning. Going past your goal earns nothing extra.",
+    zh: "每天早上记录一次昨晚的睡眠。超过目标不会额外加分。",
+  },
+  water: {
+    en: "Keep a cup where you work. Sips through the day beat drinking it all at once.",
+    zh: "在手边放一杯水，全天慢慢喝，比一次喝很多更好。",
+  },
+  study: {
+    en: "Reading for fun counts too. Study pays Scholar's Heart straight into your wallet.",
+    zh: "闲书也算。学习的文心直接进入背包。",
+  },
+};
+
+export const LOCKED_PLACE = (level: number): Bi => ({
+  en: `Clouds hide this place. They part when your Sect Hall reaches Lv.${level}.`,
+  zh: `云雾缭绕。宗门大殿升至 ${level} 级时云开雾散。`,
+});

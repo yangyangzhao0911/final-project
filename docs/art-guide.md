@@ -177,6 +177,8 @@ After generating: compare with the reference (overlay at 50% opacity). If a clea
 
 ## 9. Scene backgrounds (Style B) · 1536 × 1024 · keep the **center/lower half calm** for the UI panel
 
+**How the game shows them (V5, built):** each place page draws its scene full-screen behind the content, cropped to fill (`object-cover`). The name plaque and paper-scroll panel start about **one third down** and cover the middle and bottom. So: put the subject (the well, the stele, the stove…) in the **upper-middle third**, keep the middle and bottom low-detail, and remember that a phone in portrait only shows the **middle third of the width**. Until a scene exists, the page shows the sect map zoomed onto that place (`src/components/ScenePage.tsx`); the Summit Pagoda has no scene and always uses the map.
+
 | Asset | Prompt (after Style B) |
 |---|---|
 | **`scenes/sect-hall`** | Interior of a grand Chinese hall: red lacquer pillars, a raised dais with a carved screen at the back, a blank hanging scroll, incense smoke, warm light from tall lattice windows, polished stone floor. |

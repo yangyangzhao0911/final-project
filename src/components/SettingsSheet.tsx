@@ -11,8 +11,6 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
   const navigate = useNavigate();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [password, setPassword] = useState("");
-  const realmIdx = REALMS.findIndex((r) => r.id === state.realm);
-  const next = REALMS[realmIdx + 1];
 
   const exportData = async () => {
     const data = await backend.exportMyData();
@@ -42,26 +40,7 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
         </div>
       </div>
 
-      <div className="mb-5 rounded-xl bg-paper-100 p-3 text-sm">
-        <div className="mb-1 font-semibold">
-          <L t={{ en: "Realm", zh: "境界" }} />
-        </div>
-        {next ? (
-          <>
-            <ProgressBar value={state.lifetimePoints - REALMS[realmIdx].min} max={next.min - REALMS[realmIdx].min} color="bg-gold-400" />
-            <div className="mt-1 text-xs text-ink-700">
-              {next.min - state.lifetimePoints} points to <L t={REALM[next.id]} />
-            </div>
-          </>
-        ) : (
-          <L className="text-xs" t={{ en: "Highest realm reached", zh: "已臻化境" }} />
-        )}
-        <L
-          block
-          className="mt-2 text-xs text-ink-700/80"
-          t={{ en: "Realms are titles from your daily points; they don't change rewards.", zh: "境界只是称号，来自每日修行积分，不影响资源。" }}
-        />
-      </div>
+      <RealmProgress className="mb-5" />
 
       <div className="mb-5 text-xs text-ink-700">
         Timezone (时区): <b>{state.user.timezone}</b> · Today (今日): <b>{state.today}</b>
@@ -163,5 +142,34 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
         </Button>
       </div>
     </Modal>
+  );
+}
+
+/** Lifetime points toward the next realm (a title only; it never changes rewards). */
+export function RealmProgress({ className = "" }: { className?: string }) {
+  const { state } = useGameState();
+  const realmIdx = REALMS.findIndex((r) => r.id === state.realm);
+  const next = REALMS[realmIdx + 1];
+  return (
+    <div className={`rounded-xl bg-paper-100 p-3 text-sm ${className}`}>
+      <div className="mb-1 font-semibold">
+        <L t={{ en: "Realm", zh: "境界" }} />
+      </div>
+      {next ? (
+        <>
+          <ProgressBar value={state.lifetimePoints - REALMS[realmIdx].min} max={next.min - REALMS[realmIdx].min} color="bg-gold-400" />
+          <div className="mt-1 text-xs text-ink-700">
+            {next.min - state.lifetimePoints} points to <L t={REALM[next.id]} />
+          </div>
+        </>
+      ) : (
+        <L className="text-xs" t={{ en: "Highest realm reached", zh: "已臻化境" }} />
+      )}
+      <L
+        block
+        className="mt-2 text-xs text-ink-700/80"
+        t={{ en: "Realms are titles from your daily points; they don't change rewards.", zh: "境界只是称号，来自每日修行积分，不影响资源。" }}
+      />
+    </div>
   );
 }

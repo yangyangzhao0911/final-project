@@ -106,7 +106,7 @@ export function Modal({ open, onClose, children, label }: { open: boolean; onClo
 export function Toasts() {
   const { toasts } = useGame();
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-20 z-[60] flex flex-col items-center gap-2 px-4 md:bottom-6" aria-live="polite">
+    <div className="pointer-events-none fixed inset-x-0 bottom-28 z-[60] flex flex-col items-center gap-2 px-4 md:bottom-8" aria-live="polite">
       {toasts.map((t) => (
         <div
           key={t.id}

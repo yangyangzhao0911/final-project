@@ -4,10 +4,7 @@ import { Layout } from "./components/Layout";
 import { useGame } from "./state/GameContext";
 import { AuthPage } from "./pages/Auth";
 import { SectPage } from "./pages/Sect";
-import { PracticePage } from "./pages/Practice";
-import { PetPage } from "./pages/Pet";
-import { GardenPage } from "./pages/Garden";
-import { FriendsPage } from "./pages/Friends";
+import { LegacyRedirect, PlacePage } from "./pages/Place";
 import { ArtGalleryPage } from "./pages/ArtGallery";
 import { MapReferencePage } from "./pages/MapReference";
 import { TitleScreen } from "./pages/Title";
@@ -90,10 +87,10 @@ export default function App() {
       <Layout>
         <Routes>
           <Route path="/" element={<SectPage />} />
-          <Route path="/practice" element={<PracticePage />} />
-          <Route path="/pet" element={<PetPage />} />
-          <Route path="/garden" element={<GardenPage />} />
-          <Route path="/friends" element={<FriendsPage />} />
+          <Route path="/place/:id" element={<PlacePage />} />
+          {["/practice", "/pet", "/garden", "/friends"].map((p) => (
+            <Route key={p} path={p} element={<LegacyRedirect />} />
+          ))}
           <Route path="/art" element={<ArtGalleryPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

@@ -2,9 +2,10 @@ import { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { newRequestId } from "../api/backend";
 import { SCALE, TUTORIAL_DONE, WELCOME_GIFT_WEN, companionStage } from "../game/rules";
-import { TUTORIAL, TUTORIAL_STUDY_TIP, type Bi } from "../i18n";
+import { TUTORIAL, TUTORIAL_CLAIM_HERE, TUTORIAL_STUDY_TIP, type Bi } from "../i18n";
 import { useGameState } from "../state/GameContext";
 import { Companion } from "./Companion";
+import { isPracticePlace, placePath } from "./map/places";
 import { L } from "./L";
 import { Button } from "./ui";
 
@@ -33,12 +34,14 @@ export function TutorialGuide() {
   const anyPending = pending.mine > 0 || pending.array > 0;
   const upgraded = state.buildings.mine.level > 1 || state.buildings.array.level > 1 || state.buildings.hall.level > 1;
   const advancing = useRef(0);
+  const placeId = location.pathname.startsWith("/place/") ? location.pathname.slice("/place/".length) : "";
+  const onPractice = isPracticePlace(placeId);
 
   // advance automatically from what the player did
   useEffect(() => {
     if (!active) return;
     let to = 0;
-    if (step === 1 && location.pathname === "/practice") to = 2;
+    if (step === 1 && onPractice) to = 2;
     else if (step === 2 && anyPending) to = 3;
     else if (step === 3 && !anyPending) to = upgraded ? 5 : 4;
     else if (step === 4 && upgraded) to = 5;
@@ -46,7 +49,7 @@ export function TutorialGuide() {
       advancing.current = to;
       void backend.advanceTutorial(to).then(() => run(async () => undefined));
     }
-  }, [active, step, location.pathname, anyPending, upgraded, backend, run]);
+  }, [active, step, onPractice, anyPending, upgraded, backend, run]);
 
   if (!active) return null;
 
@@ -55,20 +58,24 @@ export function TutorialGuide() {
     zh: b.zh.replace("{sect}", state.sectName).replace("{fox}", state.companionName),
   });
   const studyOnly = step === 2 && !anyPending && (state.records.study?.value ?? 0) > 0;
-  const text = studyOnly ? TUTORIAL_STUDY_TIP : fill(TUTORIAL[step]);
 
   const finish = async (goGarden: boolean) => {
     const r = await run(
       () => backend.claimWelcomeGift(newRequestId()),
       (g) => (g.wen > 0 ? { en: `+${g.wen} Scholar's Heart — welcome gift!`, zh: `+${g.wen} 文心——见面礼！` } : null),
     );
-    if (r && goGarden) navigate("/garden");
+    if (r && goGarden) navigate(placePath("garden"));
   };
 
+  // Claim/upgrade can happen on the building's own page or in the Sect Hall.
+  const target = tutorialPlace(step, pending);
+  const atTarget = placeId === target || placeId === "hall" || (step === 4 && placeId === "array");
+  const toSect = { label: "Return to Sect (回宗门)", onClick: () => navigate("/") };
+  const text = studyOnly ? TUTORIAL_STUDY_TIP : step === 3 && atTarget ? TUTORIAL_CLAIM_HERE : fill(TUTORIAL[step]);
   let action: { label: string; onClick: () => void } | null = null;
-  if (step === 1 && location.pathname !== "/") action = { label: "Return to Sect (回宗门)", onClick: () => navigate("/") };
-  if (step === 2 && location.pathname !== "/practice") action = { label: "Go to Training Grounds (修炼场)", onClick: () => navigate("/practice?focus=water") };
-  if ((step === 3 || step === 4) && location.pathname !== "/") action = { label: "Return to Sect (回宗门)", onClick: () => navigate("/") };
+  if (step === 1 && location.pathname !== "/") action = toSect;
+  if (step === 2 && !onPractice) action = { label: "Go to Training Grounds (修炼场)", onClick: () => navigate(placePath("training")) };
+  if ((step === 3 || step === 4) && location.pathname !== "/" && !atTarget) action = toSect;
   if (step === 5) action = { label: `Claim +${WELCOME_GIFT_WEN} & visit the Garden (领取见面礼)`, onClick: () => void finish(true) };
 
   return (

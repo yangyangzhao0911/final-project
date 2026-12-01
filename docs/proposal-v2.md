@@ -98,6 +98,8 @@ On the first open of each day (in the player's timezone):
 - **Performance:** sprites are lazy-loaded WebP, with an art budget of about 12 MB total. Animations are CSS transforms only. Motion follows `prefers-reduced-motion`.
 
 ### 3.2 HUD (always on top of the map)
+
+> **Built (V5).** `src/components/GameHud.tsx` and `src/components/QuickLog.tsx`. The Places list is a chip under the season chip; the zoom buttons sit above the talisman.
 ```
 ┌──────────────────────────────────────────────────────────────┐
 │ (avatar) alice · Foundation (筑基)       💎 185  ✨ 155  📜 30 │
@@ -143,6 +145,8 @@ On the first open of each day (in the player's timezone):
 **Sect rank by Hall level** (shown on the Sect Hall and to friends): Lv1 *Humble Hermitage (草庐)* → Lv2 *Rising Sect (新兴之宗)* → Lv3 *Renowned Sect (名门)* → Lv4 *Immortal Sect (仙门)*.
 
 ### 3.4 Scene pages (what opens when you tap a place)
+
+> **Built (V5).** `src/components/ScenePage.tsx` + the `SCENES` table in `src/components/map/places.ts`. Until a `scenes/*` painting exists, the page shows the map zoomed onto the place. Arrival uses a cloud wipe (clouds part); there is no exit animation.
 ```
 ┌──────────────────────────────────────────────┐
 │ ← Return to Sect (回宗门)      💎 185 ✨ 155 📜 30 │

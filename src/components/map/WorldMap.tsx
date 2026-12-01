@@ -42,6 +42,10 @@ export interface WorldMapProps {
   /** Overlays (HUD chips, buttons) drawn on top of the map. */
   children?: ReactNode;
   showControls?: boolean;
+  /** Where the zoom buttons sit (Tailwind position classes). */
+  controlsClassName?: string;
+  /** Starting zoom when focusing a place (default 0.9, phones 0.78). */
+  zoom?: number;
   /** Background mode: no gestures, no controls, not focusable. */
   still?: boolean;
   /** Pulse a ring and bouncing arrow over this place (tutorial). */
@@ -73,7 +77,7 @@ function placeCenter(p: PlaceDef): Pt {
   return [p.anchor[0], p.anchor[1] - p.width * 0.3];
 }
 
-function focusCam(focus: WorldMapProps["focus"], size: { w: number; h: number }): Cam {
+function focusCam(focus: WorldMapProps["focus"], size: { w: number; h: number }, zoom?: number): Cam {
   const fit = Math.max(size.h / BASE_VIEW_H, size.w / (WORLD.w + 100));
   if (focus === "island") {
     const z = Math.min(1.2, Math.max(Z_MIN, size.w / (fit * 2750), size.h / (fit * 1900)) );
@@ -83,7 +87,19 @@ function focusCam(focus: WorldMapProps["focus"], size: { w: number; h: number })
   const p = focus ? PLACE_BY_ID[focus] : PLACE_BY_ID.training;
   const [x, y] = placeCenter(p);
   // phones start a little zoomed out so a few neighbours are visible too
-  return { x, y: y - 60, z: size.w < 640 ? 0.78 : 0.9 };
+  return { x, y: y - 60, z: zoom ?? (size.w < 640 ? 0.78 : 0.9) };
+}
+
+/** Point a remembered camera (see `cameraKey`) at a place, keeping its zoom. */
+export function centerCameraOn(cameraKey: string, id: PlaceId) {
+  try {
+    const raw = sessionStorage.getItem(`map-cam:${cameraKey}`);
+    const prev = raw ? (JSON.parse(raw) as Cam) : null;
+    const [x, y] = placeCenter(PLACE_BY_ID[id]);
+    sessionStorage.setItem(`map-cam:${cameraKey}`, JSON.stringify({ x, y, z: prev?.z ?? 0.9 }));
+  } catch {
+    /* storage unavailable: the map just opens on its default view */
+  }
 }
 
 export function WorldMap(props: WorldMapProps) {
@@ -131,7 +147,7 @@ export function WorldMap(props: WorldMapProps) {
         /* storage unavailable */
       }
     }
-    setCam(clamp(start ?? focusCam(focus, size)));
+    setCam(clamp(start ?? focusCam(focus, size, props.zoom)));
   }, [size, cam, cameraKey, focus, clamp]);
 
   // keep the camera valid when the container resizes
@@ -320,7 +336,7 @@ export function WorldMap(props: WorldMapProps) {
   return (
     <div
       ref={ref}
-      className={`relative select-none overflow-hidden outline-none ${className}`}
+      className={`relative select-none overflow-hidden outline-none ${still ? "map-still" : ""} ${className}`}
       style={{ background: SKY[time], touchAction: still ? "auto" : "none", cursor: still ? "default" : "grab" }}
       onPointerDown={still ? undefined : onPointerDown}
       onClickCapture={onClickCapture}
@@ -337,7 +353,7 @@ export function WorldMap(props: WorldMapProps) {
         </svg>
       )}
       {showControls && (
-        <div data-map-ui className="absolute bottom-3 right-3 z-10 flex flex-col gap-1.5">
+        <div data-map-ui className={`absolute z-10 flex flex-col gap-1.5 ${props.controlsClassName ?? "bottom-3 right-3"}`}>
           <MapButton label="Zoom in (放大)" onClick={() => zoomAt(1.25, size.w / 2, size.h / 2)}>
             +
           </MapButton>
@@ -487,7 +503,7 @@ const World = memo(function World({
   highlight,
   labels = true,
   companion,
-}: Omit<WorldMapProps, "focus" | "cameraKey" | "className" | "title" | "children" | "showControls" | "still" | "flyTo"> & { time: TimeOfDay; labels?: boolean }) {
+}: Omit<WorldMapProps, "focus" | "cameraKey" | "className" | "title" | "children" | "showControls" | "still" | "flyTo" | "controlsClassName" | "zoom"> & { time: TimeOfDay; labels?: boolean }) {
   const night = time === "night";
   const interactive = !!onSelect && !slotMode;
   const locked = (p: PlaceDef) => (p.unlockHall ?? 0) > levels.hall;

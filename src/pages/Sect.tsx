@@ -2,28 +2,22 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { WorldMap, timeOfDay } from "../components/map/WorldMap";
 import { PLACES, type PlaceDef, type PlaceId } from "../components/map/layout";
-import { BuildingModal } from "../components/BuildingModal";
+import { CloudWipe } from "../components/CloudWipe";
 import { Companion } from "../components/Companion";
+import { placePath } from "../components/map/places";
 import { tutorialPlace } from "../components/TutorialGuide";
 import { L, Modal } from "../components/ui";
 import { CATEGORIES, SCALE, companionStage, petMood, upgradeBlock } from "../game/rules";
 import { solarTermFor } from "../game/solarTerms";
-import { PET_LINES, REALM } from "../i18n";
+import { LOCKED_PLACE, PET_LINES, PLACES_LABEL } from "../i18n";
 import { pickByDate, useHour } from "../hooks";
 import { useGameState } from "../state/GameContext";
-import type { BuildingType, Category } from "../game/types";
-
-const COMING_SOON: Partial<Record<PlaceId, { en: string; zh: string }>> = {
-  treasure: { en: "The Book of Fate (achievements) is coming soon.", zh: "仙缘录即将开放。" },
-  lotus: { en: "Sect Missions and festivals are coming soon.", zh: "宗门任务与节庆即将开放。" },
-  summit: { en: "Photo mode is coming soon.", zh: "拍照模式即将开放。" },
-};
+import type { Category } from "../game/types";
 
 export function SectPage() {
   const { state, lastRecordAt, toast } = useGameState();
   const navigate = useNavigate();
   const hour = useHour(state.user.timezone);
-  const [open, setOpen] = useState<BuildingType | null>(null);
   const [placesOpen, setPlacesOpen] = useState(false);
 
   const levels = { hall: state.buildings.hall.level, mine: state.buildings.mine.level, array: state.buildings.array.level };
@@ -41,33 +35,19 @@ export function SectPage() {
   const line = pickByDate(PET_LINES[mood], state.today);
   const tutorialTarget = state.onboarding.tutorialStep < 6 ? tutorialPlace(state.onboarding.tutorialStep, pending) : undefined;
 
+  // every place opens its own page; cloud-locked ones explain how to clear the clouds
   const select = (id: PlaceId) => {
     setPlacesOpen(false);
     const place = PLACES.find((p) => p.id === id)!;
-    if ((place.unlockHall ?? 0) > levels.hall) {
-      toast("info", {
-        en: `Clouds hide this place. They part when your Sect Hall reaches Lv.${place.unlockHall}.`,
-        zh: `云雾缭绕。宗门大殿升至 ${place.unlockHall} 级时云开雾散。`,
-      });
-      return;
-    }
-    if (COMING_SOON[id]) return toast("info", COMING_SOON[id]!);
-    if (id === "hall" || id === "mine" || id === "array") return setOpen(id);
-    if (place.habit) return navigate(`/practice?focus=${place.habit}`);
-    const routes: Partial<Record<PlaceId, string>> = {
-      training: "/practice",
-      fox: "/pet",
-      garden: "/garden",
-      pier: "/friends",
-      stele: "/friends?focus=leaderboard",
-    };
-    if (routes[id]) navigate(routes[id]!);
+    if ((place.unlockHall ?? 0) > levels.hall) return toast("info", LOCKED_PLACE(place.unlockHall!));
+    navigate(placePath(id));
   };
 
   return (
     <div className="relative">
       <WorldMap
-        className="h-[calc(100dvh-57px-61px)] w-full md:h-[calc(100dvh-57px)]"
+        className="h-[100dvh] w-full"
+        controlsClassName="bottom-[6.25rem] right-3"
         levels={levels}
         decorations={slots}
         pending={pending}
@@ -82,8 +62,8 @@ export function SectPage() {
         flyTo={tutorialTarget}
         title={`${state.user.username}'s sect`}
       >
-        {/* top-left: season + today's progress */}
-        <div className="absolute left-3 top-3 flex max-w-[70%] flex-col items-start gap-1.5">
+        {/* top-left, under the HUD: season, today's progress, the list of places */}
+        <div className="absolute left-2 top-[3.9rem] flex max-w-[70%] flex-col items-start gap-1.5 sm:left-3 sm:top-[4.4rem]">
           <span className="rounded-full border-2 border-[#3b2a20] bg-jade-700 px-3 py-1 font-serif text-sm font-bold text-white shadow-md" title={`${term.tipEn} (${term.tipZh})`}>
             {term.en}{" "}
             <span lang="zh" className="font-sans text-xs font-normal opacity-80">
@@ -91,20 +71,23 @@ export function SectPage() {
             </span>
           </span>
           <Link
-            to="/practice"
+            to={placePath("training")}
             className="rounded-full border-2 border-[#3b2a20] bg-paper-50/95 px-3 py-1 text-xs font-bold text-ink-900 shadow-md hover:bg-white"
           >
-            Today (今日) {loggedCount}/6 · Log practice →
+            Today (今日) {loggedCount}/6 · Training Grounds →
           </Link>
-        </div>
-
-        {/* top-right: who and what realm */}
-        <div className="absolute right-3 top-3 hidden rounded-full border-2 border-[#3b2a20] bg-paper-50/95 px-3 py-1 text-xs font-bold shadow-md sm:block">
-          {state.sectName} · <L t={REALM[state.realm]} />
+          <button
+            type="button"
+            onClick={() => setPlacesOpen(true)}
+            className="flex min-h-[36px] items-center gap-1.5 rounded-full border-2 border-[#3b2a20] bg-cinnabar-500 px-3 text-xs font-bold text-white shadow-md hover:bg-cinnabar-600"
+            aria-label="Places list (地点)"
+          >
+            <span aria-hidden>☰</span> <L t={PLACES_LABEL} />
+          </button>
         </div>
 
         {/* bottom-left: the fox and its line */}
-        <Link to="/pet" className={`absolute bottom-3 left-3 max-w-[calc(100%-5.5rem)] items-end gap-1 ${tutorialTarget ? "hidden" : "flex"}`}>
+        <Link to={placePath("fox")} className={`absolute bottom-3 left-3 max-w-[calc(100%-6rem)] items-end gap-1 ${tutorialTarget ? "hidden" : "flex"}`}>
           <span className="shrink-0">
             <Companion kind={state.companion} stage={companionStage(state.realm)} mood={mood} size={64} />
           </span>
@@ -115,21 +98,11 @@ export function SectPage() {
           </span>
         </Link>
 
-        {/* right side, above the zoom buttons: list of places */}
-        <button
-          type="button"
-          onClick={() => setPlacesOpen(true)}
-          className="absolute bottom-[10.5rem] right-3 grid h-11 w-11 place-items-center rounded-full border-2 border-[#3b2a20] bg-cinnabar-500 text-lg text-white shadow-md hover:bg-cinnabar-600"
-          aria-label="Places list (地点)"
-          title="Places (地点)"
-        >
-          ☰
-        </button>
       </WorldMap>
 
       <Modal open={placesOpen} onClose={() => setPlacesOpen(false)} label="Places">
         <h2 className="mb-3 font-serif text-xl font-black">
-          <L t={{ en: "Places", zh: "地点" }} zhClassName="font-sans text-sm" />
+          <L t={PLACES_LABEL} zhClassName="font-sans text-sm" />
         </h2>
         <ul className="grid gap-1.5">
           {[...PLACES].sort(placeOrder).map((p) => {
@@ -160,7 +133,7 @@ export function SectPage() {
         </ul>
       </Modal>
 
-      <BuildingModal building={open} onClose={() => setOpen(null)} />
+      <CloudWipe />
     </div>
   );
 }

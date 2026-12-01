@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { placePath } from "../components/map/places";
 import type { UserSearchResult } from "../api/backend";
 import { WorldMap } from "../components/map/WorldMap";
-import { Button, Card, L, Modal, SectionTitle, useFocusTarget } from "../components/ui";
+import { Button, Card, L, Modal, SectionTitle } from "../components/ui";
 import type { FriendRequestView, FriendView, LeaderboardRow, PublicSect } from "../game/types";
 import { LEADERBOARD_TZ, addDays } from "../game/time";
 import { COMPANION, REALM, label, type Bi } from "../i18n";
@@ -18,23 +19,19 @@ const SORTS: [SortKey, Bi][] = [
   ["sect", { en: "Sect", zh: "宗门" }],
 ];
 
-export function FriendsPage() {
+/** Sky Ferry Pier: your friends, visits and blessings, search and requests. */
+export function FriendsContent() {
   const { state, backend, run } = useGameState();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<UserSearchResult[] | null>(null);
   const [friends, setFriends] = useState<FriendView[]>([]);
   const [requests, setRequests] = useState<FriendRequestView[]>([]);
-  const [board, setBoard] = useState<{ weekStart: string; rows: LeaderboardRow[] } | null>(null);
-  const [sort, setSort] = useState<SortKey>("total");
   const [visit, setVisit] = useState<PublicSect | null>(null);
-  const [params] = useSearchParams();
-  useFocusTarget(params.get("focus") === "leaderboard" ? "leaderboard" : null);
 
   const load = useCallback(async () => {
-    const [f, b] = await Promise.all([backend.listFriends(), backend.getFriendLeaderboard()]);
+    const f = await backend.listFriends();
     setFriends(f.friends);
     setRequests(f.requests);
-    setBoard(b);
   }, [backend]);
 
   // Reload whenever global state changes (e.g. another tab accepted a request).
@@ -55,77 +52,10 @@ export function FriendsPage() {
 
   const incoming = requests.filter((r) => r.direction === "incoming");
   const outgoing = requests.filter((r) => r.direction === "outgoing");
-  const rows = [...(board?.rows ?? [])].sort((a, b) => score(b, sort) - score(a, sort));
 
   return (
     <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
       <div className="grid content-start gap-4">
-        <Card id="leaderboard">
-          <SectionTitle
-            t={{ en: "Weekly Friend Leaderboard", zh: "仙友周榜" }}
-            right={board && <span className="text-xs text-ink-700">{board.weekStart} – {addDays(board.weekStart, 6)}</span>}
-          />
-          <div className="mb-3 flex flex-wrap gap-1">
-            {SORTS.map(([k, t]) => (
-              <button key={k} onClick={() => setSort(k)} className={`min-h-[36px] rounded-lg px-3 text-xs font-semibold ${sort === k ? "bg-jade-700 text-white" : "bg-paper-100"}`}>
-                <L t={t} />
-              </button>
-            ))}
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-left text-xs text-ink-700">
-                  <th className="py-1 pr-2">#</th>
-                  <th className="py-1 pr-2">
-                    <L t={{ en: "Name", zh: "道号" }} />
-                  </th>
-                  <th className="py-1 pr-2 text-right">
-                    <L t={{ en: "Wellness", zh: "健康" }} />
-                  </th>
-                  <th className="py-1 pr-2 text-right">
-                    <L t={{ en: "Study", zh: "勤学" }} />
-                  </th>
-                  <th className="py-1 pr-2 text-right">
-                    <L t={{ en: "Sect", zh: "宗门" }} />
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r, i) => (
-                  <tr key={r.userId} className={`border-t border-paper-200 ${r.isMe ? "bg-gold-300/30" : ""}`}>
-                    <td className="py-2 pr-2 font-bold">{["🥇", "🥈", "🥉"][i] ?? i + 1}</td>
-                    <td className="py-2 pr-2">
-                      <div className="font-semibold">
-                        {r.username} {r.isMe && <span className="text-xs font-normal">(you)</span>}
-                      </div>
-                      <div className="text-[11px] text-ink-700/80">
-                        {label(REALM[r.realm])} · Hall Lv.{r.hallLevel}
-                      </div>
-                    </td>
-                    <td className="py-2 pr-2 text-right tabular-nums">{r.wellness}</td>
-                    <td className="py-2 pr-2 text-right tabular-nums">{r.study}</td>
-                    <td className="py-2 pr-2 text-right tabular-nums">{r.sect}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {rows.length <= 1 && (
-            <p className="mt-2 text-sm text-ink-700">
-              <L t={{ en: "Add friends to compete together.", zh: "添加仙友后就能一起比拼了。" }} />
-            </p>
-          )}
-          <L
-            block
-            className="mt-3 text-xs text-ink-700/80"
-            t={{
-              en: `Resets Monday 00:00 (${LEADERBOARD_TZ}). Only game points (based on % of personal goals) are shown, never raw sleep, meal, water or exercise data. Points are self-reported, not verified health results.`,
-              zh: `每周一 00:00（${LEADERBOARD_TZ}）重新开始。只显示游戏积分（按个人目标完成比例计算），从不显示睡眠、饮食、饮水或运动的原始数据。积分来自自我记录，并非经过验证的健康表现。`,
-            }}
-          />
-        </Card>
-
         <Card>
           <SectionTitle t={{ en: "Friends", zh: "我的仙友" }} right={<span className="text-xs text-ink-700">{friends.length}</span>} />
           {friends.length === 0 && (
@@ -155,6 +85,9 @@ export function FriendsPage() {
               </li>
             ))}
           </ul>
+          <Link to={placePath("stele")} className="mt-3 inline-block text-sm font-semibold text-jade-700 underline">
+            🏆 <L t={{ en: "This week's ranking at the Heaven Ranking Stele", zh: "去天榜碑看本周排行" }} /> →
+          </Link>
         </Card>
       </div>
 
@@ -273,6 +206,94 @@ export function FriendsPage() {
         )}
       </Modal>
     </div>
+  );
+}
+
+/** Heaven Ranking Stele: this week's points among friends. */
+export function LeaderboardContent() {
+  const { state, backend } = useGameState();
+  const [board, setBoard] = useState<{ weekStart: string; rows: LeaderboardRow[] } | null>(null);
+  const [sort, setSort] = useState<SortKey>("total");
+
+  // Reload whenever global state changes (e.g. a new friend or a new record).
+  useEffect(() => {
+    let live = true;
+    void backend.getFriendLeaderboard().then((b) => live && setBoard(b));
+    return () => {
+      live = false;
+    };
+  }, [backend, state]);
+
+  const rows = [...(board?.rows ?? [])].sort((a, b) => score(b, sort) - score(a, sort));
+  return (
+    <Card id="leaderboard" className="mx-auto w-full max-w-3xl">
+      <SectionTitle
+        t={{ en: "Weekly Friend Leaderboard", zh: "仙友周榜" }}
+        right={board && <span className="text-xs text-ink-700">{board.weekStart} – {addDays(board.weekStart, 6)}</span>}
+      />
+      <div className="mb-3 flex flex-wrap gap-1">
+        {SORTS.map(([k, t]) => (
+          <button key={k} onClick={() => setSort(k)} className={`min-h-[36px] rounded-lg px-3 text-xs font-semibold ${sort === k ? "bg-jade-700 text-white" : "bg-paper-100"}`}>
+            <L t={t} />
+          </button>
+        ))}
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="text-left text-xs text-ink-700">
+              <th className="py-1 pr-2">#</th>
+              <th className="py-1 pr-2">
+                <L t={{ en: "Name", zh: "道号" }} />
+              </th>
+              <th className="py-1 pr-2 text-right">
+                <L t={{ en: "Wellness", zh: "健康" }} />
+              </th>
+              <th className="py-1 pr-2 text-right">
+                <L t={{ en: "Study", zh: "勤学" }} />
+              </th>
+              <th className="py-1 pr-2 text-right">
+                <L t={{ en: "Sect", zh: "宗门" }} />
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={r.userId} className={`border-t border-paper-200 ${r.isMe ? "bg-gold-300/30" : ""}`}>
+                <td className="py-2 pr-2 font-bold">{["🥇", "🥈", "🥉"][i] ?? i + 1}</td>
+                <td className="py-2 pr-2">
+                  <div className="font-semibold">
+                    {r.username} {r.isMe && <span className="text-xs font-normal">(you)</span>}
+                  </div>
+                  <div className="text-[11px] text-ink-700/80">
+                    {label(REALM[r.realm])} · Hall Lv.{r.hallLevel}
+                  </div>
+                </td>
+                <td className="py-2 pr-2 text-right tabular-nums">{r.wellness}</td>
+                <td className="py-2 pr-2 text-right tabular-nums">{r.study}</td>
+                <td className="py-2 pr-2 text-right tabular-nums">{r.sect}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {rows.length <= 1 && (
+        <p className="mt-2 text-sm text-ink-700">
+          <L t={{ en: "Add friends to compete together.", zh: "添加仙友后就能一起比拼了。" }} />{" "}
+          <Link to={placePath("pier")} className="font-semibold text-jade-700 underline">
+            <L t={{ en: "Sky Ferry Pier", zh: "仙舟渡" }} /> →
+          </Link>
+        </p>
+      )}
+      <L
+        block
+        className="mt-3 text-xs text-ink-700/80"
+        t={{
+          en: `Resets Monday 00:00 (${LEADERBOARD_TZ}). Only game points (based on % of personal goals) are shown, never raw sleep, meal, water or exercise data. Points are self-reported, not verified health results.`,
+          zh: `每周一 00:00（${LEADERBOARD_TZ}）重新开始。只显示游戏积分（按个人目标完成比例计算），从不显示睡眠、饮食、饮水或运动的原始数据。积分来自自我记录，并非经过验证的健康表现。`,
+        }}
+      />
+    </Card>
   );
 }
 

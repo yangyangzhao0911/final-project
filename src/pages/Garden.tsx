@@ -7,7 +7,8 @@ import { DECORATION_CATALOG, SLOT_COUNT } from "../game/rules";
 import { DECORATION } from "../i18n";
 import { useGameState } from "../state/GameContext";
 
-export function GardenPage() {
+/** Spirit Garden: buy plants with Scholar's Heart and place them in the six garden spots. */
+export function GardenContent() {
   const { state, backend, run, toast } = useGameState();
   const [selected, setSelected] = useState<string | null>(null); // decoration instance id
   const inventory = state.decorations.filter((d) => d.slot === null);
@@ -39,9 +40,6 @@ export function GardenPage() {
   return (
     <div className="grid gap-4">
       <div>
-        <h1 className="font-serif text-2xl font-black">
-          <L t={{ en: "Spirit Garden", zh: "灵植园" }} zhClassName="font-sans text-base font-medium" />
-        </h1>
         <p className="text-sm text-ink-700">
           Study and reading earn 📜 Scholar's Heart; spend it on plants.{" "}
           <span lang="zh" className="opacity-70">

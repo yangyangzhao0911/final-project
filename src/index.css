@@ -133,6 +133,25 @@
   border-bottom-color: #fff;
 }
 
+/* ---- place pages (V5) ---- */
+/* background map behind a place page: hold the ambient motion so it costs nothing */
+.map-still *, .map-still *::before, .map-still *::after { animation-play-state: paused !important; }
+
+/* clouds part when you arrive at a place or return to the map */
+@keyframes cloud-part-l { from { transform: translateX(0); } to { transform: translateX(-110%); } }
+@keyframes cloud-part-r { from { transform: translateX(0); } to { transform: translateX(110%); } }
+@keyframes cloud-veil { from { opacity: 1; } to { opacity: 0; } }
+.cloud-part-l { animation: cloud-part-l 0.75s cubic-bezier(0.55, 0, 0.25, 1) 0.08s both; }
+.cloud-part-r { animation: cloud-part-r 0.75s cubic-bezier(0.55, 0, 0.25, 1) 0.08s both; }
+.cloud-veil { animation: cloud-veil 0.45s ease-out 0.05s both; }
+
+@keyframes scene-in { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+.scene-in { animation: scene-in 0.5s ease-out 0.25s both; }
+
+/* the Quick Log talisman sways a little */
+@keyframes talisman-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+.talisman-sway { animation: talisman-sway 3.6s ease-in-out infinite; transform-origin: 50% 0; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
