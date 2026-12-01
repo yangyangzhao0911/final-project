@@ -5,8 +5,9 @@ import { WorldMap } from "../components/map/WorldMap";
 import { Button, Card, L, Modal, SectionTitle, useFocusTarget } from "../components/ui";
 import type { FriendRequestView, FriendView, LeaderboardRow, PublicSect } from "../game/types";
 import { LEADERBOARD_TZ, addDays } from "../game/time";
-import { REALM, label, type Bi } from "../i18n";
+import { COMPANION, REALM, label, type Bi } from "../i18n";
 import { useGameState } from "../state/GameContext";
+import { companionStage } from "../game/rules";
 
 type SortKey = "total" | "wellness" | "study" | "sect";
 
@@ -248,7 +249,7 @@ export function FriendsPage() {
               <span className="font-sans text-sm font-normal opacity-70">· {visit.username}</span>
             </h2>
             <p className="mb-2 text-sm text-ink-700">
-              {label(REALM[visit.realm])} · Hall Lv.{visit.buildings.hall} · Mine Lv.{visit.buildings.mine} · Array Lv.{visit.buildings.array}
+              {label(REALM[visit.realm])} · Hall Lv.{visit.buildings.hall} · Mine Lv.{visit.buildings.mine} · Array Lv.{visit.buildings.array} · {COMPANION[visit.companion].emoji} {visit.companionName}
             </p>
             <div className="overflow-hidden rounded-2xl border border-paper-200">
               <WorldMap
@@ -257,6 +258,7 @@ export function FriendsPage() {
                 decorations={Object.fromEntries(visit.decorations.map((d) => [d.slot, d.itemId]))}
                 focus="island"
                 title={`${visit.username} sect`}
+                companion={{ kind: visit.companion, stage: companionStage(visit.realm) }}
               />
             </div>
             {visit.blessingsReceivedToday > 0 && (

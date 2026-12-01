@@ -10,7 +10,7 @@
 - A **static, local-first** React + TypeScript web game. **No backend, no external APIs, no paid services, no API keys** (this is a hard constraint from the project owner).
 - All persistence goes through **one interface** (`src/api/backend.ts`), implemented by `LocalBackend` (`src/api/localBackend.ts`) on top of `localStorage`.
 - All game numbers and formulas live in **one pure module**: `src/game/rules.ts`. UI code never does reward math itself.
-- The **full MVP from the original requirements is implemented**, and `npm test` (55 tests) plus `npm run build` both pass.
+- The **full MVP from the original requirements is implemented**, and `npm test` (62 tests) plus `npm run build` both pass.
 - Before you push: `npm test && npm run build` must pass.
 - **Next direction: Proposal v2, “make it feel like a real game”.** Read [`docs/proposal-v2.md`](docs/proposal-v2.md) (title screen → Begin → explorable sect map where every function is a place) and [`docs/art-guide.md`](docs/art-guide.md) (style guide + a prompt for every image). The work is split in §8.
 
@@ -73,7 +73,8 @@ src/
     map/Scenery.tsx      trees, rocks, lanterns, sect gate (depth-sorted with places)
     iso.tsx              iso projection helpers (Box, HipRoof, IsoEllipse)
     Decorations.tsx      SVG art for the 4 garden items
-    Fox.tsx              SVG spirit fox (4 moods, 1–5 tails)
+    Companion.tsx        <Companion kind stage mood> (painted form per realm; SVG fox / emoji fallback) + <EvolutionPath>
+    Fox.tsx              SVG spirit fox (4 moods, 1–5 tails) — fallback for the fox companion
     BuildingModal.tsx    claim / upgrade dialog
     SealJournal.tsx      weekly seal (印章) journal
     SettingsSheet.tsx    profile, realm, demo tools, export, delete account, sign out
@@ -88,7 +89,8 @@ src/
   i18n.ts                all bilingual strings, error messages, fox lines, proverbs; label() helper
   hooks.ts               useMediaQuery, useHour, pickByDate
 scripts/
-  art-optimize.mjs       npm run art:optimize / art:check (local sharp)
+  art-optimize.mjs       npm run art:optimize / art:check (local sharp); also removes map/island-base's painted sky
+                         (lib/key-sky.mjs) and cuts pets/*-evolution sheets into companions/<id>-1..5 (lib/cut-sheet.mjs)
 tests/
   rules.test.ts          formula/edge-case tests
   localBackend.test.ts   end-to-end rule tests against LocalBackend with an in-memory store
@@ -96,6 +98,7 @@ tests/
   i18n.test.ts           English (中文) format; every label has both languages
   docs.test.ts           key docs (HANDOFF, README, AGENTS, CLAUDE, proposal, art guide) are not empty
   map.test.ts            layout: art keys exist, places on the island, no overlapping footprints, one place per habit
+  cut-sheet.test.ts      companion sheet cutter: synthetic cases + all four real sheets give 5 framed forms
 ```
 
 ### Data flow
@@ -151,7 +154,7 @@ UI event → useGame().run(() => backend.someOp({requestId,…}))
 
 ## 6. Collaboration protocol (Claude ⇄ Codex)
 
-1. **Pull first.** Run `git pull` on `main` before starting work.
+1. **Pull first — every task starts from a fresh `main`.** Run `git checkout main && git pull` and branch from there. A branch made from an old `main` (e.g. `codex/art-pet-evolutions`) causes merge conflicts in HANDOFF and the art guide.
 2. **Claim a task** by putting your name next to it in [§8 Task board](#8-task-board) and pushing that change first (small commit: `docs: claim <task>`). Don't work on a task someone else has claimed.
 3. **Branch per task:** `claude/<short-name>` or `codex/<short-name>`. Keep changes focused and avoid drive-by refactors in files the other agent is likely to touch.
 4. **Commit messages:** `feat: …`, `fix: …`, `docs: …`, `test: …`, `refactor: …`.
@@ -195,7 +198,7 @@ Put your name (`claude` / `codex`) in **Owner** when you start, and record it in
 
 | ID | Task | Size | Owner |
 |---|---|---|---|
-| A1 | **References (complete)** Autumn Lantern fox and hall, plus the turtle, fox, horse, and rabbit evolution sheets [art-guide §7, §10] | S | codex |
+| A1 | **References (complete)** Autumn Lantern fox and hall, plus the turtle, fox, horse and rabbit evolution sheets (cut automatically into `companions/<id>-1..5`, used by the companion feature) [art-guide §7, §10] | S | codex |
 | A2 | Screens + map (1 of 8 complete). The approved Honey Stone `map/island-base` follows [`docs/map-layout-reference.png`](docs/map-layout-reference.png). See art-guide §6. | M | codex |
 | A3 | Buildings + construction overlay (12) | M | codex |
 | A4 | Places (14) | M | codex |
@@ -247,6 +250,8 @@ Ideas must respect C1–C5.
 ## 11. Status log
 
 Newest first. Format: `YYYY-MM-DD · agent · summary · next`.
+
+- **2026-12-01 · claude** · Merged Codex's **PR #2** (Honey Stone `map/island-base`) and **`codex/art-pet-evolutions`** (4 companion evolution sheets) into `main`, resolving HANDOFF conflicts (kept every entry). **Island:** `art:optimize` now removes the painting's own sky (flood fill from the border + a hazy-sky pass in the top half; pond and waterfall untouched) and the map feathers its edges and matches the daytime sky, so there's no square edge by day or night. **Companions (owner's choice):** founding step 3 is now *Choose your companion* (Sea Guardian Turtle, Autumn Lantern Fox, Cloud-Striding Horse, Moon Palace Rabbit) + name with per-companion suggestions; `art:optimize` cuts each sheet into `companions/<id>-1..5` (column gaps, or connected blobs where forms overlap); `<Companion>` shows the form for the player's realm on the map beside the renamed **Companion Lodge (灵宠居)**, in the bubble, Dawn Bell, tutorial, Settings and friend visits; the **Companion (灵宠)** page shows the 5-form evolution path. `GameState.foxName` → `companionName` (still stored as `foxName`); pre-companion accounts keep the fox. 62 tests; Playwright: all four companions, legacy account, night/day zoom-out, phone. **Next for Codex:** pull `main`, then A2 screens and A3 buildings (optional later: dedicated sprites for any `companions/<id>-<n>`).
 
 - **2026-11-30 · codex** · Added the approved Honey Stone `map/island-base` WebP. Verified that it renders on the sect map and in the Art Gallery. The existing place anchors sit on the reserved clearings. At full zoom-out the opaque background's sky edge is visible against the map sky. **Next** · Review the title art, prologue, Dawn Bell, and cloud fog previews.
 

@@ -3,10 +3,10 @@ import { Link, useNavigate } from "react-router-dom";
 import { WorldMap, timeOfDay } from "../components/map/WorldMap";
 import { PLACES, type PlaceDef, type PlaceId } from "../components/map/layout";
 import { BuildingModal } from "../components/BuildingModal";
-import { Fox } from "../components/Fox";
+import { Companion } from "../components/Companion";
 import { tutorialPlace } from "../components/TutorialGuide";
 import { L, Modal } from "../components/ui";
-import { CATEGORIES, SCALE, petMood, tailsFor, upgradeBlock } from "../game/rules";
+import { CATEGORIES, SCALE, companionStage, petMood, upgradeBlock } from "../game/rules";
 import { solarTermFor } from "../game/solarTerms";
 import { PET_LINES, REALM } from "../i18n";
 import { pickByDate, useHour } from "../hooks";
@@ -74,6 +74,7 @@ export function SectPage() {
         time={timeOfDay(hour)}
         logged={logged}
         upgradable={upgradable}
+        companion={{ kind: state.companion, stage: companionStage(state.realm) }}
         onSelect={select}
         focus="hall"
         cameraKey="sect"
@@ -105,10 +106,10 @@ export function SectPage() {
         {/* bottom-left: the fox and its line */}
         <Link to="/pet" className={`absolute bottom-3 left-3 max-w-[calc(100%-5.5rem)] items-end gap-1 ${tutorialTarget ? "hidden" : "flex"}`}>
           <span className="shrink-0">
-            <Fox mood={mood} size={64} tails={tailsFor(state.realm)} />
+            <Companion kind={state.companion} stage={companionStage(state.realm)} mood={mood} size={64} />
           </span>
           <span className="mb-3 max-w-[190px] rounded-2xl border-2 border-[#3b2a20] bg-white/95 px-3 py-2 text-[11px] leading-snug shadow-md sm:max-w-[240px] sm:text-xs">
-            <span className="block font-serif font-bold">{state.foxName}</span>
+            <span className="block font-serif font-bold">{state.companionName}</span>
             <L block t={line} zhClassName="hidden text-ink-700 sm:block" />
             {state.blessingsToday > 0 && <span className="mt-1 block text-cinnabar-600">🌸 {state.blessingsToday} blessing(s) today</span>}
           </span>

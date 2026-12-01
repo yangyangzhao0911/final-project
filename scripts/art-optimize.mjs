@@ -17,6 +17,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import { cutSheet } from "./lib/cut-sheet.mjs";
+import { keySky } from "./lib/key-sky.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = path.join(ROOT, "art-src");
@@ -110,6 +112,53 @@ if (!checkOnly) {
       }
     }
     await encode(file, key, entry, m[2]);
+  }
+}
+
+// ---- island base: remove the painted sky so the island sits on the game's own sky ----
+if (!checkOnly) {
+  const island = path.join(OUT, "map", "island-base.webp");
+  try {
+    const meta = await sharp(island).metadata();
+    if (!meta.hasAlpha || force) {
+      const { png, keyedFraction } = await keySky(island);
+      const buf = await sharp(png).webp({ quality: 82, alphaQuality: 90, effort: 5 }).toBuffer();
+      await fs.writeFile(island, buf);
+      console.log(`✓ map/island-base: removed painted sky (${Math.round(keyedFraction * 100)}% of pixels), ${kb(buf.length)} KB`);
+    }
+  } catch {
+    /* no island painting yet */
+  }
+}
+
+// ---- companions: cut each evolution sheet into five sprites (companions/<id>-1..5) ----
+if (!checkOnly) {
+  for (const id of ["turtle", "fox", "horse", "rabbit"]) {
+    const sheet = path.join(OUT, "pets", `${id}-evolution.webp`);
+    let sheetStat;
+    try {
+      sheetStat = await fs.stat(sheet);
+    } catch {
+      continue; // sheet not added yet
+    }
+    const first = path.join(OUT, "companions", `${id}-1.webp`);
+    if (!force) {
+      try {
+        if ((await fs.stat(first)).mtimeMs >= sheetStat.mtimeMs) continue;
+      } catch {
+        /* not cut yet */
+      }
+    }
+    const parts = await cutSheet(sheet);
+    await fs.mkdir(path.join(OUT, "companions"), { recursive: true });
+    for (let i = 0; i < parts.length; i++) {
+      const key = `companions/${id}-${i + 1}`;
+      const entry = ASSETS[key];
+      if (!entry) continue;
+      const buf = await sharp(parts[i]).resize({ width: entry.width }).webp({ quality: 82, alphaQuality: 90, effort: 5 }).toBuffer();
+      await fs.writeFile(path.join(OUT, key + ".webp"), buf);
+      console.log(`✓ ${key.padEnd(34)} ${String(kb(buf.length)).padStart(4)} KB (cut from pets/${id}-evolution)`);
+    }
   }
 }
 

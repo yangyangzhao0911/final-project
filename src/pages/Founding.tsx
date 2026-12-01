@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { WorldMap } from "../components/map/WorldMap";
-import { Fox } from "../components/Fox";
+import { Companion } from "../components/Companion";
 import { L } from "../components/L";
 import { Button } from "../components/ui";
-import { CATEGORY_RULES, DEFAULT_GOALS, GOAL_LIMITS, NAME_MAX, cleanName } from "../game/rules";
-import type { Category, Goals } from "../game/types";
-import { CATEGORY, FOX_NAME_SUGGESTIONS, SECT_NAME_SUGGESTIONS, UNIT, errorText, type Bi } from "../i18n";
+import { CATEGORY_RULES, COMPANIONS, DEFAULT_GOALS, GOAL_LIMITS, NAME_MAX, cleanName } from "../game/rules";
+import type { Category, CompanionId, Goals } from "../game/types";
+import { CATEGORY, COMPANION, SECT_NAME_SUGGESTIONS, UNIT, errorText, type Bi } from "../i18n";
 import { useGame } from "../state/GameContext";
 
 const EDITABLE: Category[] = ["exercise", "outdoor", "water", "study"];
@@ -18,7 +18,8 @@ export function FoundingPage() {
   const { backend, refresh, state } = useGame();
   const [step, setStep] = useState(2);
   const [sectName, setSectName] = useState("");
-  const [foxName, setFoxName] = useState("");
+  const [companion, setCompanion] = useState<CompanionId | null>(null);
+  const [companionName, setCompanionName] = useState("");
   const [goals, setGoals] = useState<Goals>({ ...DEFAULT_GOALS });
   const [error, setError] = useState<Bi | null>(null);
   const [busy, setBusy] = useState(false);
@@ -33,7 +34,7 @@ export function FoundingPage() {
     setBusy(true);
     setError(null);
     try {
-      await backend.completeFounding({ sectName, foxName, goals });
+      await backend.completeFounding({ sectName, companion: companion ?? "fox", companionName, goals });
       window.location.hash = "#/";
       await refresh();
     } catch (e) {
@@ -76,20 +77,66 @@ export function FoundingPage() {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                nextFrom(foxName, () => setStep(4));
+                if (!companion) return setError({ en: "Choose a companion first", zh: "请先选择一只灵宠" });
+                nextFrom(companionName, () => setStep(4));
               }}
             >
-              <div className="flex items-center gap-3">
-                <Fox mood="welcome" size={110} />
-                <div>
-                  <h1 className="font-serif text-2xl font-black">
-                    <L t={{ en: "Name your fox", zh: "为小灵狐取名" }} zhClassName="font-sans text-base" />
-                  </h1>
-                  <p className="text-sm text-ink-700">“I'll guide you around {cleanName(sectName) ?? "the sect"}!”</p>
-                </div>
+              <h1 className="font-serif text-2xl font-black">
+                <L t={{ en: "Choose your companion", zh: "选择你的灵宠" }} zhClassName="font-sans text-base" />
+              </h1>
+              <p className="mb-3 text-sm text-ink-700">A spirit companion will guide you around {cleanName(sectName) ?? "the sect"} and grow with every realm you reach.</p>
+              <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Companion (灵宠)">
+                {COMPANIONS.map((id) => {
+                  const c = COMPANION[id];
+                  const on = companion === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      data-companion={id}
+                      onClick={() => {
+                        setCompanion(id);
+                        setError(null);
+                        // keep a typed name; otherwise suggest this companion's first name
+                        if (!companionName || COMPANIONS.some((k) => COMPANION[k].names.some((n) => n.en === companionName))) setCompanionName(c.names[0].en);
+                      }}
+                      className={`flex flex-col items-center rounded-2xl border-4 p-2 text-center transition ${on ? "border-cinnabar-500 bg-white shadow-md" : "border-transparent bg-white/60 hover:bg-white"}`}
+                    >
+                      <div className="relative">
+                        <Companion kind={id} stage={1} size={86} mood={on ? "celebrate" : "welcome"} />
+                        <div className="absolute -right-6 bottom-0 rounded-full border-2 border-white bg-paper-100 opacity-80" title="Final form">
+                          <Companion kind={id} stage={5} size={40} plain />
+                        </div>
+                      </div>
+                      <div className="mt-1 text-xs font-bold leading-tight">
+                        {c.en}
+                        <span lang="zh" className="block font-normal text-ink-700">
+                          ({c.zh})
+                        </span>
+                      </div>
+                      <div className="mt-1 text-[10px] leading-snug text-ink-700">{c.blurb.en}</div>
+                    </button>
+                  );
+                })}
               </div>
-              <input className="input mt-3" value={foxName} maxLength={NAME_MAX} onChange={(e) => setFoxName(e.target.value)} placeholder="Mochi" aria-label="Fox name (灵狐名字)" autoFocus />
-              <Chips items={FOX_NAME_SUGGESTIONS} onPick={(b) => setFoxName(b.en)} />
+              {companion && (
+                <div className="pop mt-3">
+                  <label className="block text-sm font-semibold">
+                    <L t={{ en: `Name your ${COMPANION[companion].en.split(" ").pop()?.toLowerCase()}`, zh: "为灵宠取名" }} />
+                    <input
+                      className="input mt-1"
+                      value={companionName}
+                      maxLength={NAME_MAX}
+                      onChange={(e) => setCompanionName(e.target.value)}
+                      placeholder={COMPANION[companion].names[0].en}
+                      aria-label="Companion name (灵宠名字)"
+                    />
+                  </label>
+                  <Chips items={COMPANION[companion].names} onPick={(b) => setCompanionName(b.en)} />
+                </div>
+              )}
               <ErrorLine error={error} />
               <div className="mt-4 flex gap-2">
                 <Button type="button" kind="ghost" onClick={() => setStep(2)}>
@@ -108,7 +155,7 @@ export function FoundingPage() {
                 <L t={{ en: "Set your daily goals", zh: "设定每日目标" }} zhClassName="font-sans text-base" />
               </h1>
               <p className="mb-3 text-sm text-ink-700">
-                {cleanName(foxName) ?? "Your fox"} will cheer you on. Meals and sleep simply count when you log them.
+                {cleanName(companionName) ?? "Your companion"} will cheer you on. Meals and sleep simply count when you log them.
               </p>
               <div className="grid gap-3">
                 {EDITABLE.map((c) => {

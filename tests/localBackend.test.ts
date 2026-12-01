@@ -234,22 +234,32 @@ describe("first run (V3)", () => {
     let s = await a.getState();
     expect(s.onboarding).toEqual({ founded: false, tutorialStep: 0, giftClaimed: false });
     expect(s.dawnBellDue).toBe(false);
-    await expectCode(a.completeFounding({ sectName: "   ", foxName: "Mochi", goals }), "name_invalid");
-    await expectCode(a.completeFounding({ sectName: "x".repeat(25), foxName: "Mochi", goals }), "name_invalid");
-    await a.completeFounding({ sectName: "  Azure   Cloud Sect ", foxName: "Mochi", goals });
+    await expectCode(a.completeFounding({ sectName: "   ", companion: "fox", companionName: "Mochi", goals }), "name_invalid");
+    await expectCode(a.completeFounding({ sectName: "x".repeat(25), companion: "fox", companionName: "Mochi", goals }), "name_invalid");
+    await a.completeFounding({ sectName: "  Azure   Cloud Sect ", companion: "fox", companionName: "Mochi", goals });
     s = await a.getState();
     expect(s.sectName).toBe("Azure Cloud Sect");
-    expect(s.foxName).toBe("Mochi");
+    expect(s.companionName).toBe("Mochi");
+    expect(s.companion).toBe("fox");
     expect(s.onboarding).toMatchObject({ founded: true, tutorialStep: 1 });
     expect(s.goalsToday.exercise).toBe(40); // first goals apply today
     expect(s.goalsNext).toBeNull();
     expect(s.dawnBellDue).toBe(false);
   });
 
+  it("founding stores the chosen companion and rejects unknown ones", async () => {
+    const a = await newUser("alice");
+    await expectCode(a.completeFounding({ sectName: "Sect", companion: "dragon" as never, companionName: "Smaug", goals }), "invalid_input");
+    await a.completeFounding({ sectName: "Sect", companion: "rabbit", companionName: "Moonbeam", goals });
+    const s = await a.getState();
+    expect(s.companion).toBe("rabbit");
+    expect(s.companionName).toBe("Moonbeam");
+  });
+
   it("founding only happens once", async () => {
     const a = await newUser("alice");
-    await a.completeFounding({ sectName: "First", foxName: "Mochi", goals });
-    await a.completeFounding({ sectName: "Second", foxName: "Ember", goals: { ...goals, exercise: 90 } });
+    await a.completeFounding({ sectName: "First", companion: "fox", companionName: "Mochi", goals });
+    await a.completeFounding({ sectName: "Second", companion: "fox", companionName: "Ember", goals: { ...goals, exercise: 90 } });
     const s = await a.getState();
     expect(s.sectName).toBe("First");
     expect(s.goalsToday.exercise).toBe(40);
@@ -257,7 +267,7 @@ describe("first run (V3)", () => {
 
   it("the tutorial only moves forward; the gift is granted once and finishes it", async () => {
     const a = await newUser("alice");
-    await a.completeFounding({ sectName: "Sect", foxName: "Mochi", goals });
+    await a.completeFounding({ sectName: "Sect", companion: "fox", companionName: "Mochi", goals });
     await a.advanceTutorial(3);
     await a.advanceTutorial(2);
     expect((await a.getState()).onboarding.tutorialStep).toBe(3);
@@ -272,7 +282,7 @@ describe("first run (V3)", () => {
 
   it("the Dawn Bell is due on a new day after the tutorial, and clears when rung", async () => {
     const a = await newUser("alice");
-    await a.completeFounding({ sectName: "Sect", foxName: "Mochi", goals });
+    await a.completeFounding({ sectName: "Sect", companion: "fox", companionName: "Mochi", goals });
     await a.claimWelcomeGift(rid());
     expect((await a.getState()).dawnBellDue).toBe(false); // founding day
     nowMs += 86_400_000;
@@ -284,7 +294,7 @@ describe("first run (V3)", () => {
   it("reports yesterday's score and blessings, and days since the last log", async () => {
     const a = await newUser("alice");
     const b = await newUser("bob");
-    await a.completeFounding({ sectName: "Sect", foxName: "Mochi", goals });
+    await a.completeFounding({ sectName: "Sect", companion: "fox", companionName: "Mochi", goals });
     expect((await a.getState()).daysSinceLastLog).toBeNull();
     await a.sendFriendRequest(b.currentUserId()!);
     await b.respondFriendRequest((await b.listFriends()).requests[0].id, true);
@@ -313,15 +323,18 @@ describe("first run (V3)", () => {
     const s = await a.getState();
     expect(s.onboarding).toEqual({ founded: true, tutorialStep: 6, giftClaimed: true });
     expect(s.sectName).toBe("alice's Sect");
+    expect(s.companion).toBe("fox"); // existing players keep the fox
     expect(s.dawnBellDue).toBe(true);
   });
 
   it("friends see the sect name", async () => {
     const a = await newUser("alice");
     const b = await newUser("bob");
-    await b.completeFounding({ sectName: "Peach Spring Sect", foxName: "Ember", goals });
+    await b.completeFounding({ sectName: "Peach Spring Sect", companion: "fox", companionName: "Ember", goals });
     await a.sendFriendRequest(b.currentUserId()!);
     await b.respondFriendRequest((await b.listFriends()).requests[0].id, true);
-    expect((await a.getPublicSect(b.currentUserId()!)).sectName).toBe("Peach Spring Sect");
+    const pub = await a.getPublicSect(b.currentUserId()!);
+    expect(pub.sectName).toBe("Peach Spring Sect");
+    expect(pub.companionName).toBe("Ember");
   });
 });

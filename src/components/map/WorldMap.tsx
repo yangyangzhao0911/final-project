@@ -5,7 +5,7 @@
  */
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { SvgArt, artUrl, hasArt } from "../../art";
-import type { BuildingType, Category } from "../../game/types";
+import type { BuildingType, Category, CompanionId } from "../../game/types";
 import { Decoration } from "../Decorations";
 import { Cloud, INK, Terrain } from "./Terrain";
 import { PlaceFallback } from "./PlaceArt";
@@ -48,6 +48,8 @@ export interface WorldMapProps {
   highlight?: PlaceId;
   /** Re-centre the camera on this place whenever it changes. */
   flyTo?: PlaceId;
+  /** The player's companion, drawn beside the Companion Lodge. */
+  companion?: { kind: CompanionId; stage: number };
 }
 
 interface Cam {
@@ -62,7 +64,7 @@ const Z_MAX = 2.4;
 const BASE_VIEW_H = 1500;
 
 const SKY: Record<TimeOfDay, string> = {
-  day: "linear-gradient(180deg,#a9dcef 0%,#cfeaf2 45%,#e9f3ea 100%)",
+  day: "linear-gradient(180deg,#a6d6f6 0%,#b1ddfb 50%,#c9e8f5 100%)",
   dusk: "linear-gradient(180deg,#f0a98a 0%,#f6cfae 50%,#f3e3cf 100%)",
   night: "linear-gradient(180deg,#1a2142 0%,#283058 55%,#3a3f62 100%)",
 };
@@ -302,10 +304,11 @@ export function WorldMap(props: WorldMapProps) {
         slotMode={props.slotMode}
         highlight={highlight}
         labels={!still}
+        companion={props.companion}
       />
     ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [props.levels.hall, props.levels.mine, props.levels.array, JSON.stringify(props.decorations), JSON.stringify(props.pending), time, JSON.stringify(props.logged), JSON.stringify(props.upgradable), !!onSelect, select, props.slotMode, highlight, still],
+    [props.levels.hall, props.levels.mine, props.levels.array, JSON.stringify(props.decorations), JSON.stringify(props.pending), time, JSON.stringify(props.logged), JSON.stringify(props.upgradable), !!onSelect, select, props.slotMode, highlight, still, props.companion?.kind, props.companion?.stage],
   );
 
   const viewBox = cam && size.w ? (() => {
@@ -367,8 +370,10 @@ function MapButton({ label, onClick, children }: { label: string; onClick: () =>
 
 /** Sky in world space, so night shading can cover it evenly; sun/moon drawn on top. */
 function WorldSky({ time }: { time: TimeOfDay }) {
+  // with the painted island, the daytime sky matches the painting's own blue so the feathered edge disappears
+  const painted = hasArt("map/island-base");
   const stops: Record<TimeOfDay, [string, string, string]> = {
-    day: ["#9fd8ee", "#cdeaf2", "#e9f3ea"],
+    day: painted ? ["#a6d6f6", "#b1ddfb", "#bfe3fb"] : ["#9fd8ee", "#cdeaf2", "#e9f3ea"],
     dusk: ["#ee9f80", "#f6cfae", "#f3e3cf"],
     night: ["#3a4a8a", "#5a6aa8", "#7a82b0"],
   };
@@ -434,10 +439,41 @@ function IslandBase({ night }: { night: boolean }) {
   const url = artUrl("map/island-base");
   if (!url) return <Terrain night={night} />;
   const b = ISLAND_ART_BOX;
-  return <image href={url} x={b.x} y={b.y} width={b.w} height={b.h} preserveAspectRatio="none" pointerEvents="none" />;
+  // The painting is opaque with its own sky: feather all four edges so it melts into the world sky.
+  return (
+    <g pointerEvents="none">
+      <defs>
+        <linearGradient id="islandFadeX" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stopColor="#000" />
+          <stop offset="0.08" stopColor="#fff" />
+          <stop offset="0.92" stopColor="#fff" />
+          <stop offset="1" stopColor="#000" />
+        </linearGradient>
+        <linearGradient id="islandFadeY" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="#000" />
+          <stop offset="0.07" stopColor="#fff" />
+          <stop offset="0.95" stopColor="#fff" />
+          <stop offset="1" stopColor="#000" />
+        </linearGradient>
+        <mask id="islandMaskX" maskUnits="userSpaceOnUse" x={b.x} y={b.y} width={b.w} height={b.h}>
+          <rect x={b.x} y={b.y} width={b.w} height={b.h} fill="url(#islandFadeX)" />
+        </mask>
+        <mask id="islandMaskY" maskUnits="userSpaceOnUse" x={b.x} y={b.y} width={b.w} height={b.h}>
+          <rect x={b.x} y={b.y} width={b.w} height={b.h} fill="url(#islandFadeY)" />
+        </mask>
+      </defs>
+      <g mask="url(#islandMaskY)">
+        <image href={url} x={b.x} y={b.y} width={b.w} height={b.h} preserveAspectRatio="none" mask="url(#islandMaskX)" data-island-art />
+      </g>
+    </g>
+  );
 }
 
-type Item = { y: number; kind: "place"; p: PlaceDef } | { y: number; kind: "slot"; slot: number } | { y: number; kind: "scenery"; s: SceneryItem };
+type Item =
+  | { y: number; kind: "place"; p: PlaceDef }
+  | { y: number; kind: "slot"; slot: number }
+  | { y: number; kind: "scenery"; s: SceneryItem }
+  | { y: number; kind: "companion" };
 
 const World = memo(function World({
   levels,
@@ -450,12 +486,16 @@ const World = memo(function World({
   slotMode,
   highlight,
   labels = true,
+  companion,
 }: Omit<WorldMapProps, "focus" | "cameraKey" | "className" | "title" | "children" | "showControls" | "still" | "flyTo"> & { time: TimeOfDay; labels?: boolean }) {
   const night = time === "night";
   const interactive = !!onSelect && !slotMode;
   const locked = (p: PlaceDef) => (p.unlockHall ?? 0) > levels.hall;
 
+  const lodge = PLACE_BY_ID.fox;
+  const companionAt: Pt = [lodge.anchor[0] + lodge.width * 0.55, lodge.anchor[1] + 40];
   const items: Item[] = [
+    ...(companion ? [{ y: companionAt[1], kind: "companion" as const }] : []),
     ...PLACES.map((p) => ({ y: p.anchor[1], kind: "place" as const, p })),
     ...Object.entries(SLOTS).map(([s, [, y]]) => ({ y, kind: "slot" as const, slot: Number(s) })),
     ...SCENERY.map((s) => ({ y: s.at[1], kind: "scenery" as const, s })),
@@ -469,6 +509,13 @@ const World = memo(function World({
       <IslandBase night={night} />
 
       {items.map((it) => {
+        if (it.kind === "companion" && companion)
+          return (
+            <g key="companion" pointerEvents="none" className="breathe" style={{ transformBox: "fill-box" }} data-companion={companion.kind}>
+              <SvgArt id={`companions/${companion.kind}-${companion.stage}`} x={companionAt[0]} y={companionAt[1]} width={150} />
+            </g>
+          );
+        if (it.kind === "companion") return null;
         if (it.kind === "scenery")
           return (
             <g key={`s${it.s.at.join(",")}`} pointerEvents="none">
@@ -529,6 +576,7 @@ const World = memo(function World({
       })}
 
       {night && <rect x={-4000} y={-4000} width={WORLD.w + 8000} height={WORLD.h + 8000} fill="#0f1738" opacity={0.48} pointerEvents="none" />}
+      {time === "dusk" && <rect x={-4000} y={-4000} width={WORLD.w + 8000} height={WORLD.h + 8000} fill="#f08a5d" opacity={0.16} pointerEvents="none" />}
       {night && <NightSky />}
       {night &&
         SCENERY.filter((s) => s.kind === "lantern").map((s) => (

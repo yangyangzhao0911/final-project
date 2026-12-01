@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { ArtImg } from "../art";
-import { Fox } from "../components/Fox";
+import { Companion } from "../components/Companion";
 import { L } from "../components/L";
 import { WorldMap } from "../components/map/WorldMap";
 import { Seal, sealTier } from "../components/SealJournal";
 import { Button } from "../components/ui";
-import { petMood, tailsFor } from "../game/rules";
+import { companionStage, petMood } from "../game/rules";
 import { solarTermFor } from "../game/solarTerms";
 import { DAWN_BELL, ENTER_SECT, PET_LINES, PROVERBS, WELCOME_BACK } from "../i18n";
 import { pickByDate } from "../hooks";
@@ -58,9 +58,9 @@ export function DawnBellPage() {
           <L block className="mt-1 text-sm text-ink-700" t={{ en: term.tipEn, zh: term.tipZh }} />
 
           <div className="mt-4 flex items-center gap-3 rounded-2xl bg-white/80 p-3 text-left">
-            <Fox mood="welcome" size={72} tails={tailsFor(state.realm)} />
+            <Companion kind={state.companion} stage={companionStage(state.realm)} mood="welcome" size={72} />
             <div className="text-sm">
-              <div className="font-serif font-bold">{state.foxName}</div>
+              <div className="font-serif font-bold">{state.companionName}</div>
               <L block t={greeting} zhClassName="text-xs text-ink-700" />
             </div>
           </div>

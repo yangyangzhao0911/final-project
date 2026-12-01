@@ -101,6 +101,10 @@
 @keyframes bell-swing { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(14deg); } 75% { transform: rotate(-14deg); } }
 .bell-swing { animation: bell-swing 1.6s ease-in-out 3; transform-origin: 50% 10%; }
 
+/* companions idle with a soft breath */
+@keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.02, 0.985); } }
+.breathe { animation: breathe 3.2s ease-in-out infinite; transform-origin: 50% 95%; }
+
 /* tutorial: pulse a gold ring around the thing to tap */
 @keyframes tutorial-ring { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 213, 74, 0); } 50% { box-shadow: 0 0 0 6px rgba(255, 213, 74, 0.95); } }
 .tutorial-target { animation: tutorial-ring 1.3s ease-in-out infinite; position: relative; z-index: 1; }

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ART_CATALOG, availableArtKeys } from "../art";
-import { REALM } from "../i18n";
+import { COMPANION, REALM } from "../i18n";
 import { REALMS } from "../game/rules";
 import { useGameState } from "../state/GameContext";
 import { Button, L, Modal, ProgressBar } from "./ui";
@@ -34,7 +34,7 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
         <div>
           <div className="text-lg font-bold">{state.user.username}</div>
           <div className="text-sm font-semibold text-jade-700">
-            {state.sectName} · 🦊 {state.foxName}
+            {state.sectName} · {COMPANION[state.companion].emoji} {state.companionName}
           </div>
           <div className="text-sm text-ink-700">
             <L t={REALM[state.realm]} /> · {state.lifetimePoints} pts

@@ -80,7 +80,7 @@ export const PLACES: PlaceDef[] = [
   { id: "summit", name: { en: "Summit Pagoda", zh: "凌霄塔" }, anchor: [1536, 330], width: 230, art: "places/summit-pagoda", unlockHall: 4 },
   { id: "scripture", name: { en: "Scripture Pavilion", zh: "藏经阁" }, anchor: [2150, 760], width: 300, art: "places/scripture-pavilion", habit: "study" },
   { id: "treasure", name: { en: "Treasure Pavilion", zh: "珍宝阁" }, anchor: [610, 960], width: 270, art: "places/treasure-pavilion", unlockHall: 2 },
-  { id: "fox", name: { en: "Fox Den", zh: "灵狐居" }, anchor: [1000, 900], width: 250, art: "places/fox-den" },
+  { id: "fox", name: { en: "Companion Lodge", zh: "灵宠居" }, anchor: [1000, 900], width: 250, art: "places/fox-den" },
   { id: "hall", name: { en: "Sect Hall", zh: "宗门大殿" }, anchor: [1536, 930], width: 540, art: "buildings/hall" },
   { id: "lotus", name: { en: "Lotus Lake", zh: "莲湖" }, anchor: [2560, 1100], width: 400, art: "places/lotus-lake", unlockHall: 3, tall: 0.4 },
   { id: "mine", name: { en: "Spirit Stone Mine", zh: "灵石矿" }, anchor: [830, 1300], width: 380, art: "buildings/mine" },

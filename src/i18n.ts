@@ -1,5 +1,5 @@
 import type { ErrorCode } from "./api/backend";
-import type { BuildingType, Category, Resource } from "./game/types";
+import type { BuildingType, Category, CompanionId, Resource } from "./game/types";
 import type { PetMood } from "./game/rules";
 
 /** Every label is an English/Chinese pair; the UI shows English first with Chinese in parentheses (see components/L.tsx). */
@@ -68,7 +68,7 @@ export const REALM: Record<string, Bi> = {
 export const NAV: { path: string; label: Bi; icon: string }[] = [
   { path: "/", label: { zh: "仙府", en: "Sect" }, icon: "⛩️" },
   { path: "/practice", label: { zh: "每日修行", en: "Practice" }, icon: "🧘" },
-  { path: "/pet", label: { zh: "灵宠", en: "Fox" }, icon: "🦊" },
+  { path: "/pet", label: { zh: "灵宠", en: "Companion" }, icon: "🐾" },
   { path: "/garden", label: { zh: "灵植园", en: "Garden" }, icon: "🌸" },
   { path: "/friends", label: { zh: "仙友", en: "Friends" }, icon: "🤝" },
 ];
@@ -84,7 +84,7 @@ export const PET_LINES: Record<PetMood, Bi[]> = {
   ],
   celebrate: [
     { zh: "好耶！灵气在聚灵阵里闪闪发光～", en: "Yay! The array is sparkling with fresh qi~" },
-    { zh: "修为又精进了一步，小狐为你骄傲！", en: "Another step forward. The little fox is proud of you!" },
+    { zh: "修为又精进了一步，我为你骄傲！", en: "Another step forward. I'm so proud of you!" },
   ],
   rest: [
     { zh: "今日修行圆满，好好休息吧。", en: "Today's practice is complete. Time to rest well." },
@@ -120,7 +120,7 @@ export const PROLOGUE: { art: string; line: Bi }[] = [
   },
   {
     art: "prologue/2-fox-finds-you",
-    line: { en: "A little fox spirit finds you. “Every day you care for yourself, the sect wakes a little more.”", zh: "一只小灵狐找到了你：“你每照顾好自己一天，仙宗就苏醒一分。”" },
+    line: { en: "A little spirit companion finds you. “Every day you care for yourself, the sect wakes a little more.”", zh: "一只小灵宠找到了你：“你每照顾好自己一天，仙宗就苏醒一分。”" },
   },
   {
     art: "prologue/3-sect-awakens",
@@ -135,12 +135,54 @@ export const SECT_NAME_SUGGESTIONS: Bi[] = [
   { en: "Jade Lotus Sect", zh: "玉莲宗" },
 ];
 
-export const FOX_NAME_SUGGESTIONS: Bi[] = [
-  { en: "Mochi", zh: "麻薯" },
-  { en: "Tangyuan", zh: "汤圆" },
-  { en: "Ember", zh: "小焰" },
-  { en: "Maple", zh: "小枫" },
-];
+/** The four spirit companions (art by Codex: pets/*-evolution, cut into companions/<id>-1..5). */
+export const COMPANION: Record<CompanionId, Bi & { emoji: string; blurb: Bi; names: Bi[] }> = {
+  turtle: {
+    en: "Sea Guardian Turtle",
+    zh: "镇海玄龟",
+    emoji: "🐢",
+    blurb: { en: "Calm and steady. Its jade shell grows sea curls and mountain peaks.", zh: "沉稳可靠，玉色龟壳会渐渐长出浪花与山峰。" },
+    names: [
+      { en: "Pebble", zh: "小石" },
+      { en: "Jade", zh: "翡翠" },
+      { en: "Bao", zh: "阿宝" },
+    ],
+  },
+  fox: {
+    en: "Autumn Lantern Fox",
+    zh: "秋灯灵狐",
+    emoji: "🦊",
+    blurb: { en: "Warm and playful. It grows a new ginkgo tail with every realm, up to five.", zh: "温暖活泼，每提升一个境界就多一条银杏尾巴，最多五条。" },
+    names: [
+      { en: "Mochi", zh: "麻薯" },
+      { en: "Tangyuan", zh: "汤圆" },
+      { en: "Ember", zh: "小焰" },
+    ],
+  },
+  horse: {
+    en: "Cloud-Striding Horse",
+    zh: "踏云天骏",
+    emoji: "🐴",
+    blurb: { en: "Bold and lively. Its fiery mane grows until it gallops on clouds.", zh: "勇敢活泼，火红鬃毛越长越盛，终能踏云而行。" },
+    names: [
+      { en: "Comet", zh: "流星" },
+      { en: "Chestnut", zh: "栗子" },
+      { en: "Breeze", zh: "清风" },
+    ],
+  },
+  rabbit: {
+    en: "Moon Palace Rabbit",
+    zh: "广寒玉兔",
+    emoji: "🐰",
+    blurb: { en: "Gentle and dreamy. Osmanthus and moonlight gather around it as it grows.", zh: "温柔恬静，成长中会被桂花与月光环绕。" },
+    names: [
+      { en: "Moonbeam", zh: "月光" },
+      { en: "Osmanthus", zh: "桂花" },
+      { en: "Snowball", zh: "雪团" },
+    ],
+  },
+};
+export const COMPANION_LABEL: Bi = { en: "Companion", zh: "灵宠" };
 
 /** Tutorial lines; {fox} and {sect} are replaced with the player's names. */
 export const TUTORIAL: Record<number, Bi> = {

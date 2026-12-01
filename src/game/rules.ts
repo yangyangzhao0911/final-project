@@ -3,7 +3,7 @@
  * (§3 rewards, §4 economy, §5 decorations/leaderboard) and is mirrored in
  * supabase/migrations/001_schema.sql so both backends agree.
  */
-import type { Balances, BuildingType, Category, DailyScore, DayRecord, Goals, Resource } from "./types";
+import type { Balances, BuildingType, Category, CompanionId, DailyScore, DayRecord, Goals, Resource } from "./types";
 
 export const SCALE = 100; // internal centi-units for pending storage
 
@@ -95,6 +95,18 @@ export function realmFor(points: number): string {
   let r = REALMS[0].id;
   for (const realm of REALMS) if (points >= realm.min) r = realm.id;
   return r;
+}
+
+/** Spirit companions (chosen at founding). Existing players keep the fox. */
+export const COMPANIONS: CompanionId[] = ["turtle", "fox", "horse", "rabbit"];
+export const DEFAULT_COMPANION: CompanionId = "fox";
+export function isCompanion(x: unknown): x is CompanionId {
+  return typeof x === "string" && (COMPANIONS as string[]).includes(x);
+}
+
+/** A companion's form (1–5) follows the player's realm: Qi Refining = 1 … Spirit Severing = 5. */
+export function companionStage(realm: string): number {
+  return tailsFor(realm);
 }
 
 /** The fox grows one tail per realm reached (cosmetic, 1–5). */

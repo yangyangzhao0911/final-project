@@ -673,6 +673,126 @@
       "maxKB": 40,
       "kind": "icon",
       "group": "A7"
+    },
+    "companions/turtle-1": {
+      "width": 512,
+      "maxKB": 120,
+      "kind": "sprite",
+      "group": "A1"
+    },
+    "companions/turtle-2": {
+      "width": 512,
+      "maxKB": 120,
+      "kind": "sprite",
+      "group": "A1"
+    },
+    "companions/turtle-3": {
+      "width": 512,
+      "maxKB": 120,
+      "kind": "sprite",
+      "group": "A1"
+    },
+    "companions/turtle-4": {
+      "width": 512,
+      "maxKB": 120,
+      "kind": "sprite",
+      "group": "A1"
+    },
+    "companions/turtle-5": {
+      "width": 512,
+      "maxKB": 120,
+      "kind": "sprite",
+      "group": "A1"
+    },
+    "companions/fox-1": {
+      "width": 512,
+      "maxKB": 120,
+      "kind": "sprite",
+      "group": "A1"
+    },
+    "companions/fox-2": {
+      "width": 512,
+      "maxKB": 120,
+      "kind": "sprite",
+      "group": "A1"
+    },
+    "companions/fox-3": {
+      "width": 512,
+      "maxKB": 120,
+      "kind": "sprite",
+      "group": "A1"
+    },
+    "companions/fox-4": {
+      "width": 512,
+      "maxKB": 120,
+      "kind": "sprite",
+      "group": "A1"
+    },
+    "companions/fox-5": {
+      "width": 512,
+      "maxKB": 120,
+      "kind": "sprite",
+      "group": "A1"
+    },
+    "companions/horse-1": {
+      "width": 512,
+      "maxKB": 120,
+      "kind": "sprite",
+      "group": "A1"
+    },
+    "companions/horse-2": {
+      "width": 512,
+      "maxKB": 120,
+      "kind": "sprite",
+      "group": "A1"
+    },
+    "companions/horse-3": {
+      "width": 512,
+      "maxKB": 120,
+      "kind": "sprite",
+      "group": "A1"
+    },
+    "companions/horse-4": {
+      "width": 512,
+      "maxKB": 120,
+      "kind": "sprite",
+      "group": "A1"
+    },
+    "companions/horse-5": {
+      "width": 512,
+      "maxKB": 120,
+      "kind": "sprite",
+      "group": "A1"
+    },
+    "companions/rabbit-1": {
+      "width": 512,
+      "maxKB": 120,
+      "kind": "sprite",
+      "group": "A1"
+    },
+    "companions/rabbit-2": {
+      "width": 512,
+      "maxKB": 120,
+      "kind": "sprite",
+      "group": "A1"
+    },
+    "companions/rabbit-3": {
+      "width": 512,
+      "maxKB": 120,
+      "kind": "sprite",
+      "group": "A1"
+    },
+    "companions/rabbit-4": {
+      "width": 512,
+      "maxKB": 120,
+      "kind": "sprite",
+      "group": "A1"
+    },
+    "companions/rabbit-5": {
+      "width": 512,
+      "maxKB": 120,
+      "kind": "sprite",
+      "group": "A1"
     }
   }
 }

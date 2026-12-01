@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Fox } from "../components/Fox";
+import { Companion, EvolutionPath } from "../components/Companion";
 import { Button, Card, L, SectionTitle } from "../components/ui";
-import { CATEGORIES, petMood, tailsFor } from "../game/rules";
-import { CATEGORY, PET_LINES, PROVERBS } from "../i18n";
+import { CATEGORIES, REALMS, companionStage, petMood } from "../game/rules";
+import { CATEGORY, COMPANION, PET_LINES, PROVERBS, REALM } from "../i18n";
 import { pickByDate } from "../hooks";
 import { useGameState } from "../state/GameContext";
 
@@ -15,15 +15,18 @@ export function PetPage() {
   const missing = CATEGORIES.filter((c) => (state.records[c]?.value ?? 0) <= 0);
   const [poked, setPoked] = useState(0);
   const tickled = poked % 5 === 4;
+  const stage = companionStage(state.realm);
+  const kind = COMPANION[state.companion];
 
   return (
     <div className="grid gap-4 md:grid-cols-[1fr_1fr]">
       <Card className="flex flex-col items-center text-center">
-        <h1 className="mb-1 font-serif text-2xl font-black">
-          {state.foxName} <span lang="zh" className="font-sans text-sm font-normal text-ink-700">(小灵狐)</span>
-        </h1>
-        <button onClick={() => setPoked((p) => p + 1)} aria-label="Pet the fox (摸摸小灵狐)" className="rounded-full focus-visible:outline">
-          <Fox mood={tickled ? "celebrate" : mood} size={240} tails={tailsFor(state.realm)} />
+        <h1 className="font-serif text-2xl font-black">{state.companionName}</h1>
+        <div className="mb-1 text-sm text-ink-700">
+          {kind.emoji} {kind.en} <span lang="zh">({kind.zh})</span> · Form {stage}/5
+        </div>
+        <button onClick={() => setPoked((p) => p + 1)} aria-label={`Pet ${state.companionName} (摸摸灵宠)`} className="rounded-full focus-visible:outline">
+          <Companion kind={state.companion} stage={stage} mood={tickled ? "celebrate" : mood} size={240} />
         </button>
         <div className="speech relative mt-2 max-w-sm rounded-2xl bg-white px-4 py-3 text-sm shadow-sm">
           <L block className="font-medium" zhClassName="font-normal text-ink-700" t={tickled ? { en: "Hehe, that tickles~", zh: "嘿嘿，好痒～" } : line} />
@@ -36,20 +39,31 @@ export function PetPage() {
             </span>
           </p>
         )}
-        <p className="mt-3 text-xs text-ink-700">
-          🦊 Tails (尾巴): {tailsFor(state.realm)} / 5 — a new tail grows with each realm.
-        </p>
         <L
           block
-          className="mt-2 text-xs text-ink-700/70"
+          className="mt-3 text-xs text-ink-700/70"
           t={{
-            en: "The fox only reminds you in the app — no push notifications, and it never sulks over a missed day.",
-            zh: "小灵狐只在网站内提醒，不会推送通知，也不会因为漏记而难过。",
+            en: `${state.companionName} only reminds you in the app — no push notifications, and never sulks over a missed day.`,
+            zh: `${state.companionName}只在网站内提醒，不会推送通知，也不会因为漏记而难过。`,
           }}
         />
       </Card>
 
       <div className="grid gap-4">
+        <Card>
+          <SectionTitle t={{ en: "Evolution Path", zh: "成长之路" }} />
+          <EvolutionPath kind={state.companion} stage={stage} base={68} />
+          <L
+            block
+            className="mt-2 text-xs text-ink-700"
+            t={
+              stage < 5
+                ? { en: `${kind.blurb.en} It evolves when you reach ${REALM[REALMS[stage].id].en}.`, zh: `${kind.blurb.zh}达到${REALM[REALMS[stage].id].zh}时进化。` }
+                : { en: `${kind.blurb.en} It has reached its final form.`, zh: `${kind.blurb.zh}已达最终形态。` }
+            }
+          />
+        </Card>
+
         <Card>
           <SectionTitle t={{ en: "Still Open Today", zh: "今日还可以做" }} />
           {missing.length === 0 ? (

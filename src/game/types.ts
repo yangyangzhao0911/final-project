@@ -1,3 +1,6 @@
+/** The four spirit companions a player can choose at founding (art: pets/*-evolution, companions/*). */
+export type CompanionId = "turtle" | "fox" | "horse" | "rabbit";
+
 export type Category = "diet" | "exercise" | "outdoor" | "sleep" | "water" | "study";
 export type Resource = "stone" | "qi" | "wen";
 export type BuildingType = "hall" | "mine" | "array";
@@ -60,6 +63,8 @@ export interface LeaderboardRow {
 export interface PublicSect {
   username: string;
   sectName: string;
+  companion: CompanionId;
+  companionName: string;
   realm: string;
   buildings: Record<BuildingType, number>;
   decorations: { itemId: string; slot: number }[];
@@ -92,7 +97,9 @@ export interface Onboarding {
 export interface GameState {
   user: { id: string; username: string; timezone: string; createdAt: number };
   sectName: string;
-  foxName: string;
+  companion: CompanionId;
+  /** The name the player gave their companion. */
+  companionName: string;
   onboarding: Onboarding;
   /** First open of a new local day (after the tutorial): show the Dawn Bell. */
   dawnBellDue: boolean;

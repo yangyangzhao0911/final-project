@@ -1,10 +1,10 @@
 import { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { newRequestId } from "../api/backend";
-import { SCALE, TUTORIAL_DONE, WELCOME_GIFT_WEN } from "../game/rules";
+import { SCALE, TUTORIAL_DONE, WELCOME_GIFT_WEN, companionStage } from "../game/rules";
 import { TUTORIAL, TUTORIAL_STUDY_TIP, type Bi } from "../i18n";
 import { useGameState } from "../state/GameContext";
-import { Fox } from "./Fox";
+import { Companion } from "./Companion";
 import { L } from "./L";
 import { Button } from "./ui";
 
@@ -51,8 +51,8 @@ export function TutorialGuide() {
   if (!active) return null;
 
   const fill = (b: Bi): Bi => ({
-    en: b.en.replace("{sect}", state.sectName).replace("{fox}", state.foxName),
-    zh: b.zh.replace("{sect}", state.sectName).replace("{fox}", state.foxName),
+    en: b.en.replace("{sect}", state.sectName).replace("{fox}", state.companionName),
+    zh: b.zh.replace("{sect}", state.sectName).replace("{fox}", state.companionName),
   });
   const studyOnly = step === 2 && !anyPending && (state.records.study?.value ?? 0) > 0;
   const text = studyOnly ? TUTORIAL_STUDY_TIP : fill(TUTORIAL[step]);
@@ -80,11 +80,11 @@ export function TutorialGuide() {
     >
       <div className="flex items-start gap-2">
         <div className="shrink-0">
-          <Fox mood={step === 5 ? "celebrate" : "welcome"} size={44} />
+          <Companion kind={state.companion} stage={companionStage(state.realm)} mood={step === 5 ? "celebrate" : "welcome"} size={48} />
         </div>
         <div className="min-w-0 flex-1 text-sm">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-serif font-bold">{state.foxName}</span>
+            <span className="font-serif font-bold">{state.companionName}</span>
             <span className="text-[11px] text-ink-700">Step {Math.min(step, 5)} / 5</span>
           </div>
           <L block t={text} className="text-[13px] sm:text-sm" zhClassName="hidden text-xs text-ink-700 sm:block" />

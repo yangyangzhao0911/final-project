@@ -99,6 +99,8 @@
 **`map/island-base`** · 1536 × 1024 · refs: **[`docs/map-layout-reference.png`](map-layout-reference.png)** (composition, required), `buildings/hall-1` (style)
 > [Style B] A cute cartoon floating island for a xianxia sect, seen from above at a 3/4 isometric angle, filling the frame exactly like the attached layout reference: same outline, same proportions, same positions for every feature. A fresh green grassy plateau with layered brown rock cliffs and hanging vines underneath, fluffy white-and-lavender clouds around the base. At the back centre a tall round rock spire; in front of it a large raised stone terrace with grey stone retaining walls and a wide stair at the front. Back right: a tall round rock pillar with a zig-zag stone stair; back left: a low mossy knoll. In the centre a raised square stone plaza surrounded by a turquoise moat with four small red-railed wooden bridges. A stream runs from the moat to a waterfall that pours off the front edge. A small round pond at the right. Cream stone paths connect everything as in the reference. **Every numbered dashed area and every D1–D6 diamond in the reference must be an empty, flat clearing (grass or paving) — no buildings, trees or rocks on them.** Small trees, bamboo and rocks only along the outer rim. **No buildings, no characters, no labels, no numbers, no dashed lines, no text** — the reference's markings are guides only.
 
+**Sky:** you may paint the sky (it's easier for image tools); `npm run art:optimize` removes everything sky-coloured that touches the image border, so the island sits on the game's own sky by day and night. Keep the clouds white/lavender (not sky-blue) so they stay.
+
 After generating: compare with the reference (overlay at 50% opacity). If a clearing moved, nudge that place's `anchor` in `src/components/map/layout.ts` to sit on it, then run `npm test` (the layout test checks nothing overlaps).
 
 **`map/cloud-fog`** · 1024 × 1024 · transparent · refs: `map/island-base`
@@ -226,6 +228,8 @@ These Art Gallery references show five forms from left to right across Qi Refini
 | `pets/horse-evolution` | **Cloud-Striding Horse (踏云天骏)**. The chestnut pony keeps its ginkgo blaze and grows a fiery mane, clouds, and lightning. |
 | `pets/rabbit-evolution` | **Moon Palace Rabbit (广寒玉兔)**. The bent ear and crescent fur mark stay visible as the rabbit gains osmanthus accents, frost-blue wisps, and a gold moon arc. |
 
+**In the game (Dec 2026):** players **choose one of these four companions at founding**. `npm run art:optimize` cuts each sheet into five sprites, `companions/<id>-1` … `-5` (512 px, transparent, each form filling its frame, bottom-centred). The game shows the form for the player's realm on the map next to the Companion Lodge, in the speech bubble, on the Companion page (with the whole evolution path), on the Dawn Bell and in the tutorial. **To improve one form later**, generate a dedicated 1024 × 1024 transparent sprite of it (same view, figure filling the frame, feet near the bottom edge), save it as `art-src/companions/<id>-<n>.png` and run `npm run art:optimize`. It replaces the cut-out under the same key. Mood poses (welcome, celebrate, sleep) per companion would be a nice later addition.
+
 ---
 
 ## 11. Decorations (Style S) · refs: `buildings/hall-1` · 1024 × 1024, transparent, each standing on a small patch of its own ground
@@ -304,6 +308,12 @@ Order: **references first**, then screens and map, then buildings (they are the 
 - [x] `pets/fox-evolution`
 - [x] `pets/horse-evolution`
 - [x] `pets/rabbit-evolution`
+
+**Companion forms** (cut automatically from the sheets above; replace any with a dedicated sprite under the same key)
+- [x] `companions/turtle-1` · [x] `companions/turtle-2` · [x] `companions/turtle-3` · [x] `companions/turtle-4` · [x] `companions/turtle-5`
+- [x] `companions/fox-1` · [x] `companions/fox-2` · [x] `companions/fox-3` · [x] `companions/fox-4` · [x] `companions/fox-5`
+- [x] `companions/horse-1` · [x] `companions/horse-2` · [x] `companions/horse-3` · [x] `companions/horse-4` · [x] `companions/horse-5`
+- [x] `companions/rabbit-1` · [x] `companions/rabbit-2` · [x] `companions/rabbit-3` · [x] `companions/rabbit-4` · [x] `companions/rabbit-5`
 
 **Screens and map**
 - [ ] `title/key-art` · [ ] `title/key-art-mobile`

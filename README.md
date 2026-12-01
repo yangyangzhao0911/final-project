@@ -53,7 +53,7 @@ The built `dist/` folder is plain static files that work from any static host (i
 
 ## Try the full demo in 2 minutes
 
-1. Tap **Begin (启程)** on the title screen, watch (or skip) the 3-panel story, and **sign up** as `alice` (any password of 6+ characters). Name your sect and your fox, set your goals, and follow the fox's 5-step tutorial (it ends with a 30 Scholar's Heart welcome gift) — or tap *Skip tutorial*.
+1. Tap **Begin (启程)** on the title screen, watch (or skip) the 3-panel story, and **sign up** as `alice` (any password of 6+ characters). Name your sect, **choose your companion** (turtle, fox, horse or rabbit — it grows through five forms as your realm rises) and name it, set your goals, and follow its 5-step tutorial (it ends with a 30 Scholar's Heart welcome gift) — or tap *Skip tutorial*.
 2. Open **Practice (每日修行)** and tap a few quick buttons (+10 min exercise, +500 mL water, “I ate today”, sleep → Save, +30 min study).
 3. Go back to **Sect (仙府)**, a floating island you can **drag around and zoom** (pinch, mouse wheel or the +/− buttons). The Spirit Stone Mine and Qi Gathering Array show red `+N` badges. Tap a building → **Claim** → **Upgrade**. Every place on the island is tappable; the ☰ button lists them all.
 4. Open **Garden (灵植园)**, buy Green Bamboo (20 📜), then tap a numbered spot on the map to place it.

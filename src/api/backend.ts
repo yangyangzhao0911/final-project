@@ -1,6 +1,7 @@
 import type {
   BuildingType,
   Category,
+  CompanionId,
   FriendRequestView,
   FriendView,
   GameState,
@@ -89,7 +90,7 @@ export interface Backend {
 
   // ---- first run (V3) ----
   /** Name the sect and fox and set first goals (effective today). Only while not yet founded. */
-  completeFounding(input: { sectName: string; foxName: string; goals: Goals }): Promise<void>;
+  completeFounding(input: { sectName: string; companion: CompanionId; companionName: string; goals: Goals }): Promise<void>;
   /** Move the tutorial forward (never backward). */
   advanceTutorial(step: number): Promise<void>;
   /** One-time Scholar's Heart gift; also finishes the tutorial. */
