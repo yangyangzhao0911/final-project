@@ -2,8 +2,11 @@ import { useState } from "react";
 import { APP_NAME, APP_TAGLINE, errorText, type Bi } from "../i18n";
 import { browserTimezone } from "../game/time";
 import { useGame } from "../state/GameContext";
-import { SectScene } from "../components/SectScene";
+import { WorldMap } from "../components/map/WorldMap";
 import { Button, L, Toasts } from "../components/ui";
+
+const PREVIEW_LEVELS = { hall: 4, mine: 3, array: 3 };
+const PREVIEW_DECOR = { 1: "peach", 2: "bamboo", 3: "spring", 4: "peony", 5: "bamboo", 6: "peach" };
 
 export function AuthPage() {
   const { backend, refresh } = useGame();
@@ -51,7 +54,14 @@ export function AuthPage() {
             </div>
           </div>
           <div className="my-4 overflow-hidden rounded-3xl border border-paper-200 shadow-sm">
-            <SectScene levels={{ hall: 3, mine: 3, array: 2 }} decorations={{ 1: "peach", 3: "spring", 4: "bamboo", 6: "peony" }} title="Preview" />
+            <WorldMap
+              className="h-[320px] w-full sm:h-[380px]"
+              levels={PREVIEW_LEVELS}
+              decorations={PREVIEW_DECOR}
+              focus="island"
+              title="Preview"
+              showControls={false}
+            />
           </div>
           <ul className="grid gap-2 text-sm text-ink-800 sm:grid-cols-2">
             <li>

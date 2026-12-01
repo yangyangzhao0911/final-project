@@ -23,8 +23,25 @@ export function ResourcePill({ resource, amount, compact }: { resource: Resource
   );
 }
 
-export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded-2xl border border-paper-200 bg-paper-50/95 p-4 shadow-sm ${className}`}>{children}</section>;
+export function Card({ children, className = "", id }: { children: ReactNode; className?: string; id?: string }) {
+  return (
+    <section id={id} className={`rounded-2xl border border-paper-200 bg-paper-50/95 p-4 shadow-sm ${className}`}>
+      {children}
+    </section>
+  );
+}
+
+/** Scroll to the element with this id and pulse a highlight ring (used when arriving from a map place). */
+export function useFocusTarget(id: string | null) {
+  useEffect(() => {
+    if (!id) return;
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    el.classList.add("focus-flash");
+    const t = setTimeout(() => el.classList.remove("focus-flash"), 2400);
+    return () => clearTimeout(t);
+  }, [id]);
 }
 
 export function SectionTitle({ t, right }: { t: Bi; right?: ReactNode }) {

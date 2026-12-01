@@ -115,6 +115,8 @@ On the first open of each day (in the player's timezone):
 
 ### 3.3 Places on the map
 
+> **Built (V4).** The exact positions now live in `src/components/map/layout.ts` (the single source of truth); the table below is the original plan. The island's look follows the owner's reference style (cozy cartoon floating island) and is shown in [`map-layout-reference.png`](map-layout-reference.png).
+
 | # | Place | Approx. position (world x, y) | Opens | Notes |
 |---|---|---|---|---|
 | 1 | **Sect Hall (宗门大殿)** | 1536, 620 | Sect overview: sect name and rank, all building levels, realm progress, **Sect Chronicle**, profile and settings | Upgradable Lv1–4; sets the sect rank and the map unlocks |

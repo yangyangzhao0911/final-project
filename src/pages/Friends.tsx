@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import type { UserSearchResult } from "../api/backend";
-import { SectScene } from "../components/SectScene";
-import { Button, Card, L, Modal, SectionTitle } from "../components/ui";
+import { WorldMap } from "../components/map/WorldMap";
+import { Button, Card, L, Modal, SectionTitle, useFocusTarget } from "../components/ui";
 import type { FriendRequestView, FriendView, LeaderboardRow, PublicSect } from "../game/types";
 import { LEADERBOARD_TZ, addDays } from "../game/time";
 import { REALM, label, type Bi } from "../i18n";
@@ -25,6 +26,8 @@ export function FriendsPage() {
   const [board, setBoard] = useState<{ weekStart: string; rows: LeaderboardRow[] } | null>(null);
   const [sort, setSort] = useState<SortKey>("total");
   const [visit, setVisit] = useState<PublicSect | null>(null);
+  const [params] = useSearchParams();
+  useFocusTarget(params.get("focus") === "leaderboard" ? "leaderboard" : null);
 
   const load = useCallback(async () => {
     const [f, b] = await Promise.all([backend.listFriends(), backend.getFriendLeaderboard()]);
@@ -56,7 +59,7 @@ export function FriendsPage() {
   return (
     <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
       <div className="grid content-start gap-4">
-        <Card>
+        <Card id="leaderboard">
           <SectionTitle
             t={{ en: "Weekly Friend Leaderboard", zh: "仙友周榜" }}
             right={board && <span className="text-xs text-ink-700">{board.weekStart} – {addDays(board.weekStart, 6)}</span>}
@@ -250,7 +253,13 @@ export function FriendsPage() {
               {label(REALM[visit.realm])} · Hall Lv.{visit.buildings.hall} · Mine Lv.{visit.buildings.mine} · Array Lv.{visit.buildings.array}
             </p>
             <div className="overflow-hidden rounded-2xl border border-paper-200">
-              <SectScene levels={visit.buildings} decorations={Object.fromEntries(visit.decorations.map((d) => [d.slot, d.itemId]))} title={`${visit.username} sect`} />
+              <WorldMap
+                className="h-[52vh] min-h-[300px] w-full"
+                levels={visit.buildings}
+                decorations={Object.fromEntries(visit.decorations.map((d) => [d.slot, d.itemId]))}
+                focus="island"
+                title={`${visit.username} sect`}
+              />
             </div>
             {visit.blessingsReceivedToday > 0 && (
               <p className="mt-2 text-xs text-cinnabar-600">

@@ -1,22 +1,23 @@
-import { useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { newRequestId } from "../api/backend";
 import { DecorationIcon } from "../components/Decorations";
-import { SectScene } from "../components/SectScene";
+import { WorldMap } from "../components/map/WorldMap";
 import { Button, Card, L, SectionTitle } from "../components/ui";
 import { DECORATION_CATALOG, SLOT_COUNT } from "../game/rules";
 import { DECORATION } from "../i18n";
-import { useMediaQuery } from "../hooks";
 import { useGameState } from "../state/GameContext";
 
 export function GardenPage() {
   const { state, backend, run, toast } = useGameState();
-  const narrow = useMediaQuery("(max-width: 640px)");
   const [selected, setSelected] = useState<string | null>(null); // decoration instance id
   const inventory = state.decorations.filter((d) => d.slot === null);
   const placed = state.decorations.filter((d) => d.slot !== null).sort((a, b) => a.slot! - b.slot!);
   const slots: Record<number, string> = {};
   for (const d of placed) slots[d.slot!] = d.itemId;
   const selectedItem = state.decorations.find((d) => d.id === selected);
+  // stable identity so the map doesn't redraw on every render
+  const pickRef = useRef<(slot: number) => void>(() => {});
+  const slotMode = useMemo(() => ({ onPick: (slot: number) => pickRef.current(slot) }), []);
 
   const pickSlot = async (slot: number) => {
     if (!selected) return;
@@ -33,6 +34,7 @@ export function GardenPage() {
     );
     if (ok) setSelected(null);
   };
+  pickRef.current = pickSlot;
 
   return (
     <div className="grid gap-4">
@@ -119,12 +121,14 @@ export function GardenPage() {
             <L t={{ en: "Pick an item from your inventory first", zh: "先在背包中选择一件花木" }} />
           )}
         </p>
-        <div className="overflow-hidden rounded-2xl border border-paper-200">
-          <SectScene
+        <div className="overflow-hidden rounded-2xl border-2 border-[#3b2a20]">
+          <WorldMap
+            className="h-[62vh] min-h-[340px] w-full"
             levels={{ hall: state.buildings.hall.level, mine: state.buildings.mine.level, array: state.buildings.array.level }}
             decorations={slots}
-            compact={narrow}
-            slotMode={{ selected: null, onPick: pickSlot }}
+            slotMode={slotMode}
+            focus="slots"
+            cameraKey="garden"
             title="Garden placement"
           />
         </div>

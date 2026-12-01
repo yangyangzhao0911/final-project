@@ -4,7 +4,7 @@
 **Goal:** about 110 matching images that replace the current hand-drawn SVG placeholders, one by one, with no code changes beyond flipping a flag.
 **Related:** the design is in [`proposal-v2.md`](proposal-v2.md); the code rules are in [`../HANDOFF.md`](../HANDOFF.md).
 
-> **Mood reference (for people, not for prompts):** the owner likes the atmosphere of elegant Chinese xianxia management games, light ink-wash style with cute small creatures. Use that only as a feeling. **Never put a game's or artist's name in a prompt, and never copy a specific existing design.** Every image must be original.
+> **Mood reference (for people, not for prompts):** the owner's chosen look (Dec 2026) is a **cozy cartoon xianxia sect on a floating island**: chunky hand-painted shapes with clean dark-brown outlines, soft cel shading, bright jade roofs and red-lacquer pillars, turquoise water channels, layered rock cliffs, fluffy white-and-lavender clouds, and small cute characters, like the promo art of popular Chinese cultivation-management mobile games. Use that only as a feeling. **Never put a game's or artist's name in a prompt, never paste or trace someone else's screenshot as a reference, and never copy a specific existing building, character or map.** Every image must be original. Codex's approved A1 hall ("Autumn Lantern" set) already matches this look, so attach it as the style reference.
 
 ---
 
@@ -28,13 +28,13 @@
 ## 2. Style blocks (paste one at the start of every prompt)
 
 **Style S: sprites (buildings, places, fox, decorations, icons)**
-> Original artwork for a cozy Chinese xianxia (immortal cultivation) mobile game. Elegant, refined ink-wash style: soft watercolor and gouache shading over fine, delicate dark ink linework; clean, readable shapes; gentle pastel jade green and teal, misty blue-grey, warm cinnabar red lacquer accents, soft gold trim, warm cream paper tones; soft light from the upper left; a faint magical glow where relevant. Small creatures are round, cute and simple. Calm, warm, hopeful mood. Isometric three-quarter view from the front-left, 2:1 ground ratio, as in a city-building game. Single object, centered, fully visible, nothing cropped, transparent background, no ground plane beyond the object's own base, no cast shadow outside the base. No text, no letters, no calligraphy, no watermark, no logo, no signature, no photorealism, no modern objects.
+> Original artwork for a cozy Chinese xianxia (immortal cultivation) mobile game. Cute hand-painted cartoon style: chunky rounded shapes, clean confident dark-brown outlines, soft cel shading with gentle painterly gradients and a little texture; bright but soft colors: jade-green and teal glazed roofs, red-lacquer pillars, warm honey wood, cream plaster, grey stone, turquoise water, fresh grass green, pink blossoms, small gold trim; soft light from the upper left; a faint magical glow where relevant. Small creatures are round, chibi-proportioned and cute. Cheerful, cozy, hopeful mood. Isometric three-quarter view from the front-left, 2:1 ground ratio, as in a city-building game. Single object, centered, fully visible, nothing cropped, transparent background, no ground plane beyond the object's own small base, no cast shadow outside the base. No text, no letters, no calligraphy, no watermark, no logo, no signature, no photorealism, no modern objects.
 
 **Style B: backgrounds (title, prologue, scenes, map)**
-> Original background painting for a cozy Chinese xianxia (immortal cultivation) mobile game. Elegant, refined ink-wash style: soft watercolor and gouache washes with fine ink linework, atmospheric depth, drifting mist, layered mountains fading into pale blue-grey; palette of pastel jade green, teal, misty blue, cream paper, with small warm cinnabar red and soft gold accents. Calm, airy, hopeful mood with gentle light. Painterly but clean, not busy. No people unless described. No text, no letters, no calligraphy, no watermark, no logo, no signature, no photorealism, no modern objects.
+> Original background painting for a cozy Chinese xianxia (immortal cultivation) mobile game. Cute hand-painted cartoon style: chunky rounded shapes with clean dark-brown outlines, soft cel shading with painterly gradients; bright but soft palette of jade green, teal, turquoise water, warm wood, cream stone, pink blossoms and fluffy white-and-lavender clouds on a pale blue sky; gentle light and depth. Cheerful and cozy, clean and readable, not busy. No people unless described. No text, no letters, no calligraphy, no watermark, no logo, no signature, no photorealism, no modern objects.
 
 **Style U: UI pieces (frames, buttons, badges)**
-> Original user-interface artwork for a cozy Chinese xianxia mobile game, ink-wash and lacquer style: cream rice-paper texture, fine dark ink border lines, cinnabar red lacquer and soft gold trim, subtle jade accents. Flat front view, symmetrical, crisp clean edges, transparent background. No text, no letters, no watermark, no logo.
+> Original user-interface artwork for a cozy cartoon Chinese xianxia mobile game: chunky rounded shapes with clean dark-brown outlines, warm wood and cream paper, cinnabar red lacquer and soft gold trim, small jade accents, soft cel shading. Flat front view, symmetrical, crisp clean edges, transparent background. No text, no letters, no watermark, no logo.
 
 ---
 
@@ -54,7 +54,7 @@
 
 - **Total budget:** about 12 MB for all art. The sizes, limits and budget live in `src/art/catalog.json` (the single list of all 108 images); `npm test` fails if a file is unknown or too large.
 - **Isometric consistency:** every building and place is drawn from the same front-left, 2:1 three-quarter angle, with its **ground footprint touching the bottom edge** of the image (so the code can anchor it by its bottom center).
-- **Scale reference:** in the game, Sect Hall Lv1 is about 360 world units wide; small places (well, stele) about 160–220; mid places 260–320. Draw every sprite to fill most of its canvas; the code scales them.
+- **Scale reference:** sprite sizes on the map are set per place in `src/components/map/layout.ts` (`width`, in world units: Sect Hall 540, Mine/Array 380, Training Grounds 600, mid places 270–330, well/stele ~200, decorations 150). Draw every sprite to fill most of its canvas; the code scales it.
 - **Palette (for checking colors):** jade `#2f9a6c` · teal `#3f7f7a` · cinnabar `#c8402b` · gold `#e9c25a` · paper `#f4eedf` · ink `#26221e` · misty blue `#b9cfc8`.
 - **No text in images.** Names, numbers and labels are drawn by the game, so they stay sharp and translatable.
 - **If transparency isn't available:** generate on a perfectly flat key-color background with no gradient or shadow, using a color that doesn't appear in the subject: **#FF00FF magenta** for most assets, or **#00C8FF cyan** for pink or red subjects (peach, peony, lantern, scarf). Name the file `…__key-ff00ff.png` (or `__key-00c8ff`), and the optimize script removes the key color.
@@ -95,8 +95,10 @@
 
 ## 6. Map (Style B / S)
 
-**`map/island-base`** · 1536 × 1024 · refs: `title/key-art`
-> [Style B] Top-down isometric view (front-left, 2:1) of one large, empty floating island seen whole, surrounded by a sea of clouds on all sides. Soft green grass meadows with gentle hills, a few clusters of pine and bamboo near the edges, a small river running from a waterfall at the back left down to a pond at the front right, rocky cliff edges with tiny waterfalls spilling into the clouds. The middle of the island is open, flat, mostly plain grass with a few flat clearings for buildings. **No buildings, no paths, no people, no text.** Even, gentle daylight.
+**`map/island-base`** · 1536 × 1024 · refs: **[`docs/map-layout-reference.png`](map-layout-reference.png)** (composition, required), `buildings/hall-1` (style)
+> [Style B] A cute cartoon floating island for a xianxia sect, seen from above at a 3/4 isometric angle, filling the frame exactly like the attached layout reference: same outline, same proportions, same positions for every feature. A fresh green grassy plateau with layered brown rock cliffs and hanging vines underneath, fluffy white-and-lavender clouds around the base. At the back centre a tall round rock spire; in front of it a large raised stone terrace with grey stone retaining walls and a wide stair at the front. Back right: a tall round rock pillar with a zig-zag stone stair; back left: a low mossy knoll. In the centre a raised square stone plaza surrounded by a turquoise moat with four small red-railed wooden bridges. A stream runs from the moat to a waterfall that pours off the front edge. A small round pond at the right. Cream stone paths connect everything as in the reference. **Every numbered dashed area and every D1–D6 diamond in the reference must be an empty, flat clearing (grass or paving) — no buildings, trees or rocks on them.** Small trees, bamboo and rocks only along the outer rim. **No buildings, no characters, no labels, no numbers, no dashed lines, no text** — the reference's markings are guides only.
+
+After generating: compare with the reference (overlay at 50% opacity). If a clearing moved, nudge that place's `anchor` in `src/components/map/layout.ts` to sit on it, then run `npm test` (the layout test checks nothing overlaps).
 
 **`map/cloud-fog`** · 1024 × 1024 · transparent · refs: `map/island-base`
 > [Style S, without the isometric line] A soft, thick, rounded cloud bank in white and pale blue-grey ink-wash, puffy layered shapes, fading edges, seen from slightly above, usable to cover a locked area of a map. Transparent background.
@@ -153,7 +155,7 @@
 
 | Asset | Prompt (after Style S) |
 |---|---|
-| **`places/training-grounds`** | A square stone-paved training courtyard with a low carved stone border, a weapon rack with wooden staves, a large circular stone floor with a taiji pattern, two red banner poles, a small drum on a stand. Open and spacious. |
+| **`places/training-grounds`** | Props for the centre of a stone plaza (the plaza itself is part of `map/island-base`): a low square stone altar with a bronze incense burner and a curl of pale smoke, two tall poles with red pennants on either side, a small drum on a stand. No floor beyond the altar's own base. |
 | **`places/kitchen`** | A cozy small kitchen pavilion with an open front: a clay stove with a big round steaming pot, bamboo steamer baskets stacked, hanging garlic and dried peppers, a wooden table with bowls of rice and vegetables, warm light, a curl of steam rising. |
 | **`places/jade-well`** | A round stone well with a jade-green rim and a small tiled roof on two red posts, a wooden bucket on a rope, a bamboo pipe trickling clear water into a stone basin, a calabash gourd hanging on the post, ferns around the base. |
 | **`places/martial-plaza`** | A small open-air practice ground: three wooden training dummies, a stone lifting block, a rack with staves, a tall pole with a cinnabar pennant, sand-colored packed earth floor with a stone border. |
@@ -165,7 +167,7 @@
 | **`places/sky-pier`** | A wooden pier on the cliff edge extending over clouds, red lacquer mooring posts with lanterns, and a small elegant flying boat moored alongside with a cream sail and a curved prow, floating gently. |
 | **`places/ranking-stele`** | A tall upright stone stele on a turtle-shaped base, blank polished front face (no text) with a carved cloud border on top, a small incense stand in front, two short pine trees. |
 | **`places/treasure-pavilion`** | A small ornate square pavilion with gold-trimmed jade roof, carved red lattice doors slightly open with a warm glow inside, display shelves with tiny treasures (jade discs, scrolls, a small vase) visible. |
-| **`places/lotus-lake`** | A small round lake with pink and white lotus flowers and large round leaves, a curved wooden bridge with a red railing arching over it, a stone lantern on the shore, a few koi visible in the water. |
+| **`places/lotus-lake`** | Props to float on an existing round pond (the water is part of `map/island-base`): clusters of pink and white lotus flowers on large round leaves, a small curved wooden bridge with a red railing, a stone lantern on a rock, two koi. Transparent between the props. |
 | **`places/summit-pagoda`** | A slender seven-tier pagoda on a rocky peak with jade-and-gold roofs, a bell hanging at each roof corner, clouds wrapping around its base, a glint of light at the top. |
 
 ---

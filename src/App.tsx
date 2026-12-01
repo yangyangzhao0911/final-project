@@ -8,9 +8,12 @@ import { PetPage } from "./pages/Pet";
 import { GardenPage } from "./pages/Garden";
 import { FriendsPage } from "./pages/Friends";
 import { ArtGalleryPage } from "./pages/ArtGallery";
+import { MapReferencePage } from "./pages/MapReference";
 
 export default function App() {
   const { state, loading, signedIn } = useGame();
+  // Static layout reference for artists (no sign-in needed): #/map-reference
+  if (typeof window !== "undefined" && window.location.hash.startsWith("#/map-reference")) return <MapReferencePage />;
   if (loading) {
     return (
       <div className="grid min-h-screen place-items-center bg-paper-100 font-serif text-xl text-ink-700">

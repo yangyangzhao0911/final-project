@@ -10,7 +10,7 @@
 - A **static, local-first** React + TypeScript web game. **No backend, no external APIs, no paid services, no API keys** (this is a hard constraint from the project owner).
 - All persistence goes through **one interface** (`src/api/backend.ts`), implemented by `LocalBackend` (`src/api/localBackend.ts`) on top of `localStorage`.
 - All game numbers and formulas live in **one pure module**: `src/game/rules.ts`. UI code never does reward math itself.
-- The **full MVP from the original requirements is implemented**, and `npm test` (42 tests) plus `npm run build` both pass.
+- The **full MVP from the original requirements is implemented**, and `npm test` (48 tests) plus `npm run build` both pass.
 - Before you push: `npm test && npm run build` must pass.
 - **Next direction: Proposal v2, “make it feel like a real game”.** Read [`docs/proposal-v2.md`](docs/proposal-v2.md) (title screen → Begin → explorable sect map where every function is a place) and [`docs/art-guide.md`](docs/art-guide.md) (style guide + a prompt for every image). The work is split in §8.
 
@@ -66,7 +66,11 @@ src/
     solarTerms.ts        24 solar terms (节气) table
   state/GameContext.tsx  React context: state snapshot, refresh(), run() wrapper, toasts
   components/
-    SectScene.tsx        the isometric sect map (inline SVG), hotspots, slots, badges
+    map/WorldMap.tsx     the explorable sect map: camera (pan/zoom/momentum/memory), places, plaques, badges, slots, night
+    map/layout.ts        WHERE everything is: places (anchor, width, art key, habit, unlock), slots, paths, bridges, terrain
+    map/Terrain.tsx      code-drawn cartoon island (replaced by map/island-base art when it exists)
+    map/PlaceArt.tsx     SVG placeholder for every place; map/buildings.tsx: hall/mine/array/fox-den/garden drawings
+    map/Scenery.tsx      trees, rocks, lanterns, sect gate (depth-sorted with places)
     iso.tsx              iso projection helpers (Box, HipRoof, IsoEllipse)
     Decorations.tsx      SVG art for the 4 garden items
     Fox.tsx              SVG spirit fox (4 moods, 1–5 tails)
@@ -74,7 +78,7 @@ src/
     SealJournal.tsx      weekly seal (印章) journal
     SettingsSheet.tsx    profile, realm, demo tools, export, delete account, sign out
     Layout.tsx, ui.tsx   shell, nav, buttons, cards, modal, toasts
-  pages/                 Auth, Sect, Practice, Pet, Garden, Friends, ArtGallery (#/art)
+  pages/                 Auth, Sect (world map), Practice, Pet, Garden, Friends, ArtGallery (#/art), MapReference (#/map-reference, no sign-in)
   art/catalog.json       list of all 108 game images (export width, size limit, task group)
   art/index.tsx          art lookup + <SvgArt>/<ArtImg>/<ArtIcon>; images found via import.meta.glob
   assets/art/            optimized WebP art (added by Codex via npm run art:optimize)
@@ -89,6 +93,7 @@ tests/
   art.test.ts            art catalog = art-guide checklist; file names, size limits, budget
   i18n.test.ts           English (中文) format; every label has both languages
   docs.test.ts           key docs (HANDOFF, README, AGENTS, CLAUDE, proposal, art guide) are not empty
+  map.test.ts            layout: art keys exist, places on the island, no overlapping footprints, one place per habit
 ```
 
 ### Data flow
@@ -180,7 +185,7 @@ Put your name (`claude` / `codex`) in **Owner** when you start, and record it in
 | V1 | **English (中文) labels (complete)** via one `<L>` component (`src/components/L.tsx`) + `label()` helper; `tests/i18n.test.ts` [§1] | S | claude |
 | V2 | **Art pipeline (complete)** `src/art/catalog.json`, automatic WebP detection and SVG fallbacks, and `npm run art:optimize` (local `sharp`, PNG → WebP, chroma-key) [§9, art-guide §1, §3] | M | claude |
 | V3 | **Title screen → Prologue → Founding → Tutorial**, Dawn Bell; DB v1 → v2 migration [§2, §6] | L | claude |
-| V4 | **Explorable world map** (pan, zoom, inertia, camera memory, Places list), 14 places + 3 cloud-locked areas, code-drawn paths, badges [§3.1, §3.3] | L | claude |
+| V4 | **Explorable world map (complete)**: `src/components/map/` — drag/pinch/wheel/keys, momentum, camera memory, Places list; 17 places (3 cloud-locked until Hall Lv2/3/4) laid out in `layout.ts`; code-drawn cartoon terrain (cliffs, hall terrace, spire, pillar, knoll, moat + bridges, plaza, stream + waterfall, paths, trees); painted art (`buildings/*`, `places/*`, `decorations/*`, `map/island-base`) replaces placeholders automatically; habit places open Practice focused on that habit; `tests/map.test.ts` [§3.1, §3.3] | L | claude |
 | V5 | **HUD + Quick Log sheet + scene-page framework** (`#/place/<id>`, cloud transition); move the v1 pages into place panels [§3.2, §3.4, §7] | L | claude |
 | V6 | **Juice layer**: reward flights, claim burst, upgrade reveal, ambient cranes and fox walk, reduced-motion fallbacks, optional Web Audio sounds [§4] | M | claude |
 
@@ -189,7 +194,7 @@ Put your name (`claude` / `codex`) in **Owner** when you start, and record it in
 | ID | Task | Size | Owner |
 |---|---|---|---|
 | A1 | **References (complete)** `fox/sheet` and `buildings/hall-1`, approved Autumn Lantern set [art-guide §7, §10] | S | codex |
-| A2 | Screens + map (8 images) | M | codex |
+| A2 | Screens + map (8 images). **`map/island-base` must follow [`docs/map-layout-reference.png`](docs/map-layout-reference.png)** (empty clearings where the numbered spots are), see art-guide §6 | M | codex |
 | A3 | Buildings + construction overlay (12) | M | codex |
 | A4 | Places (14) | M | codex |
 | A5 | Fox poses + tail + wardrobe (11) | M | codex |
@@ -240,6 +245,8 @@ Ideas must respect C1–C5.
 ## 11. Status log
 
 Newest first. Format: `YYYY-MM-DD · agent · summary · next`.
+
+- **2026-12-01 · claude** · **V4 complete: explorable world map** in the owner's chosen style (cozy cartoon floating island, bold outlines). New `src/components/map/` (WorldMap, layout, Terrain, PlaceArt, Scenery, buildings); the Sect page is now a full-screen map with season/progress chips, a fox bubble and a Places list; Garden placement, friend visits and the sign-in preview use the same map. Habit places open Practice scrolled to that habit; the stele opens the leaderboard. Night darkens the whole scene with the moon/stars on top. Generated **`docs/map-layout-reference.png`** (1536×1024, exactly the `map/island-base` frame) and rewrote the art guide's style blocks to the cartoon look plus the island-base prompt around that reference. Removed the old fixed `SectScene`. 48 tests; full Playwright playthrough passes. **Next:** Codex A2 (island base + screens) and A3 (buildings); Claude V5 (HUD + scene pages) or V3 (title → prologue → founding → tutorial).
 
 - **2026-12-01 · claude** · **V1 complete: English (中文) everywhere.** New `<L>` component + `label()`; converted nav, map plaques, all pages, modals, toasts, errors, settings; units now `min`/`mL`/`h`; demo friends have English names; `<html lang="en">`. Kept decorative Chinese on purpose: the 仙 emblem, the hall's in-world sign, and the seal-stamp characters (with English meaning). Added `tests/i18n.test.ts` and `tests/docs.test.ts` (fails if a key doc is emptied or loses its sections, after my V2 commit accidentally emptied this file; thanks Codex for restoring it and for fixing the art test to accept ticked boxes). 42 tests. Playwright playthrough passes at 390/768/1280 px. **Next:** Codex A2 (screens + map); Claude V3 (title → prologue → founding → tutorial) or V4 (explorable map).
 

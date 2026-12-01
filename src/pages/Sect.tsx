@@ -1,22 +1,29 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { SectScene, timeOfDay, type Hotspot } from "../components/SectScene";
+import { WorldMap, timeOfDay } from "../components/map/WorldMap";
+import { PLACES, type PlaceDef, type PlaceId } from "../components/map/layout";
 import { BuildingModal } from "../components/BuildingModal";
 import { Fox } from "../components/Fox";
-import { Card, L, ProgressBar } from "../components/ui";
-import { CATEGORIES, CATEGORY_RULES, SCALE, petMood, tailsFor } from "../game/rules";
+import { L, Modal } from "../components/ui";
+import { CATEGORIES, SCALE, petMood, tailsFor, upgradeBlock } from "../game/rules";
 import { solarTermFor } from "../game/solarTerms";
-import { CATEGORY, PET_LINES, REALM } from "../i18n";
-import { pickByDate, useHour, useMediaQuery } from "../hooks";
+import { PET_LINES, REALM } from "../i18n";
+import { pickByDate, useHour } from "../hooks";
 import { useGameState } from "../state/GameContext";
-import type { BuildingType } from "../game/types";
+import type { BuildingType, Category } from "../game/types";
+
+const COMING_SOON: Partial<Record<PlaceId, { en: string; zh: string }>> = {
+  treasure: { en: "The Book of Fate (achievements) is coming soon.", zh: "仙缘录即将开放。" },
+  lotus: { en: "Sect Missions and festivals are coming soon.", zh: "宗门任务与节庆即将开放。" },
+  summit: { en: "Photo mode is coming soon.", zh: "拍照模式即将开放。" },
+};
 
 export function SectPage() {
-  const { state, lastRecordAt } = useGameState();
+  const { state, lastRecordAt, toast } = useGameState();
   const navigate = useNavigate();
-  const narrow = useMediaQuery("(max-width: 640px)");
   const hour = useHour(state.user.timezone);
   const [open, setOpen] = useState<BuildingType | null>(null);
+  const [placesOpen, setPlacesOpen] = useState(false);
 
   const levels = { hall: state.buildings.hall.level, mine: state.buildings.mine.level, array: state.buildings.array.level };
   const slots: Record<number, string> = {};
@@ -25,100 +32,134 @@ export function SectPage() {
     mine: Math.floor(state.buildings.mine.pendingScaled / SCALE),
     array: Math.floor(state.buildings.array.pendingScaled / SCALE),
   };
+  const logged = Object.fromEntries(CATEGORIES.map((c) => [c, (state.records[c]?.value ?? 0) > 0])) as Record<Category, boolean>;
+  const upgradable = (["hall", "mine", "array"] as const).filter((b) => !upgradeBlock(b, levels, state.balances));
   const term = solarTermFor(state.today);
-  const logged = CATEGORIES.filter((c) => (state.records[c]?.value ?? 0) > 0).length;
+  const loggedCount = CATEGORIES.filter((c) => logged[c]).length;
   const mood = petMood(state.records, state.goalsToday, Date.now() - lastRecordAt < 60_000);
   const line = pickByDate(PET_LINES[mood], state.today);
 
-  const select = (h: Hotspot) => {
-    if (h === "pet") navigate("/pet");
-    else if (h === "garden") navigate("/garden");
-    else setOpen(h);
+  const select = (id: PlaceId) => {
+    setPlacesOpen(false);
+    const place = PLACES.find((p) => p.id === id)!;
+    if ((place.unlockHall ?? 0) > levels.hall) {
+      toast("info", {
+        en: `Clouds hide this place. They part when your Sect Hall reaches Lv.${place.unlockHall}.`,
+        zh: `云雾缭绕。宗门大殿升至 ${place.unlockHall} 级时云开雾散。`,
+      });
+      return;
+    }
+    if (COMING_SOON[id]) return toast("info", COMING_SOON[id]!);
+    if (id === "hall" || id === "mine" || id === "array") return setOpen(id);
+    if (place.habit) return navigate(`/practice?focus=${place.habit}`);
+    const routes: Partial<Record<PlaceId, string>> = {
+      training: "/practice",
+      fox: "/pet",
+      garden: "/garden",
+      pier: "/friends",
+      stele: "/friends?focus=leaderboard",
+    };
+    if (routes[id]) navigate(routes[id]!);
   };
 
   return (
-    <div className="grid gap-4">
-      <div className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="rounded-full bg-jade-700 px-3 py-1 font-serif font-bold text-white">
-          {term.en}{" "}
-          <span lang="zh" className="font-sans text-xs font-normal opacity-80">
-            ({term.zh})
+    <div className="relative">
+      <WorldMap
+        className="h-[calc(100dvh-57px-61px)] w-full md:h-[calc(100dvh-57px)]"
+        levels={levels}
+        decorations={slots}
+        pending={pending}
+        time={timeOfDay(hour)}
+        logged={logged}
+        upgradable={upgradable}
+        onSelect={select}
+        focus="hall"
+        cameraKey="sect"
+        title={`${state.user.username}'s sect`}
+      >
+        {/* top-left: season + today's progress */}
+        <div className="absolute left-3 top-3 flex max-w-[70%] flex-col items-start gap-1.5">
+          <span className="rounded-full border-2 border-[#3b2a20] bg-jade-700 px-3 py-1 font-serif text-sm font-bold text-white shadow-md" title={`${term.tipEn} (${term.tipZh})`}>
+            {term.en}{" "}
+            <span lang="zh" className="font-sans text-xs font-normal opacity-80">
+              ({term.zh})
+            </span>
           </span>
-        </span>
-        <span className="text-ink-700">
-          {term.tipEn}{" "}
-          <span lang="zh" className="opacity-70">
-            ({term.tipZh})
-          </span>
-        </span>
-        <span className="ml-auto rounded-full border border-gold-500/50 bg-paper-50 px-3 py-1 text-xs font-semibold">
-          {state.user.username} · <L t={REALM[state.realm]} />
-        </span>
-      </div>
-
-      <div className="overflow-hidden rounded-3xl border border-paper-200 shadow-md">
-        <SectScene
-          levels={levels}
-          decorations={slots}
-          pending={pending}
-          time={timeOfDay(hour)}
-          onSelect={select}
-          compact={narrow}
-          title={`${state.user.username}'s sect`}
-        />
-      </div>
-      <p className="-mt-2 text-center text-xs text-ink-700/80">
-        Tap a building to claim or upgrade{" "}
-        <span lang="zh" className="opacity-80">
-          (点击建筑领取资源或升级)
-        </span>
-      </p>
-
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card>
-          <div className="mb-2 flex items-center justify-between">
-            <h2 className="font-serif text-lg font-bold">
-              <L t={{ en: "Today's Practice", zh: "今日修行" }} zhClassName="font-sans text-sm" />
-            </h2>
-            <span className="text-sm font-semibold text-jade-700">{logged} / 6</span>
-          </div>
-          <ProgressBar value={logged} max={6} />
-          <div className="mt-3 flex flex-wrap gap-1.5 text-xs">
-            {CATEGORIES.map((c) => {
-              const done = (state.records[c]?.value ?? 0) > 0;
-              const res = CATEGORY_RULES[c].resource;
-              return (
-                <span key={c} className={`rounded-full px-2 py-1 ${done ? "bg-jade-100 text-jade-900" : "bg-paper-200 text-ink-700"}`}>
-                  {done ? "✓ " : ""}
-                  {CATEGORY[c].en}
-                  <span className="opacity-60"> {res === "stone" ? "💎" : res === "qi" ? "✨" : "📜"}</span>
-                </span>
-              );
-            })}
-          </div>
-          <Link to="/practice" className="mt-4 inline-flex min-h-[44px] items-center rounded-xl bg-cinnabar-500 px-4 text-sm font-semibold text-white hover:bg-cinnabar-600">
-            Log practice (去打卡) →
+          <Link
+            to="/practice"
+            className="rounded-full border-2 border-[#3b2a20] bg-paper-50/95 px-3 py-1 text-xs font-bold text-ink-900 shadow-md hover:bg-white"
+          >
+            Today (今日) {loggedCount}/6 · Log practice →
           </Link>
-        </Card>
-        <Link to="/pet" className="group">
-          <Card className="flex h-full items-center gap-3 transition group-hover:border-gold-500">
-            <Fox mood={mood} size={110} tails={tailsFor(state.realm)} />
-            <div className="text-sm">
-              <div className="mb-1 font-serif font-bold">
-                <L t={{ en: "Spirit Fox", zh: "小灵狐" }} />
-              </div>
-              <L block t={line} zhClassName="text-ink-700" />
-              {state.blessingsToday > 0 && (
-                <p className="mt-1 text-xs text-cinnabar-600">
-                  🌸 {state.blessingsToday} blessing(s) from friends today (仙友祝福)
-                </p>
-              )}
-            </div>
-          </Card>
+        </div>
+
+        {/* top-right: who and what realm */}
+        <div className="absolute right-3 top-3 hidden rounded-full border-2 border-[#3b2a20] bg-paper-50/95 px-3 py-1 text-xs font-bold shadow-md sm:block">
+          {state.user.username} · <L t={REALM[state.realm]} />
+        </div>
+
+        {/* bottom-left: the fox and its line */}
+        <Link to="/pet" className="absolute bottom-3 left-3 flex max-w-[calc(100%-5.5rem)] items-end gap-1">
+          <span className="shrink-0">
+            <Fox mood={mood} size={64} tails={tailsFor(state.realm)} />
+          </span>
+          <span className="mb-3 max-w-[190px] rounded-2xl border-2 border-[#3b2a20] bg-white/95 px-3 py-2 text-[11px] leading-snug shadow-md sm:max-w-[240px] sm:text-xs">
+            <L block t={line} zhClassName="hidden text-ink-700 sm:block" />
+            {state.blessingsToday > 0 && <span className="mt-1 block text-cinnabar-600">🌸 {state.blessingsToday} blessing(s) today</span>}
+          </span>
         </Link>
-      </div>
+
+        {/* right side, above the zoom buttons: list of places */}
+        <button
+          type="button"
+          onClick={() => setPlacesOpen(true)}
+          className="absolute bottom-[10.5rem] right-3 grid h-11 w-11 place-items-center rounded-full border-2 border-[#3b2a20] bg-cinnabar-500 text-lg text-white shadow-md hover:bg-cinnabar-600"
+          aria-label="Places list (地点)"
+          title="Places (地点)"
+        >
+          ☰
+        </button>
+      </WorldMap>
+
+      <Modal open={placesOpen} onClose={() => setPlacesOpen(false)} label="Places">
+        <h2 className="mb-3 font-serif text-xl font-black">
+          <L t={{ en: "Places", zh: "地点" }} zhClassName="font-sans text-sm" />
+        </h2>
+        <ul className="grid gap-1.5">
+          {[...PLACES].sort(placeOrder).map((p) => {
+            const isLocked = (p.unlockHall ?? 0) > levels.hall;
+            return (
+              <li key={p.id}>
+                <button
+                  type="button"
+                  onClick={() => select(p.id)}
+                  className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl bg-paper-100 px-3 py-2 text-left text-sm hover:bg-paper-200"
+                >
+                  <L t={p.name} className="font-semibold" />
+                  <span className="text-xs text-ink-700">
+                    {isLocked
+                      ? `🔒 Hall Lv.${p.unlockHall}`
+                      : p.habit
+                        ? logged[p.habit]
+                          ? "✓"
+                          : "✦"
+                        : (p.id === "mine" || p.id === "array") && pending[p.id] > 0
+                          ? `+${pending[p.id]}`
+                          : ""}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </Modal>
 
       <BuildingModal building={open} onClose={() => setOpen(null)} />
     </div>
   );
+}
+
+const ORDER: PlaceId[] = ["training", "hall", "mine", "array", "kitchen", "martial", "terrace", "moon", "well", "scripture", "fox", "garden", "pier", "stele", "treasure", "lotus", "summit"];
+function placeOrder(a: PlaceDef, b: PlaceDef) {
+  return ORDER.indexOf(a.id) - ORDER.indexOf(b.id);
 }

@@ -1,10 +1,11 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { newRequestId } from "../api/backend";
 import { CATEGORIES, CATEGORY_RULES, GOAL_LIMITS, baseReward } from "../game/rules";
 import type { Category, Goals, RecordResult } from "../game/types";
 import { BUILDING, CATEGORY, RESOURCE, UNIT } from "../i18n";
 import { useGameState } from "../state/GameContext";
-import { Button, Card, L, ProgressBar, RESOURCE_ICON, SectionTitle } from "../components/ui";
+import { Button, Card, L, ProgressBar, RESOURCE_ICON, SectionTitle, useFocusTarget } from "../components/ui";
 import { SealJournal } from "../components/SealJournal";
 import { ArtIcon } from "../art";
 
@@ -12,6 +13,9 @@ const SLEEP_OPTIONS = Array.from({ length: 21 }, (_, i) => 3 + i * 0.5); // 3h â
 
 export function PracticePage() {
   const { state, backend, run, markRecorded } = useGameState();
+  const [params] = useSearchParams();
+  const focus = params.get("focus");
+  useFocusTarget(focus && (CATEGORIES as string[]).includes(focus) ? `habit-${focus}` : null);
 
   const save = async (category: Category, mode: "add" | "set", amount: number) => {
     const r = await run(
@@ -97,7 +101,7 @@ function PracticeCard({ category, onSave }: { category: Category; onSave: (c: Ca
   };
 
   return (
-    <Card className={`relative flex flex-col ${done ? "border-jade-300" : ""}`}>
+    <Card id={`habit-${category}`} className={`relative flex flex-col ${done ? "border-jade-300" : ""}`}>
       <div className="mb-2 flex items-start gap-3">
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-paper-100 text-2xl" aria-hidden>
           <ArtIcon id={`icons/${category}`} emoji={label.icon} size="1.6em" />

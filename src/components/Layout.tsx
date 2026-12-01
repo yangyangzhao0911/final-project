@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import { APP_NAME, NAV, REALM, label } from "../i18n";
 import { useGameState } from "../state/GameContext";
 import { ResourcePill, Toasts } from "./ui";
@@ -9,8 +9,12 @@ export function Layout({ children }: { children: ReactNode }) {
   const { state } = useGameState();
   const [settings, setSettings] = useState(false);
   const realm = REALM[state.realm];
+  // The sect map is a full-screen game view; other pages are centred columns.
+  const fullBleed = useLocation().pathname === "/";
   return (
-    <div className="min-h-screen bg-paper-100 bg-[radial-gradient(circle_at_20%_0%,#e7f2ea_0,transparent_45%),radial-gradient(circle_at_90%_10%,#f7ead0_0,transparent_40%)] pb-24 md:pb-8">
+    <div
+      className={`min-h-screen bg-paper-100 bg-[radial-gradient(circle_at_20%_0%,#e7f2ea_0,transparent_45%),radial-gradient(circle_at_90%_10%,#f7ead0_0,transparent_40%)] ${fullBleed ? "pb-[61px] md:pb-0" : "pb-24 md:pb-8"}`}
+    >
       <Toasts />
       <header className="sticky top-0 z-40 border-b border-paper-200 bg-paper-50/90 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-2">
@@ -56,7 +60,7 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 py-4">{children}</main>
+      <main className={fullBleed ? "" : "mx-auto max-w-5xl px-4 py-4"}>{children}</main>
 
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-paper-200 bg-paper-50/95 backdrop-blur md:hidden" aria-label="Main">
         <div className="mx-auto grid max-w-lg grid-cols-5">
