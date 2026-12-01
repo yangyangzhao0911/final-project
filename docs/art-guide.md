@@ -1,7 +1,7 @@
 # Immortal Life (万道仙宗): Art Guide and Image Prompts
 
 **For:** whoever generates the images (Codex or ChatGPT image generation, used by the project owner) and whoever wires them in.
-**Goal:** about 110 matching images that replace the current hand-drawn SVG placeholders, one by one, with no code changes beyond flipping a flag.
+**Goal:** a consistent set of art for the game and its reference sheets. The game detects optimized art automatically and uses SVG placeholders where applicable.
 **Related:** the design is in [`proposal-v2.md`](proposal-v2.md); the code rules are in [`../HANDOFF.md`](../HANDOFF.md).
 
 > **Mood reference (for people, not for prompts):** the owner likes the atmosphere of elegant Chinese xianxia management games, light ink-wash style with cute small creatures. Use that only as a feeling. **Never put a game's or artist's name in a prompt, and never copy a specific existing design.** Every image must be original.
@@ -44,6 +44,7 @@
 |---|---|---|---|---|
 | Building / place sprite | 1024 × 1024 | 768 px wide | 300 KB | transparent |
 | Fox poses | 1024 × 1024 | 512 px | 200 KB | transparent |
+| Companion evolution sheets | 1536 × 1024 | 1536 px | 450 KB | transparent |
 | Decorations | 1024 × 1024 | 384 px | 120 KB | transparent |
 | Icons | 1024 × 1024 | 256 px | 40 KB | transparent |
 | UI frames / buttons | 1024 × 1024 (or 1536 × 1024) | 512–768 px | 120 KB | transparent |
@@ -52,7 +53,7 @@
 | Title (phone) | 1024 × 1536 | 1024 px | 400 KB | opaque |
 | Map base | 1536 × 1024 | 1536 px (shown at 2×) | 600 KB | opaque |
 
-- **Total budget:** about 12 MB for all art. The sizes, limits and budget live in `src/art/catalog.json` (the single list of all 108 images); `npm test` fails if a file is unknown or too large.
+- **Total budget:** about 12 MB for all art. The sizes, limits and budget live in `src/art/catalog.json`. `npm test` fails if a file is unknown or too large.
 - **Isometric consistency:** every building and place is drawn from the same front-left, 2:1 three-quarter angle, with its **ground footprint touching the bottom edge** of the image (so the code can anchor it by its bottom center).
 - **Scale reference:** in the game, Sect Hall Lv1 is about 360 world units wide; small places (well, stele) about 160–220; mid places 260–320. Draw every sprite to fill most of its canvas; the code scales them.
 - **Palette (for checking colors):** jade `#2f9a6c` · teal `#3f7f7a` · cinnabar `#c8402b` · gold `#e9c25a` · paper `#f4eedf` · ink `#26221e` · misty blue `#b9cfc8`.
@@ -212,6 +213,17 @@
 | **`fox/wardrobe-lantern`** | **only** a tiny red paper lantern on a short bamboo stick, held at an angle, warm glow, no fox. |
 | **`fox/wardrobe-straw-hat`** | **only** a small conical woven straw hat (douli) with a red cord, three-quarter view, no fox. |
 
+### Companion evolution sheets (Style S)
+
+These Art Gallery references show five forms from left to right across Qi Refining (练气), Foundation (筑基), Golden Core (金丹), Nascent Soul (元婴), and Spirit Severing (化神). Keep each companion recognizable at every stage and use the same three-quarter view across the row.
+
+| Asset | Approved design |
+|---|---|
+| `pets/turtle-evolution` | **Sea Guardian Turtle (镇海玄龟)**. The gold ginkgo marks stay visible as the jade shell grows sea curls and mountain peaks. |
+| `pets/fox-evolution` | **Autumn Lantern Fox (秋灯灵狐)**. The cinnabar forehead diamond stays visible as the fox grows from one to five cream-tipped ginkgo tails. |
+| `pets/horse-evolution` | **Cloud-Striding Horse (踏云天骏)**. The chestnut pony keeps its ginkgo blaze and grows a fiery mane, clouds, and lightning. |
+| `pets/rabbit-evolution` | **Moon Palace Rabbit (广寒玉兔)**. The bent ear and crescent fur mark stay visible as the rabbit gains osmanthus accents, frost-blue wisps, and a gold moon arc. |
+
 ---
 
 ## 11. Decorations (Style S) · refs: `buildings/hall-1` · 1024 × 1024, transparent, each standing on a small patch of its own ground
@@ -286,6 +298,10 @@ Order: **references first**, then screens and map, then buildings (they are the 
 **References**
 - [x] `fox/sheet`
 - [x] `buildings/hall-1`
+- [x] `pets/turtle-evolution`
+- [x] `pets/fox-evolution`
+- [x] `pets/horse-evolution`
+- [x] `pets/rabbit-evolution`
 
 **Screens and map**
 - [ ] `title/key-art` · [ ] `title/key-art-mobile`

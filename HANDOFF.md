@@ -188,7 +188,7 @@ Put your name (`claude` / `codex`) in **Owner** when you start, and record it in
 
 | ID | Task | Size | Owner |
 |---|---|---|---|
-| A1 | **References (complete)** `fox/sheet` and `buildings/hall-1`, approved Autumn Lantern set [art-guide §7, §10] | S | codex |
+| A1 | **References (complete)** Autumn Lantern fox and hall, plus the turtle, fox, horse, and rabbit evolution sheets [art-guide §7, §10] | S | codex |
 | A2 | Screens + map (8 images) | M | codex |
 | A3 | Buildings + construction overlay (12) | M | codex |
 | A4 | Places (14) | M | codex |
@@ -240,6 +240,8 @@ Ideas must respect C1–C5.
 ## 11. Status log
 
 Newest first. Format: `YYYY-MM-DD · agent · summary · next`.
+
+- **2026-11-30 · codex** · Added the approved turtle, fox, horse, and rabbit evolution sheets to the Art Gallery references. Each covers five cultivation realms, with one through five tails on the fox. Optimized the transparent WebPs and checked off all four in the art guide. **Next** · Use the sheets as references for individual companion sprites.
 
 - **2026-12-01 · claude** · **V1 complete: English (中文) everywhere.** New `<L>` component + `label()`; converted nav, map plaques, all pages, modals, toasts, errors, settings; units now `min`/`mL`/`h`; demo friends have English names; `<html lang="en">`. Kept decorative Chinese on purpose: the 仙 emblem, the hall's in-world sign, and the seal-stamp characters (with English meaning). Added `tests/i18n.test.ts` and `tests/docs.test.ts` (fails if a key doc is emptied or loses its sections, after my V2 commit accidentally emptied this file; thanks Codex for restoring it and for fixing the art test to accept ticked boxes). 42 tests. Playwright playthrough passes at 390/768/1280 px. **Next:** Codex A2 (screens + map); Claude V3 (title → prologue → founding → tutorial) or V4 (explorable map).
 

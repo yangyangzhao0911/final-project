@@ -14,6 +14,30 @@
       "kind": "sprite",
       "group": "A1"
     },
+    "pets/turtle-evolution": {
+      "width": 1536,
+      "maxKB": 450,
+      "kind": "sprite",
+      "group": "A1"
+    },
+    "pets/fox-evolution": {
+      "width": 1536,
+      "maxKB": 450,
+      "kind": "sprite",
+      "group": "A1"
+    },
+    "pets/horse-evolution": {
+      "width": 1536,
+      "maxKB": 450,
+      "kind": "sprite",
+      "group": "A1"
+    },
+    "pets/rabbit-evolution": {
+      "width": 1536,
+      "maxKB": 450,
+      "kind": "sprite",
+      "group": "A1"
+    },
     "title/key-art": {
       "width": 1536,
       "maxKB": 450,
