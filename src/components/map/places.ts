@@ -20,6 +20,7 @@ export type SceneKind =
   | "garden"
   | "friends"
   | "leaderboard"
+  | "fate" // Book of Fate (achievements)
   | "soon"; // unlockable extras that are not built yet
 
 export interface SceneDef {
@@ -118,10 +119,10 @@ export const SCENES: Record<PlaceId, SceneDef> = {
     blurb: { en: "This week's names shine on the stone.", zh: "本周仙友之名，闪耀碑上。" },
   },
   treasure: {
-    kind: "soon",
+    kind: "fate",
     art: "scenes/treasure-pavilion",
     zoom: 1.3,
-    blurb: { en: "The Book of Fate (achievements) is coming soon.", zh: "仙缘录即将开放。" },
+    blurb: { en: "The Book of Fate keeps a seal for every small thing you stick with.", zh: "仙缘录为你坚持的每件小事留下一枚印。" },
   },
   lotus: {
     kind: "soon",

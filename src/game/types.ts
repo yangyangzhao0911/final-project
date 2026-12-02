@@ -55,6 +55,8 @@ export interface LeaderboardRow {
   isMe: boolean;
   hallLevel: number;
   realm: string;
+  /** Book of Fate seal shown as a title (cosmetic), or null. */
+  title: string | null;
   wellness: number;
   study: number;
   sect: number;
@@ -69,6 +71,16 @@ export interface PublicSect {
   buildings: Record<BuildingType, number>;
   decorations: { itemId: string; slot: number }[];
   blessingsReceivedToday: number;
+  title: string | null;
+}
+
+export interface AchievementView {
+  id: string;
+  /** Progress toward the target (capped). */
+  progress: number;
+  target: number;
+  /** Local date the seal was earned, or null while still open. */
+  earnedOn: string | null;
 }
 
 export interface FriendRequestView {
@@ -127,6 +139,10 @@ export interface GameState {
   serverNow: number;
   /** Full Seclusion sessions finished, ever. */
   seclusionDone: number;
+  /** Book of Fate (F2): all 16 seals with progress. */
+  achievements: AchievementView[];
+  /** The seal the player shows as a title, or null. */
+  title: string | null;
 }
 
 export interface SeclusionResult {

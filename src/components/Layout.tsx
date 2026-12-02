@@ -6,6 +6,7 @@ import { QuickLog } from "./QuickLog";
 import { SettingsSheet } from "./SettingsSheet";
 import { TutorialGuide } from "./TutorialGuide";
 import { SeclusionChip, SeclusionOverlay, SeclusionWatcher } from "./Seclusion";
+import { AchievementWatcher } from "./Achievements";
 
 /**
  * The game shell (V5): no website header or tab bar. The map and every place page
@@ -25,6 +26,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <SettingsSheet open={settings} onClose={() => setSettings(false)} />
       <TutorialGuide />
       <SeclusionWatcher />
+      <AchievementWatcher />
       <SeclusionChip />
       <SeclusionOverlay />
     </div>

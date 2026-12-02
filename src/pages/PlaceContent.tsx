@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { newRequestId } from "../api/backend";
 import { BuildingPanel, claimFx } from "../components/BuildingPanel";
+import { titleName } from "../components/Achievements";
 import { snapshot } from "../fx/flight";
 import { RealmProgress, SettingsSheet } from "../components/SettingsSheet";
 import { PLACES, PLACE_BY_ID, type PlaceId } from "../components/map/layout";
@@ -34,6 +35,7 @@ export function SectHallContent() {
               <div className="text-sm text-ink-700">
                 {state.user.username} · {COMPANION[state.companion].emoji} {state.companionName}
               </div>
+              {titleName(state.title) && <L className="text-sm font-semibold text-cinnabar-600" t={titleName(state.title)!} />}
             </div>
             <span className="shrink-0 rounded-xl border-2 border-[#3b2a20] bg-[#3b2a20] px-3 py-1 text-center font-serif text-sm font-bold leading-tight text-gold-300" data-sect-rank>
               {rank.en}

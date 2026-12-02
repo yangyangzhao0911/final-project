@@ -1,4 +1,7 @@
 import { useGameState } from "../state/GameContext";
+import { sealTier } from "../game/rules";
+
+export { sealTier };
 import { Card, L, SectionTitle } from "./ui";
 
 const WEEKDAYS: [string, string][] = [
@@ -60,10 +63,6 @@ export function SealJournal() {
   );
 }
 
-/** Seal tier for a day's total points (wellness + study): 0 none, 1 Effort, 2 Progress, 3 Complete. */
-export function sealTier(total: number): number {
-  return total >= 60 ? 3 : total >= 30 ? 2 : total > 0 ? 1 : 0;
-}
 
 export function Seal({ tier, faded }: { tier: number; faded: boolean }) {
   const seal = SEALS[tier];

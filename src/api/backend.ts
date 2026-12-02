@@ -85,6 +85,10 @@ export interface Backend {
   /** End the running session without logging anything. */
   cancelSeclusion(): Promise<void>;
 
+  // ---- Book of Fate (F2) ----
+  /** Show an earned seal as your title (friends see it), or null for none. */
+  setTitle(achievementId: string | null): Promise<void>;
+
   // ---- first run (V3) ----
   /** Name the sect and fox and set first goals (effective today). Only while not yet founded. */
   completeFounding(input: { sectName: string; companion: CompanionId; companionName: string; goals: Goals }): Promise<void>;

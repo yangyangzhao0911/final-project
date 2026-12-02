@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { placePath } from "../components/map/places";
+import { titleName } from "../components/Achievements";
 import type { UserSearchResult } from "../api/backend";
 import { WorldMap } from "../components/map/WorldMap";
 import { Button, Card, L, Modal, SectionTitle } from "../components/ui";
@@ -181,6 +182,7 @@ export function FriendsContent() {
               {visit.sectName}{" "}
               <span className="font-sans text-sm font-normal opacity-70">· {visit.username}</span>
             </h2>
+            {titleName(visit.title) && <p className="text-sm font-semibold text-cinnabar-600">🏅 {label(titleName(visit.title)!)}</p>}
             <p className="mb-2 text-sm text-ink-700">
               {label(REALM[visit.realm])} · Hall Lv.{visit.buildings.hall} · Mine Lv.{visit.buildings.mine} · Array Lv.{visit.buildings.array} · {COMPANION[visit.companion].emoji} {visit.companionName}
             </p>
@@ -268,6 +270,11 @@ export function LeaderboardContent() {
                   <div className="text-[11px] text-ink-700/80">
                     {label(REALM[r.realm])} · Hall Lv.{r.hallLevel}
                   </div>
+                  {titleName(r.title) && (
+                    <div className="text-[11px] font-semibold text-cinnabar-600" data-row-title>
+                      🏅 {label(titleName(r.title)!)}
+                    </div>
+                  )}
                 </td>
                 <td className="py-2 pr-2 text-right tabular-nums">{r.wellness}</td>
                 <td className="py-2 pr-2 text-right tabular-nums">{r.study}</td>

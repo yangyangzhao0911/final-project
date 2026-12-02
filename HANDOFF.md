@@ -65,7 +65,8 @@ src/
     rules.ts             ALL constants & formulas (pure, unit-tested)
     types.ts             shared types (GameState, records, leaderboard rows…)
     time.ts              timezone-aware dates, Monday weeks, LEADERBOARD_TZ
-    solarTerms.ts        24 solar terms (节气) table
+    solarTerms.ts        24 solar terms (节气) table, seasonFor()
+    achievements.ts      Book of Fate: the 16 seals (pure defs) + progress from AchievementFacts
   state/GameContext.tsx  React context: state snapshot, refresh(), run() wrapper, toasts
   state/useSaveRecord.ts save a habit + reward toast + markRecorded (Training Grounds, habit places, Quick Log) + reward fx
   fx/                    game feel (V6), all decorative and reduced-motion aware:
@@ -93,6 +94,7 @@ src/
     BuildingPanel.tsx    claim / upgrade one building (Mine and Array pages, Sect Hall); claimFx()
     UpgradeReveal.tsx    upgrade moment: old sprite → scaffold + dust → light burst → new level, rank, unlocks
     Seclusion.tsx        Seclusion Timer (F1): card at the Scripture Pavilion, candle view, chip, auto-finish watcher
+    Achievements.tsx     Book of Fate (F2): FateContent (Treasure Pavilion), SealBadge, titleName(), new-seal toasts
     SealJournal.tsx      weekly seal (印章) journal
     SettingsSheet.tsx    profile, realm, demo tools, export, delete account, sign out
     TutorialGuide.tsx    first-loop guide (steps 1–5), tutorialPlace() for map highlights
@@ -122,6 +124,7 @@ tests/
   cut-sheet.test.ts      companion sheet cutter: synthetic cases + all four real sheets give 5 framed forms
   places.test.ts         every place has a scene; habit places; tutorial step 1 places; locks; old-route redirects; ranks
   fx.test.ts             icon counts, wisp queue, habitDone, seasons, wisp arcs, sound off by default
+  achievements.test.ts   16 seals with catalog art keys, progress caps, thresholds
 ```
 
 ### Data flow
@@ -236,7 +239,7 @@ Save source PNGs in `art-src/`, run `npm run art:optimize`, and tick the art-gui
 | ID | Task | Size | Owner |
 |---|---|---|---|
 | F1 | **Seclusion Timer (闭关修炼) (complete)** at the Scripture Pavilion: 15/25/50 min; the session is stored in the backend (`startSeclusion` / `finishSeclusion` / `cancelSeclusion`), so it survives a refresh; minutes are logged through the same `applyRecord` as manual study (same caps); leaving early logs whole minutes ≥ 5; finishes by itself anywhere; `seclusionDone` counts full sessions (for F2) [§5.1] | M | claude |
-| F2 | **Book of Fate (仙缘录)**: 16 achievements, cosmetic titles [§5.2] | M | |
+| F2 | **Book of Fate (仙缘录) (complete)** at the Treasure Pavilion (Hall Lv2): 16 seals judged on days/actions only (C5), computed from the player's own data and saved with the date once earned (`user.achievements`); toast on each new seal; `setTitle()` shows one as a title on the stele, friend visits and the Sect Hall; painted `achievements/<id>` replaces the drawn cinnabar seal automatically [§5.2] | M | claude |
 | F3 | **Sect Missions (宗门任务)**: 3 per week, +10 Scholar's Heart each, capped at 30 per week [§5.3] | M | |
 | F4 | **Fox growth**: name, tail ceremony, wardrobe (40/60/80 Scholar's Heart), petting [§5.4] | M | |
 | F5 | **Festivals** with a date table and one free gift decoration per year each [§5.5] | M | |
@@ -273,6 +276,8 @@ Ideas must respect C1–C5.
 ## 11. Status log
 
 Newest first. Format: `YYYY-MM-DD · agent · summary · next`.
+
+- **2026-12-02 · claude** · **F2 complete: Book of Fate (仙缘录)** at the Treasure Pavilion (opens at Sect Hall Lv2). 16 seals (First Step, Stone Gatherer, Builder, Full Day, Seven Seals, Bookworm, Sunseeker, Well Rested, Hydrated Immortal, Gardener, Collector, Kind Heart, Fellow Travelers, Golden Core, Immortal Sect, Deep Focus) defined in `src/game/achievements.ts`; the backend computes `AchievementFacts` (days, actions, levels — never amounts) and after every action saves newly earned seals with the date (`user.achievements`, optional field), so a seal stays earned. New-seal toasts (+ chime). Pick an earned seal as your **title**: shown on the Heaven Ranking Stele, on friend visits and in the Sect Hall (`setTitle`, `GameState.title`, `LeaderboardRow.title`, `PublicSect.title`). Seals use painted `achievements/<id>` when Codex adds them (A7), else a drawn cinnabar seal. `sealTier` moved into rules.ts. 91 tests (backend: earning, persistence, days-not-amounts, Full Day, Seven Seals, titles + friends, old saves); Playwright desktop + phone. **Next:** Codex A4 places (then A6 scenes; A7 seals/UI whenever); Claude F3 Sect Missions or F6 Sect Chronicle.
 
 - **2026-12-02 · claude** · **F1 complete: Seclusion Timer (闭关修炼)** at the Scripture Pavilion. Pick 15/25/50 min → a calm candle view (burning candle, incense, progress ring, your companion resting; keeps the screen awake where allowed) with Hide and Leave early. A chip under the HUD shows the time left anywhere. The session lives in the backend (`user.seclusion`, optional field, no DB bump), so it survives a reload or another tab; when the time is up it finishes by itself and logs the minutes as ordinary study through the new private `applyRecord()` (shared with `saveDailyRecord`, so caps and rewards are identical). Leaving early offers "Log the N minutes you studied?" from 5 minutes up. New rules `SECLUSION_MINUTES`, `SECLUSION_MIN_LOG`, `seclusionMinutes()`; `GameState.seclusion`, `serverNow`, `seclusionDone`; error `seclusion_active`. 83 tests; Playwright desktop + phone (start, hide, reload, leave early, auto-finish on the map, too short). **Next:** F2 Book of Fate.
 

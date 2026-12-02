@@ -225,3 +225,8 @@ export function seclusionMinutes(elapsedMs: number, planned: number): { minutes:
   const complete = e >= planned * 60_000;
   return { minutes: complete ? planned : Math.min(planned, Math.floor(e / 60_000)), complete };
 }
+
+/** Seal tier for a day's total points (wellness + study): 0 none, 1 Effort, 2 Progress, 3 Complete. */
+export function sealTier(total: number): number {
+  return total >= 60 ? 3 : total >= 30 ? 2 : total > 0 ? 1 : 0;
+}

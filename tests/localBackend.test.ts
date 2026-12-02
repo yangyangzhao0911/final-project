@@ -400,3 +400,85 @@ describe("Seclusion Timer (F1)", () => {
     expect((await b.getState()).seclusion?.minutes).toBe(25);
   });
 });
+
+describe("Book of Fate (F2)", () => {
+  const DAY = 86_400_000;
+  const seal = async (b: Awaited<ReturnType<typeof newUser>>, id: string) => (await b.getState()).achievements.find((a) => a.id === id)!;
+
+  it("earns seals from actions and keeps the date they were earned", async () => {
+    const a = await newUser("seeker");
+    expect((await seal(a, "first-step")).earnedOn).toBeNull();
+    await a.saveDailyRecord({ requestId: rid(), category: "water", mode: "add", amount: 2000 });
+    const today = (await a.getState()).today;
+    expect(await seal(a, "first-step")).toMatchObject({ progress: 1, earnedOn: today });
+    expect((await seal(a, "hydrated")).progress).toBe(1);
+    await a.claimBuildingRewards(rid(), "mine");
+    expect((await seal(a, "stone-gatherer")).earnedOn).toBe(today);
+    await a.upgradeBuilding(rid(), "mine");
+    expect((await seal(a, "builder")).earnedOn).toBe(today);
+    nowMs += 3 * DAY;
+    expect((await seal(a, "first-step")).earnedOn).toBe(today); // still the original day
+  });
+
+  it("counts days, never amounts (C5)", async () => {
+    const a = await newUser("scholar");
+    await a.saveDailyRecord({ requestId: rid(), category: "study", mode: "add", amount: 600 });
+    expect((await seal(a, "bookworm")).progress).toBe(1);
+    for (let i = 0; i < 9; i++) {
+      nowMs += DAY;
+      await a.saveDailyRecord({ requestId: rid(), category: "study", mode: "add", amount: 15 });
+    }
+    expect((await seal(a, "bookworm")).earnedOn).not.toBeNull();
+    expect((await seal(a, "sunseeker")).progress).toBe(0);
+  });
+
+  it("Full Day needs all six habits on one day; Seven Seals needs every day of a week", async () => {
+    const a = await newUser("devoted"); // Monday 2026-11-30
+    for (const c of ["diet", "exercise", "outdoor", "sleep", "water"] as const) {
+      await a.saveDailyRecord({ requestId: rid(), category: c, mode: "set", amount: c === "diet" ? 1 : 10 });
+    }
+    expect((await seal(a, "full-day")).earnedOn).toBeNull();
+    await a.saveDailyRecord({ requestId: rid(), category: "study", mode: "add", amount: 15 });
+    expect((await seal(a, "full-day")).earnedOn).not.toBeNull();
+    for (let i = 1; i < 7; i++) {
+      nowMs += DAY;
+      await a.saveDailyRecord({ requestId: rid(), category: "water", mode: "add", amount: 250 });
+    }
+    expect((await seal(a, "seven-seals")).progress).toBe(7);
+    expect((await seal(a, "seven-seals")).earnedOn).not.toBeNull();
+  });
+
+  it("titles: only earned seals, shown to friends on the stele and on visits", async () => {
+    const a = await newUser("titled");
+    const b = await newUser("friendo");
+    await expectCode(a.setTitle("first-step"), "invalid_input");
+    await a.saveDailyRecord({ requestId: rid(), category: "sleep", mode: "set", amount: 8 });
+    await a.setTitle("first-step");
+    await expectCode(a.setTitle("immortal-sect"), "invalid_input");
+    expect((await a.getState()).title).toBe("first-step");
+    await a.sendFriendRequest(b.currentUserId()!);
+    const req = (await b.listFriends()).requests[0];
+    await b.respondFriendRequest(req.id, true);
+    const row = (await b.getFriendLeaderboard()).rows.find((r) => r.username === "titled")!;
+    expect(row.title).toBe("first-step");
+    expect((await b.getPublicSect(a.currentUserId()!)).title).toBe("first-step");
+    await a.setTitle(null);
+    expect((await a.getState()).title).toBeNull();
+  });
+
+  it("older saves without the new fields still load (no DB version bump)", async () => {
+    const a = await newUser("legacy2");
+    const raw = JSON.parse(kv.getItem("immortal-life.db.v1")!);
+    for (const u of Object.values(raw.users) as Record<string, unknown>[]) {
+      delete u.achievements;
+      delete u.title;
+      delete u.seclusion;
+      delete u.seclusionDone;
+    }
+    kv.setItem("immortal-life.db.v1", JSON.stringify(raw));
+    const s = await a.getState();
+    expect(s.achievements).toHaveLength(16);
+    expect(s.title).toBeNull();
+    expect(s.seclusion).toBeNull();
+  });
+});

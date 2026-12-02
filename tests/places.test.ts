@@ -42,7 +42,8 @@ describe("place pages (V5)", () => {
     expect(unlockLevel("summit")).toBe(4);
     const open = PLACES.filter((p) => unlockLevel(p.id) === 0).map((p) => p.id);
     for (const id of ["training", "hall", "mine", "array", "fox", "garden", "pier", "stele"]) expect(open).toContain(id);
-    for (const p of PLACES) if (unlockLevel(p.id) > 0) expect(SCENES[p.id].kind).toBe("soon");
+    expect(SCENES.treasure.kind).toBe("fate");
+    for (const id of ["lotus", "summit"] as const) expect(SCENES[id].kind).toBe("soon");
   });
 
   it("redirects the old tab links to their places", () => {

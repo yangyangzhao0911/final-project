@@ -35,6 +35,9 @@ import {
   revealCap,
   revealUnlock,
   SECLUSION,
+  FATE,
+  fateEarned,
+  newSeal,
   seclusionAsk,
   seclusionLog,
   seclusionLogged,
@@ -47,6 +50,7 @@ import {
 } from "../src/i18n";
 import { SOLAR_TERMS } from "../src/game/solarTerms";
 import { SCENES } from "../src/components/map/places";
+import { ACHIEVEMENTS } from "../src/game/achievements";
 
 describe("English (中文) labels", () => {
   it("label() puts English first and Chinese in parentheses", () => {
@@ -86,6 +90,9 @@ describe("English (中文) labels", () => {
       ...([["reveal", REVEAL_TITLE], ["continue", CONTINUE], ["sound", SOUND_LABEL], ["soundHint", SOUND_HINT], ["allDone", ALL_DONE], ["bonus", revealBonus(10)], ["rank", revealRank(SECT_RANKS[1])], ["cap", revealCap(3)], ["unlock", revealUnlock({ en: "Lotus Lake", zh: "莲湖" })]] as [string, Bi][]),
       ...SECT_RANKS.map((b, i) => [`rank.${i + 1}`, b] as [string, Bi]),
       ...Object.entries(SECLUSION).map(([k, b]) => [`seclusion.${k}`, b] as [string, Bi]),
+      ...Object.entries(FATE).map(([k, b]) => [`fate.${k}`, b] as [string, Bi]),
+      ...([["earned", fateEarned("2026-12-02")], ["newOpen", newSeal({ en: "Bookworm", zh: "书虫" }, true)], ["newLocked", newSeal({ en: "Bookworm", zh: "书虫" }, false)]] as [string, Bi][]),
+      ...ACHIEVEMENTS.flatMap((a) => [[`seal.${a.id}`, a.name], [`seal.${a.id}.how`, a.how]] as [string, Bi][]),
       ...([["ask", seclusionAsk(18)], ["log", seclusionLog(18)], ["logged", seclusionLogged(25)]] as [string, Bi][]),
       ...Object.entries(HABIT_TIPS).map(([k, b]) => [`tip.${k}`, b] as [string, Bi]),
       ...Object.entries(SCENES).map(([k, s]) => [`scene.${k}`, s.blurb] as [string, Bi]),

@@ -323,3 +323,22 @@ export const SECLUSION = {
 export const seclusionAsk = (min: number): Bi => ({ en: `Log the ${min} minutes you studied?`, zh: `记录已学习的 ${min} 分钟？` });
 export const seclusionLog = (min: number): Bi => ({ en: `Log ${min} min`, zh: `记录 ${min} 分钟` });
 export const seclusionLogged = (min: number): Bi => ({ en: `${min} minutes logged as study.`, zh: `已记录 ${min} 分钟学习。` });
+
+// ---------------------------------------------------------------- Book of Fate (F2)
+
+export const FATE = {
+  title: { en: "Book of Fate", zh: "仙缘录" } as Bi,
+  intro: {
+    en: "Seals for the small things you keep doing. They count days and actions, never bigger amounts, and they're only for fun — show one as your title.",
+    zh: "为你坚持的小事盖上的印。只计天数与次数，不比多少，纯属趣味——可以选一枚作为称号。",
+  } as Bi,
+  yourTitle: { en: "Your title", zh: "称号" } as Bi,
+  noTitle: { en: "No title", zh: "不显示" } as Bi,
+  titleHint: { en: "Friends see it on the Heaven Ranking Stele and when they visit.", zh: "仙友会在天榜碑和参观时看到。" } as Bi,
+  sealsLabel: { en: "seals", zh: "枚印" } as Bi,
+};
+export const fateEarned = (date: string): Bi => ({ en: `Earned ${date}`, zh: `${date} 获得` });
+export const newSeal = (name: Bi, open: boolean): Bi =>
+  open
+    ? { en: `New seal: ${name.en}! See it in the Book of Fate.`, zh: `新印：${name.zh}！去仙缘录看看。` }
+    : { en: `New seal: ${name.en}! The Book of Fate opens with the Treasure Pavilion (Hall Lv.2).`, zh: `新印：${name.zh}！大殿 2 级开启珍宝阁后可在仙缘录查看。` };

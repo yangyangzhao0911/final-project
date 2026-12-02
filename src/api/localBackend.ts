@@ -31,11 +31,14 @@ import {
   sectScore,
   upgradeBlock,
   upgradeCost,
+  REALMS,
+  sealTier,
   SECLUSION_MIN_LOG,
   isSeclusionLength,
   seclusionMinutes,
 } from "../game/rules";
 import { LEADERBOARD_TZ, addDays, daysBetween, localDate, weekDates, weekStart } from "../game/time";
+import { ACHIEVEMENTS, achievementProgress, earnedNow, type AchievementFacts } from "../game/achievements";
 import type {
   Balances,
   BuildingState,
@@ -82,6 +85,9 @@ interface UserRow {
   // F1 Seclusion Timer — optional, defaults when missing
   seclusion?: { startedAt: number; minutes: number } | null;
   seclusionDone?: number;
+  // F2 Book of Fate — seal id → local date earned (kept once earned), and the chosen title
+  achievements?: Record<string, string>;
+  title?: string | null;
 }
 
 /** Accounts created before V3 have no onboarding record: treat them as founded and finished. */
@@ -238,6 +244,7 @@ export class LocalBackend implements Backend {
       const seen = (db.processed[user.id] ??= {});
       if (requestId && seen[requestId]) return seen[requestId].result as T;
       const result = fn(db, user);
+      this.syncAchievements(db, user);
       if (requestId) {
         seen[requestId] = { at: this.clock(), result };
         const keys = Object.keys(seen);
@@ -247,6 +254,78 @@ export class LocalBackend implements Backend {
       }
       this.save(db);
       return result;
+    });
+  }
+
+  // ---------- Book of Fate (F2) ----------
+
+  /** Counts of days and actions the 16 seals are judged on (never amounts, C5). */
+  private achievementFacts(db: DB, user: UserRow): AchievementFacts {
+    const days = db.records[user.id] ?? {};
+    const f: AchievementFacts = {
+      loggedDays: 0,
+      mineClaims: 0,
+      upgrades: user.buildings.hall.level + user.buildings.mine.level + user.buildings.array.level - 3,
+      fullDays: 0,
+      bestSealWeek: 0,
+      studyDays: 0,
+      outdoorDays: 0,
+      sleepDays: 0,
+      waterGoalDays: 0,
+      placedDecorations: user.decorations.filter((d) => d.slot !== null).length,
+      ownedKinds: new Set(user.decorations.map((d) => d.itemId)).size,
+      blessingsSent: db.blessings.filter((b) => b.from === user.id).length,
+      friends: this.friendIds(db, user.id).length,
+      realmIndex: Math.max(0, REALMS.findIndex((r) => r.id === realmFor(this.lifetimePoints(db, user.id)))),
+      hallLevel: user.buildings.hall.level,
+      seclusionDone: user.seclusionDone ?? 0,
+    };
+    for (const [date, recs] of Object.entries(days)) {
+      const v = (c: Category) => recs[c]?.value ?? 0;
+      if (CATEGORIES.some((c) => v(c) > 0)) f.loggedDays++;
+      if (CATEGORIES.every((c) => v(c) > 0)) f.fullDays++;
+      if (v("study") > 0) f.studyDays++;
+      if (v("outdoor") > 0) f.outdoorDays++;
+      if (v("sleep") > 0) f.sleepDays++;
+      if (v("water") > 0 && v("water") >= this.goalsFor(db, user.id, date).water) f.waterGoalDays++;
+    }
+    const weeks: Record<string, number> = {};
+    for (const [date, s] of Object.entries(db.scores[user.id] ?? {})) {
+      if (sealTier(s.wellness + s.study) > 0) weeks[weekStart(date)] = (weeks[weekStart(date)] ?? 0) + 1;
+    }
+    f.bestSealWeek = Math.max(0, ...Object.values(weeks));
+    f.mineClaims = db.ledger.filter((l) => l.userId === user.id && l.type === "claim:mine").length;
+    return f;
+  }
+
+  /** After every action: write down newly earned seals with today's date (they stay earned). */
+  private syncAchievements(db: DB, user: UserRow) {
+    const earned = (user.achievements ??= {});
+    const today = this.today(db, user);
+    for (const id of earnedNow(this.achievementFacts(db, user))) earned[id] ??= today;
+  }
+
+  private achievementViews(db: DB, user: UserRow) {
+    const progress = achievementProgress(this.achievementFacts(db, user));
+    const today = this.today(db, user);
+    const saved = user.achievements ?? {};
+    return ACHIEVEMENTS.map((a) => ({
+      id: a.id,
+      progress: saved[a.id] ? a.target : progress[a.id],
+      target: a.target,
+      earnedOn: saved[a.id] ?? (progress[a.id] >= a.target ? today : null),
+    }));
+  }
+
+  async setTitle(achievementId: string | null): Promise<void> {
+    return this.mutate(null, (db, user) => {
+      if (achievementId === null) {
+        user.title = null;
+        return;
+      }
+      const earned = this.achievementViews(db, user).find((a) => a.id === achievementId)?.earnedOn;
+      if (!earned) throw new GameError("invalid_input");
+      user.title = achievementId;
     });
   }
 
@@ -393,6 +472,8 @@ export class LocalBackend implements Backend {
       seclusion: user.seclusion ? { ...user.seclusion } : null,
       serverNow: this.now(db),
       seclusionDone: user.seclusionDone ?? 0,
+      achievements: this.achievementViews(db, user),
+      title: user.title ?? null,
     };
   }
 
@@ -690,6 +771,7 @@ export class LocalBackend implements Backend {
         isMe: id === me.id,
         hallLevel: u.buildings.hall.level,
         realm: realmFor(this.lifetimePoints(db, id)),
+        title: u.title ?? null,
         wellness,
         study,
         sect: sectScore(levels, u.decorations.filter((d) => d.slot !== null).length),
@@ -715,6 +797,7 @@ export class LocalBackend implements Backend {
       buildings: { hall: u.buildings.hall.level, mine: u.buildings.mine.level, array: u.buildings.array.level },
       decorations: u.decorations.filter((d) => d.slot !== null).map((d) => ({ itemId: d.itemId, slot: d.slot! })),
       blessingsReceivedToday: db.blessings.filter((b) => b.to === userId && b.date === today).length,
+      title: u.title ?? null,
     };
   }
 
