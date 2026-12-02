@@ -214,7 +214,7 @@ Put your name (`claude` / `codex`) in **Owner** when you start, and record it in
 |---|---|---|---|
 | A1 | **References (complete)** Autumn Lantern fox and hall, plus the turtle, fox, horse and rabbit evolution sheets (cut automatically into `companions/<id>-1..5`, used by the companion feature) [art-guide §7, §10] | S | codex |
 | A2 | **Screens + map (8 of 8 complete)**. Approved landscape and mobile titles, three prologue panels, Dawn Bell, Honey Stone island base, and clouds for locked map areas. See art-guide §§5–6. | M | codex |
-| A3 | Buildings + construction overlay (12) | M | codex |
+| A3 | **Buildings + construction overlay (complete, 12 of 12)** | M | codex |
 | A4 | Places (14) | M | codex |
 | A5 | Fox poses + tail + wardrobe (11) | M | codex |
 | A6 | Scene backgrounds (16) | L | codex |
@@ -265,7 +265,15 @@ Ideas must respect C1–C5.
 
 Newest first. Format: `YYYY-MM-DD · agent · summary · next`.
 
+- **2026-12-01 · codex** · Finished A3 with the approved Mine Lv.4 (A) and Array Lv.4 (A). Optimized all 12 approved sprites and checked them off in the art guide. Played all nine upgrades through the V5 place pages, verified the final tiers and Hall Lv.4 halo spacing on the sect map at phone width, and confirmed all 12 art gallery entries load. **Next** · Review the A3 PR. The scaffold art is ready for the V6 upgrade reveal.
+
 - **2026-12-01 · claude** · Reviewed and merged Codex's **PR #3** (A2 screens + cloud fog; checked in the real game at desktop and phone width). **V5 complete: place pages, game HUD, Quick Log.** No more tab bar: the map is full-screen with a floating HUD (profile chip → settings, resources), season/today/Places chips, the companion bubble and the **Quick Log talisman (符)** bottom-right (uses `ui/talisman-quicklog` when it exists). Every place opens **`#/place/<id>`**: `ScenePage` shows `scenes/<id>` full-screen when painted, otherwise the map held still and zoomed on the place; plaque + scroll panel + peeking companion + cloud wipe. Content per place comes from the `SCENES` table (`src/components/map/places.ts`). New: Sect Hall overview with **sect ranks** (Humble Hermitage → Rising Sect → Renowned Sect → Immortal Sect), habit tips, "what fills it" on Mine/Array. `BuildingModal` → `BuildingPanel`; `useSaveRecord()` shared by every logging surface. Return to Sect lands with the place you left in view. Tutorial step 1 completes on the Training Grounds or any habit place; step 3 at the building says "Tap Claim". `NAV` removed. 71 tests; Playwright: full tutorial through place pages, all 17 places from the Places list, Quick Log, Jade Well logging, garden buy + place, sample friend on Pier/Stele, old links redirect, phone 390 px with no horizontal scroll, no console errors. **Art note for Codex (A6):** art-guide §9 now says where the panel sits (subject in the upper-middle third; phones show only the middle third of the width). **Next:** Codex A3 buildings, then A6 scenes; Claude V6 (juice).
+
+- **2026-12-01 · codex** · Integrated the approved Sect Hall Lv.4 (A), Spirit Stone Mine Lv.3 (A), and Qi Gathering Array Lv.3 (B). Verified that the map switches sprites at those levels and that all three load in the gallery. The Hall Lv.4 export now has transparent padding to clear the Summit Pagoda nameplate. **Next** · Review the options for Mine Lv.4 and Array Lv.4, then verify the full art set and open the A3 PR.
+
+- **2026-12-01 · codex** · Integrated the approved Sect Hall Lv.3 (A), Spirit Stone Mine Lv.2 (B), and Qi Gathering Array Lv.2 (B). Verified that upgrading each building shows the corresponding sprite on the sect map and that all three WebPs load in the art gallery. **Next** · Review the options for Hall Lv.4, Mine Lv.3, and Array Lv.3.
+
+- **2026-12-01 · codex** · Integrated the approved A3 sprites for Sect Hall Lv.2 (A), Spirit Stone Mine Lv.1 (B), Qi Gathering Array Lv.1 (B), and the construction overlay (A). Verified the new buildings on the sect map and all four sprites in the art gallery. V6 will use the scaffold for the upgrade reveal. **Next** · Review the options for Hall Lv.3, Mine Lv.2, and Array Lv.2.
 
 - **2026-11-30 · codex** · Finished A2 with the approved B artwork. Optimized the landscape and mobile title, three prologue panels, Dawn Bell, and cloud fog. Verified the art in the opening flow and Art Gallery, and confirmed that tapping the painted fog shows the existing lock notice. **Next** · Review A3 building art on its own branch.
 

@@ -324,10 +324,10 @@ Order: **references first**, then screens and map, then buildings (they are the 
 - [x] `map/island-base` · [x] `map/cloud-fog`
 
 **Buildings**
-- [ ] `buildings/hall-2` · [ ] `buildings/hall-3` · [ ] `buildings/hall-4`
-- [ ] `buildings/mine-1` · [ ] `buildings/mine-2` · [ ] `buildings/mine-3` · [ ] `buildings/mine-4`
-- [ ] `buildings/array-1` · [ ] `buildings/array-2` · [ ] `buildings/array-3` · [ ] `buildings/array-4`
-- [ ] `buildings/construction-overlay`
+- [x] `buildings/hall-2` · [x] `buildings/hall-3` · [x] `buildings/hall-4`
+- [x] `buildings/mine-1` · [x] `buildings/mine-2` · [x] `buildings/mine-3` · [x] `buildings/mine-4`
+- [x] `buildings/array-1` · [x] `buildings/array-2` · [x] `buildings/array-3` · [x] `buildings/array-4`
+- [x] `buildings/construction-overlay`
 
 **Places**
 - [ ] `places/training-grounds` · [ ] `places/kitchen` · [ ] `places/jade-well` · [ ] `places/martial-plaza`
