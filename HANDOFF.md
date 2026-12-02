@@ -67,10 +67,16 @@ src/
     time.ts              timezone-aware dates, Monday weeks, LEADERBOARD_TZ
     solarTerms.ts        24 solar terms (节气) table
   state/GameContext.tsx  React context: state snapshot, refresh(), run() wrapper, toasts
-  state/useSaveRecord.ts save a habit + reward toast + markRecorded (Training Grounds, habit places, Quick Log)
+  state/useSaveRecord.ts save a habit + reward toast + markRecorded (Training Grounds, habit places, Quick Log) + reward fx
+  fx/                    game feel (V6), all decorative and reduced-motion aware:
+    flight.ts            floatText / flyIcons (into the HUD [data-resource]) / pulse on a fixed #fx-layer (plain DOM)
+    flows.ts             queue of reward wisps (habit place → Mine/Array) that the map plays when it's on screen
+    sound.ts             opt-in Web Audio synth (pluck, chime, bell) + vibration; off by default (localStorage)
+    count.ts, useCountUp.ts  how many icons fly; HUD numbers roll up
   components/
     map/WorldMap.tsx     the explorable sect map: camera (pan/zoom/momentum/memory), places, plaques, badges, slots, night
     map/layout.ts        WHERE everything is: places (anchor, width, art key, habit, unlock), slots, paths, bridges, terrain
+    map/Wisps.tsx        reward wisps flying in an arc to the Mine/Array, then the badge pops
     map/places.ts        WHAT each place opens: SCENES table (content kind, scenes/* art key, blurb, backdrop zoom),
                          placePath(), habitPlace(), isPracticePlace(), legacy route mapping
     map/Terrain.tsx      code-drawn cartoon island (replaced by map/island-base art when it exists)
@@ -84,11 +90,12 @@ src/
     CloudWipe.tsx        clouds part when a place or the map opens (instant with reduced motion)
     GameHud.tsx          floating HUD: profile chip (map) or Return to Sect (places) + the three resources
     QuickLog.tsx         Quick Log talisman (符) + sheet: all six habits as compact rows, from anywhere
-    BuildingPanel.tsx    claim / upgrade one building (Mine and Array pages, Sect Hall)
+    BuildingPanel.tsx    claim / upgrade one building (Mine and Array pages, Sect Hall); claimFx()
+    UpgradeReveal.tsx    upgrade moment: old sprite → scaffold + dust → light burst → new level, rank, unlocks
     SealJournal.tsx      weekly seal (印章) journal
     SettingsSheet.tsx    profile, realm, demo tools, export, delete account, sign out
     TutorialGuide.tsx    first-loop guide (steps 1–5), tutorialPlace() for map highlights
-    Petals.tsx           CSS petal drift for title/story screens
+    Petals.tsx           <Drift kind> petals / snow / leaves / fireflies (title, story, seasons, all-six-done)
     Layout.tsx, ui.tsx   game shell (HUD, Quick Log, settings, tutorial; no tab bar), buttons, cards, modal, toasts
   pages/                 Title, Prologue, Auth (founding step 1), Founding (steps 2–4), DawnBell, Sect (world map),
                          Place (#/place/<id> → content below), ArtGallery (#/art), MapReference (#/map-reference, no sign-in)
@@ -113,6 +120,7 @@ tests/
   map.test.ts            layout: art keys exist, places on the island, no overlapping footprints, one place per habit
   cut-sheet.test.ts      companion sheet cutter: synthetic cases + all four real sheets give 5 framed forms
   places.test.ts         every place has a scene; habit places; tutorial step 1 places; locks; old-route redirects; ranks
+  fx.test.ts             icon counts, wisp queue, habitDone, seasons, wisp arcs, sound off by default
 ```
 
 ### Data flow
@@ -206,7 +214,7 @@ Put your name (`claude` / `codex`) in **Owner** when you start, and record it in
 | V3 | **Opening flow (complete)**: Title (Begin 启程, once per tab) → Prologue (3 panels, once per browser, replayable) → sign-up = Founding step 1 → Founding steps 2–4 (sect name, fox name, first goals effective today) → 5-step TutorialGuide that advances from game state (Training Grounds → log → claim → upgrade → +30 gift) → Dawn Bell once per local day. New ops `completeFounding`, `advanceTutorial`, `claimWelcomeGift`, `ringDawnBell`; optional user fields with read-time defaults (no DB version bump; pre-V3 accounts count as founded + done). Uses `title/*`, `prologue/*`, `dawn/bell` art when present [§2, §6] | L | claude |
 | V4 | **Explorable world map (complete)**: `src/components/map/` — drag/pinch/wheel/keys, momentum, camera memory, Places list; 17 places (3 cloud-locked until Hall Lv2/3/4) laid out in `layout.ts`; code-drawn cartoon terrain (cliffs, hall terrace, spire, pillar, knoll, moat + bridges, plaza, stream + waterfall, paths, trees); painted art (`buildings/*`, `places/*`, `decorations/*`, `map/island-base`) replaces placeholders automatically; habit places open Practice focused on that habit; `tests/map.test.ts` [§3.1, §3.3] | L | claude |
 | V5 | **Place pages + HUD + Quick Log (complete)**: every place opens `#/place/<id>` (17 pages from the `SCENES` table in `map/places.ts`) with `scenes/*` art or the still map zoomed on the place, a name plaque, a paper-scroll panel and a cloud wipe; the floating `GameHud` replaces the header and tab bar; the Quick Log talisman logs any habit from anywhere; v1 pages became place content (Training Grounds = all habits, each habit place = its card + tip, Sect Hall = rank + realm + all buildings + unlocks, Mine/Array = claim/upgrade + what fills it, Pier = friends, Stele = leaderboard); old routes redirect; the tutorial runs through place pages [§3.2, §3.4, §7] | L | claude |
-| V6 | **Juice layer**: reward flights, claim burst, upgrade reveal, ambient cranes and fox walk, reduced-motion fallbacks, optional Web Audio sounds [§4] | M | claude |
+| V6 | **Game feel (complete)**: "+N" floats on logging, reward wisps along arcs to the Mine/Array on the map, claim bursts into rolling HUD counters, upgrade reveal with the A3 scaffold (Hall: new rank, cap, unlocked places), goal-met shimmer + sparkles, all-six-done petals/fireflies, cranes, seasonal snow/petals/leaves/fireflies, opt-in Web Audio sound + vibration; reduced-motion fallbacks everywhere. Not done: the companion walking between places (backlog) [§4] | M | claude |
 
 ### Proposal v2: P2 art (Codex)
 
@@ -264,6 +272,8 @@ Ideas must respect C1–C5.
 ## 11. Status log
 
 Newest first. Format: `YYYY-MM-DD · agent · summary · next`.
+
+- **2026-12-02 · claude** · Reviewed and merged Codex's **PR #4** (A3: 12 building sprites + construction scaffold). Checked all four tiers on the map (desktop, phone, night, zoomed out), claim/upgrade on the place pages and the gallery — sprites sit on their anchors and the Hall Lv4 halo clears the Summit plaque. **V6 complete: game feel** (new `src/fx/`): logging pops a "+N" float from the tapped button (study's Scholar's Heart flies into the HUD), and Mine/Array rewards travel as **glowing wisps on the map** from the habit's place (played when you return, or right after closing the Quick Log); claims burst into the HUD counter, which rolls up; upgrades open **`UpgradeReveal`** (old sprite → bamboo scaffold + dust → light burst → new level; the Hall adds its new rank, the new cap and any place whose clouds part); places whose goal is met glow and sparkle; all six logged = petals by day / fireflies at night and a gold "Today complete (圆满)" chip; cranes cross the sky; seasonal snow / petals / leaves / fireflies from the solar term. **Sound & vibration** toggle in Settings (Web Audio synth, no files; off by default; no AudioContext until it's on). `habitDone()` in rules is now the one goal-met rule. Every effect has a reduced-motion version. 78 tests; Playwright: tutorial, wisps, claim burst, both reveals, all-six-done, sound toggle, reduced motion, phone, no console errors. **Next for Codex:** **A4 places (14 sprites)** — the map is the hub and the code-drawn places now stand next to painted buildings — then A6 scenes; `ui/talisman-quicklog` (A7) is used automatically if it arrives early. **Next for Claude:** a P3 function (F-tasks), e.g. the Seclusion Timer or the Book of Fate.
 
 - **2026-12-01 · codex** · Finished A3 with the approved Mine Lv.4 (A) and Array Lv.4 (A). Optimized all 12 approved sprites and checked them off in the art guide. Played all nine upgrades through the V5 place pages, verified the final tiers and Hall Lv.4 halo spacing on the sect map at phone width, and confirmed all 12 art gallery entries load. **Next** · Review the A3 PR. The scaffold art is ready for the V6 upgrade reveal.
 

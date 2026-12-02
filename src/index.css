@@ -152,6 +152,35 @@
 @keyframes talisman-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
 .talisman-sway { animation: talisman-sway 3.6s ease-in-out infinite; transform-origin: 50% 0; }
 
+/* ---- game feel (V6) ---- */
+/* cranes cross the map sky about every 40 s; wings beat */
+@keyframes crane-cross {
+  0% { transform: translate(-500px, 470px); }
+  42% { transform: translate(3600px, 230px); }
+  100% { transform: translate(3600px, 230px); }
+}
+.crane-cross { animation: crane-cross 40s linear 6s infinite both; }
+@keyframes crane-flap { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.25); } }
+.crane-flap { animation: crane-flap 0.9s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 70%; }
+
+/* drifting particles: snow, leaves, fireflies (petals reuse .petal-drift) */
+@keyframes snow-fall { 0% { transform: translate(0, -5vh); opacity: 0; } 10% { opacity: 0.95; } 50% { transform: translate(3vw, 50vh); } 100% { transform: translate(-2vw, 108vh); opacity: 0.2; } }
+.snow-fall { animation: snow-fall 13s linear infinite; }
+@keyframes leaf-drift { 0% { transform: translate(0, -5vh) rotate(0deg); opacity: 0; } 10% { opacity: 0.95; } 100% { transform: translate(-16vw, 110vh) rotate(-400deg); opacity: 0; } }
+.leaf-drift { animation: leaf-drift 11s linear infinite; }
+@keyframes firefly { 0%, 100% { transform: translate(0, 0); opacity: 0.15; } 25% { transform: translate(18px, -14px); opacity: 1; } 50% { transform: translate(-10px, -30px); opacity: 0.4; } 75% { transform: translate(-22px, -6px); opacity: 1; } }
+.firefly { animation: firefly 6s ease-in-out infinite; box-shadow: 0 0 10px 4px rgba(255, 230, 120, 0.75); }
+
+/* upgrade reveal stages */
+@keyframes reveal-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-3px) rotate(-0.6deg); } 75% { transform: translateX(3px) rotate(0.6deg); } }
+.reveal-shake { animation: reveal-shake 0.28s ease-in-out infinite; }
+@keyframes reveal-burst { 0% { transform: scale(0.2); opacity: 0; } 30% { opacity: 1; } 100% { transform: scale(2.4); opacity: 0; } }
+.reveal-burst { animation: reveal-burst 0.9s ease-out both; }
+@keyframes reveal-pop { 0% { transform: scale(0.6) translateY(20px); opacity: 0; } 60% { transform: scale(1.06); opacity: 1; } 100% { transform: none; opacity: 1; } }
+.reveal-pop { animation: reveal-pop 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+@keyframes dust-puff { 0% { transform: scale(0.3); opacity: 0; } 40% { opacity: 0.95; } 100% { transform: scale(1.25) translateY(-14px); opacity: 0; } }
+.dust-puff { animation: dust-puff 1.1s ease-out infinite; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important;

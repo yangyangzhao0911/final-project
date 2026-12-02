@@ -169,6 +169,8 @@ On the first open of each day (in the player's timezone):
 
 ## 4. Game feel (“juice”)
 
+> **Built (V6).** `src/fx/` (floats, flights, wisp queue, Web Audio), `map/Wisps.tsx`, `UpgradeReveal.tsx`, `<Drift>`. Still open: the fox walking between places.
+
 | Moment | Feedback |
 |---|---|
 | Log a habit | The button presses in like a stamp; a “+20 Qi (灵气)” float; glowing **wisps fly along the path** from the habit's place to the Array or Mine; the storage badge pulses; the fox reacts |

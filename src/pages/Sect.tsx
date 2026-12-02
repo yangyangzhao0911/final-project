@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { WorldMap, timeOfDay } from "../components/map/WorldMap";
 import { PLACES, type PlaceDef, type PlaceId } from "../components/map/layout";
@@ -7,9 +7,11 @@ import { Companion } from "../components/Companion";
 import { placePath } from "../components/map/places";
 import { tutorialPlace } from "../components/TutorialGuide";
 import { L, Modal } from "../components/ui";
-import { CATEGORIES, SCALE, companionStage, petMood, upgradeBlock } from "../game/rules";
-import { solarTermFor } from "../game/solarTerms";
-import { LOCKED_PLACE, PET_LINES, PLACES_LABEL } from "../i18n";
+import { CATEGORIES, SCALE, companionStage, habitDone, petMood, upgradeBlock } from "../game/rules";
+import { seasonFor, solarTermFor, type Season } from "../game/solarTerms";
+import { ALL_DONE, LOCKED_PLACE, PET_LINES, PLACES_LABEL } from "../i18n";
+import { Drift, type DriftKind } from "../components/Petals";
+import { subscribeFlows, takeFlows, type Flow } from "../fx/flows";
 import { pickByDate, useHour } from "../hooks";
 import { useGameState } from "../state/GameContext";
 import type { Category } from "../game/types";
@@ -34,6 +36,11 @@ export function SectPage() {
   const mood = petMood(state.records, state.goalsToday, Date.now() - lastRecordAt < 60_000);
   const line = pickByDate(PET_LINES[mood], state.today);
   const tutorialTarget = state.onboarding.tutorialStep < 6 ? tutorialPlace(state.onboarding.tutorialStep, pending) : undefined;
+  const met = Object.fromEntries(CATEGORIES.map((c) => [c, habitDone(c, state.records[c]?.value ?? 0, state.goalsToday[c])])) as Record<Category, boolean>;
+  const time = timeOfDay(hour);
+  const allDone = loggedCount === CATEGORIES.length;
+  const drift = allDone ? (time === "night" ? "firefly" : "petal") : seasonalDrift(seasonFor(state.today), time === "night");
+  const flows = useMapFlows();
 
   // every place opens its own page; cloud-locked ones explain how to clear the clouds
   const select = (id: PlaceId) => {
@@ -51,7 +58,10 @@ export function SectPage() {
         levels={levels}
         decorations={slots}
         pending={pending}
-        time={timeOfDay(hour)}
+        time={time}
+        met={met}
+        flows={flows.list}
+        onFlowDone={flows.done}
         logged={logged}
         upgradable={upgradable}
         companion={{ kind: state.companion, stage: companionStage(state.realm) }}
@@ -72,9 +82,16 @@ export function SectPage() {
           </span>
           <Link
             to={placePath("training")}
-            className="rounded-full border-2 border-[#3b2a20] bg-paper-50/95 px-3 py-1 text-xs font-bold text-ink-900 shadow-md hover:bg-white"
+            className={`rounded-full border-2 border-[#3b2a20] px-3 py-1 text-xs font-bold shadow-md ${allDone ? "bg-gold-300 text-ink-900 hover:bg-gold-400" : "bg-paper-50/95 text-ink-900 hover:bg-white"}`}
+            data-today={loggedCount}
           >
-            Today (今日) {loggedCount}/6 · Training Grounds →
+            {allDone ? (
+              <>
+                ✦ {ALL_DONE.en} <span lang="zh">({ALL_DONE.zh})</span> 6/6
+              </>
+            ) : (
+              <>Today (今日) {loggedCount}/6 · Training Grounds →</>
+            )}
           </Link>
           <button
             type="button"
@@ -133,6 +150,11 @@ export function SectPage() {
         </ul>
       </Modal>
 
+      {drift && (
+        <div className="pointer-events-none absolute inset-0 z-[5]">
+          <Drift kind={drift} count={allDone ? 26 : 16} />
+        </div>
+      )}
       <CloudWipe />
     </div>
   );
@@ -141,4 +163,41 @@ export function SectPage() {
 const ORDER: PlaceId[] = ["training", "hall", "mine", "array", "kitchen", "martial", "terrace", "moon", "well", "scripture", "fox", "garden", "pier", "stele", "treasure", "lotus", "summit"];
 function placeOrder(a: PlaceDef, b: PlaceDef) {
   return ORDER.indexOf(a.id) - ORDER.indexOf(b.id);
+}
+
+/** Seasonal ambience from the solar term (proposal-v2 §4). Summer is quiet by day, fireflies at night. */
+function seasonalDrift(season: Season, night: boolean): DriftKind | null {
+  if (season === "winter") return "snow";
+  if (season === "spring") return "petal";
+  if (season === "autumn") return "leaf";
+  return night ? "firefly" : null;
+}
+
+/**
+ * Reward wisps waiting from other pages (fx/flows). They play once the clouds have
+ * parted and no sheet covers the map (e.g. right after closing the Quick Log).
+ */
+function useMapFlows() {
+  const [list, setList] = useState<Flow[]>([]);
+  useEffect(() => {
+    let ready = false;
+    const pull = () => {
+      if (!ready || document.querySelector('[role="dialog"]')) return;
+      const f = takeFlows();
+      if (f.length) setList((l) => [...l, ...f]);
+    };
+    const warm = setTimeout(() => {
+      ready = true;
+      pull();
+    }, 850);
+    const poll = setInterval(pull, 400);
+    const unsub = subscribeFlows(pull);
+    return () => {
+      clearTimeout(warm);
+      clearInterval(poll);
+      unsub();
+    };
+  }, []);
+  const done = useCallback((id: number) => setList((l) => l.filter((f) => f.id !== id)), []);
+  return { list, done };
 }

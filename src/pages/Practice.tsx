@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { CATEGORIES, CATEGORY_RULES, GOAL_LIMITS, baseReward } from "../game/rules";
+import { CATEGORIES, CATEGORY_RULES, GOAL_LIMITS, baseReward, habitDone } from "../game/rules";
 import type { Category, Goals } from "../game/types";
 import { BUILDING, CATEGORY, HABIT_TIPS, OPEN_TRAINING, RESOURCE, UNIT } from "../i18n";
 import { useGameState } from "../state/GameContext";
@@ -126,11 +126,11 @@ export function PracticeCard({ category }: { category: Category }) {
   const [sleep, setSleep] = useState<number>(value || 7.5);
   const [exact, setExact] = useState("");
   const [busy, setBusy] = useState(false);
-  const done = rule.kind === "once" ? value > 0 : value >= goal;
+  const done = habitDone(category, value, goal);
 
-  const go = async (mode: "add" | "set", n: number) => {
+  const go = async (mode: "add" | "set", n: number, origin?: Element | null) => {
     setBusy(true);
-    await onSave(category, mode, n);
+    await onSave(category, mode, n, origin);
     setBusy(false);
   };
 
@@ -174,7 +174,7 @@ export function PracticeCard({ category }: { category: Category }) {
 
       <div className="mt-3 flex flex-1 flex-wrap items-end gap-2">
         {category === "diet" && (
-          <Button kind={value > 0 ? "ghost" : "primary"} className="w-full" disabled={busy || value > 0} onClick={() => go("set", 1)}>
+          <Button kind={value > 0 ? "ghost" : "primary"} className="w-full" disabled={busy || value > 0} onClick={(e) => go("set", 1, e.currentTarget)}>
             {value > 0 ? "Ate well today ✓ (好好吃饭了)" : "🍚 I ate today (今天好好吃饭了)"}
           </Button>
         )}
@@ -187,14 +187,14 @@ export function PracticeCard({ category }: { category: Category }) {
                 </option>
               ))}
             </select>
-            <Button disabled={busy} onClick={() => go("set", sleep)}>
+            <Button disabled={busy} onClick={(e) => go("set", sleep, e.currentTarget)}>
               {value > 0 ? "Update (更新)" : "Save (保存)"}
             </Button>
           </div>
         )}
         {rule.kind === "ratio" &&
           rule.quick.map((q) => (
-            <Button key={q} kind="primary" className="flex-1" disabled={busy || value >= rule.maxValue} onClick={() => go("add", q)}>
+            <Button key={q} kind="primary" className="flex-1" disabled={busy || value >= rule.maxValue} onClick={(e) => go("add", q, e.currentTarget)}>
               +{q} {unit.en}
             </Button>
           ))}

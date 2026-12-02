@@ -281,3 +281,19 @@ export const LOCKED_PLACE = (level: number): Bi => ({
   en: `Clouds hide this place. They part when your Sect Hall reaches Lv.${level}.`,
   zh: `云雾缭绕。宗门大殿升至 ${level} 级时云开雾散。`,
 });
+
+// ---------------------------------------------------------------- game feel (V6)
+
+export const REVEAL_TITLE: Bi = { en: "Construction complete!", zh: "营造完成！" };
+export const CONTINUE: Bi = { en: "Continue", zh: "继续" };
+export const SOUND_LABEL: Bi = { en: "Sound & vibration", zh: "声音与振动" };
+export const SOUND_HINT: Bi = {
+  en: "Soft plucks, chimes and a bell, made in your browser. Off by default; saved on this device only.",
+  zh: "由浏览器合成的琴音、风铃与钟声。默认关闭，只保存在本设备。",
+};
+export const ALL_DONE: Bi = { en: "Today complete", zh: "圆满" };
+
+export const revealBonus = (pct: number): Bi => ({ en: `+${pct}% on future rewards`, zh: `之后的奖励 +${pct}%` });
+export const revealRank = (rank: Bi): Bi => ({ en: `New sect rank: ${rank.en}`, zh: `宗门新名号：${rank.zh}` });
+export const revealCap = (level: number): Bi => ({ en: `The Mine and Array can now reach Lv.${level}.`, zh: `灵石矿与聚灵阵最高可到 ${level} 级。` });
+export const revealUnlock = (place: Bi): Bi => ({ en: `The clouds part over the ${place.en}!`, zh: `${place.zh}上空云开雾散！` });

@@ -183,6 +183,11 @@ export function sectScore(levels: Record<BuildingType, number>, placedDecoration
   return (levels.hall + levels.mine + levels.array - 3) * 20 + placedDecorations * 5;
 }
 
+/** A habit counts as done for the day: logged at all for once-a-day habits, goal reached for the others. */
+export function habitDone(category: Category, value: number, goal: number): boolean {
+  return CATEGORY_RULES[category].kind === "once" ? value > 0 : value >= goal;
+}
+
 export type PetMood = "welcome" | "reminder" | "celebrate" | "rest";
 
 /** The fox never scolds: missing items are framed as gentle invitations. */
@@ -192,10 +197,7 @@ export function petMood(
   justRecorded: boolean,
 ): PetMood {
   const logged = CATEGORIES.filter((c) => (records[c]?.value ?? 0) > 0);
-  const complete = CATEGORIES.every((c) => {
-    const v = records[c]?.value ?? 0;
-    return CATEGORY_RULES[c].kind === "once" ? v > 0 : v >= goals[c];
-  });
+  const complete = CATEGORIES.every((c) => habitDone(c, records[c]?.value ?? 0, goals[c]));
   if (complete) return "rest";
   if (justRecorded) return "celebrate";
   if (logged.length === 0) return "welcome";

@@ -3,6 +3,7 @@ import { ArtIcon } from "../art";
 import { RESOURCE, RETURN_TO_SECT, REALM, label } from "../i18n";
 import type { Resource } from "../game/types";
 import { useGameState } from "../state/GameContext";
+import { useCountUp } from "../fx/useCountUp";
 import { RESOURCE_ICON } from "./ui";
 
 const CHIP = "pointer-events-auto rounded-full border-2 border-[#3b2a20] bg-paper-50/95 shadow-md";
@@ -53,12 +54,20 @@ export function GameHud({ onSettings }: { onSettings: () => void }) {
 
       <div className={`${CHIP} flex shrink-0 items-center gap-2.5 px-3 py-1.5 sm:gap-3`} data-resources>
         {(["stone", "qi", "wen"] as Resource[]).map((r) => (
-          <span key={r} className="flex items-center gap-1 text-sm font-bold tabular-nums text-ink-900" title={label(RESOURCE[r])} data-resource={r}>
-            <ArtIcon id={`icons/${r}`} emoji={RESOURCE_ICON[r]} label={label(RESOURCE[r])} />
-            {state.balances[r]}
-          </span>
+          <Counter key={r} resource={r} value={state.balances[r]} />
         ))}
       </div>
     </header>
+  );
+}
+
+/** One resource in the HUD; the number rolls up when it changes (flying icons land here). */
+function Counter({ resource, value }: { resource: Resource; value: number }) {
+  const shown = useCountUp(value);
+  return (
+    <span className="flex items-center gap-1 text-sm font-bold tabular-nums text-ink-900" title={label(RESOURCE[resource])} data-resource={resource} data-value={value}>
+      <ArtIcon id={`icons/${resource}`} emoji={RESOURCE_ICON[resource]} label={label(RESOURCE[resource])} />
+      {shown}
+    </span>
   );
 }

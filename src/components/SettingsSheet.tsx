@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ART_CATALOG, availableArtKeys } from "../art";
-import { COMPANION, REALM } from "../i18n";
+import { COMPANION, REALM, SOUND_HINT, SOUND_LABEL } from "../i18n";
+import { chime, setSoundOn, soundOn } from "../fx/sound";
 import { REALMS } from "../game/rules";
 import { useGameState } from "../state/GameContext";
 import { Button, L, Modal, ProgressBar } from "./ui";
@@ -11,6 +12,7 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
   const navigate = useNavigate();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [password, setPassword] = useState("");
+  const [sound, setSound] = useState(soundOn);
 
   const exportData = async () => {
     const data = await backend.exportMyData();
@@ -91,6 +93,28 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
             {availableArtKeys().length}/{Object.keys(ART_CATALOG).length} ready
           </span>
         </Button>
+      </div>
+
+      <div className="mb-5 flex items-start justify-between gap-3 rounded-xl bg-paper-100 p-3">
+        <div className="min-w-0 text-sm">
+          <L t={SOUND_LABEL} className="font-semibold" />
+          <L block className="mt-0.5 text-xs text-ink-700" t={SOUND_HINT} />
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={sound}
+          aria-label={`${SOUND_LABEL.en} (${SOUND_LABEL.zh})`}
+          data-sound-toggle
+          onClick={() => {
+            setSoundOn(!sound);
+            setSound(!sound);
+            if (!sound) chime();
+          }}
+          className={`relative mt-0.5 h-8 w-14 shrink-0 rounded-full border-2 border-[#3b2a20] transition ${sound ? "bg-jade-500" : "bg-paper-200"}`}
+        >
+          <span className={`absolute top-0.5 block h-6 w-6 rounded-full bg-white shadow transition-all ${sound ? "left-[1.6rem]" : "left-0.5"}`} />
+        </button>
       </div>
 
       <div className="mb-5">

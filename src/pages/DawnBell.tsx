@@ -10,6 +10,7 @@ import { solarTermFor } from "../game/solarTerms";
 import { DAWN_BELL, ENTER_SECT, PET_LINES, PROVERBS, WELCOME_BACK } from "../i18n";
 import { pickByDate } from "../hooks";
 import { useGameState } from "../state/GameContext";
+import { bell } from "../fx/sound";
 
 /** Once per local day: a calm morning card. No streaks, no guilt. */
 export function DawnBellPage() {
@@ -24,6 +25,7 @@ export function DawnBellPage() {
 
   const enter = async () => {
     setBusy(true);
+    bell(); // the tap is the gesture browsers need before audio; silent unless sound is on
     window.location.hash = "#/";
     await run(() => backend.ringDawnBell());
     setBusy(false);

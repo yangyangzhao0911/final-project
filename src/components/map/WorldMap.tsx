@@ -10,7 +10,9 @@ import { Decoration } from "../Decorations";
 import { Cloud, INK, Terrain } from "./Terrain";
 import { PlaceFallback } from "./PlaceArt";
 import { SCENERY, SceneryArt, type SceneryItem } from "./Scenery";
-import { ISLAND_ART_BOX, PLACES, PLACE_BY_ID, SLOTS, SLOT_WIDTH, WORLD, type PlaceDef, type PlaceId } from "./layout";
+import { ISLAND_ART_BOX, PLACES, PLACE_BY_ID, SLOTS, SLOT_WIDTH, WORLD, placeCenter, type PlaceDef, type PlaceId } from "./layout";
+import { Wisps } from "./Wisps";
+import type { Flow } from "../../fx/flows";
 import type { Pt } from "./geometry";
 import { LevelPips } from "./buildings";
 
@@ -54,6 +56,11 @@ export interface WorldMapProps {
   flyTo?: PlaceId;
   /** The player's companion, drawn beside the Companion Lodge. */
   companion?: { kind: CompanionId; stage: number };
+  /** Habits whose goal is met today: their places shimmer for the rest of the day. */
+  met?: Partial<Record<Category, boolean>>;
+  /** Reward wisps to play (habit place → Mine/Array); `onFlowDone` removes each when it lands. */
+  flows?: Flow[];
+  onFlowDone?: (id: number) => void;
 }
 
 interface Cam {
@@ -72,10 +79,6 @@ const SKY: Record<TimeOfDay, string> = {
   dusk: "linear-gradient(180deg,#f0a98a 0%,#f6cfae 50%,#f3e3cf 100%)",
   night: "linear-gradient(180deg,#1a2142 0%,#283058 55%,#3a3f62 100%)",
 };
-
-function placeCenter(p: PlaceDef): Pt {
-  return [p.anchor[0], p.anchor[1] - p.width * 0.3];
-}
 
 function focusCam(focus: WorldMapProps["focus"], size: { w: number; h: number }, zoom?: number): Cam {
   const fit = Math.max(size.h / BASE_VIEW_H, size.w / (WORLD.w + 100));
@@ -321,10 +324,11 @@ export function WorldMap(props: WorldMapProps) {
         highlight={highlight}
         labels={!still}
         companion={props.companion}
+        met={props.met}
       />
     ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [props.levels.hall, props.levels.mine, props.levels.array, JSON.stringify(props.decorations), JSON.stringify(props.pending), time, JSON.stringify(props.logged), JSON.stringify(props.upgradable), !!onSelect, select, props.slotMode, highlight, still, props.companion?.kind, props.companion?.stage],
+    [props.levels.hall, props.levels.mine, props.levels.array, JSON.stringify(props.decorations), JSON.stringify(props.pending), time, JSON.stringify(props.logged), JSON.stringify(props.upgradable), !!onSelect, select, props.slotMode, highlight, still, props.companion?.kind, props.companion?.stage, JSON.stringify(props.met)],
   );
 
   const viewBox = cam && size.w ? (() => {
@@ -350,6 +354,7 @@ export function WorldMap(props: WorldMapProps) {
         <svg viewBox={viewBox} width={size.w} height={size.h} className="absolute inset-0 block" role="img" aria-label={title ?? "Sect map (宗门)"}>
           <MapDefs />
           {world}
+          {!!props.flows?.length && <Wisps flows={props.flows} onDone={props.onFlowDone} />}
         </svg>
       )}
       {showControls && (
@@ -428,6 +433,16 @@ function NightSky() {
 function MapDefs() {
   return (
     <defs>
+      <radialGradient id="metGlow">
+        <stop offset="0" stopColor="#fff7c8" stopOpacity="0.85" />
+        <stop offset="0.6" stopColor="#ffe27a" stopOpacity="0.35" />
+        <stop offset="1" stopColor="#ffd54a" stopOpacity="0" />
+      </radialGradient>
+      <radialGradient id="wispGlow">
+        <stop offset="0" stopColor="#ffffff" stopOpacity="1" />
+        <stop offset="0.35" stopColor="#fff4b8" stopOpacity="0.95" />
+        <stop offset="1" stopColor="#ffd54a" stopOpacity="0" />
+      </radialGradient>
       <radialGradient id="glowJade">
         <stop offset="0" stopColor="#d8fff0" stopOpacity="0.95" />
         <stop offset="1" stopColor="#5fe0b0" stopOpacity="0" />
@@ -503,7 +518,8 @@ const World = memo(function World({
   highlight,
   labels = true,
   companion,
-}: Omit<WorldMapProps, "focus" | "cameraKey" | "className" | "title" | "children" | "showControls" | "still" | "flyTo" | "controlsClassName" | "zoom"> & { time: TimeOfDay; labels?: boolean }) {
+  met = {},
+}: Omit<WorldMapProps, "focus" | "cameraKey" | "className" | "title" | "children" | "showControls" | "still" | "flyTo" | "controlsClassName" | "zoom" | "flows" | "onFlowDone"> & { time: TimeOfDay; labels?: boolean }) {
   const night = time === "night";
   const interactive = !!onSelect && !slotMode;
   const locked = (p: PlaceDef) => (p.unlockHall ?? 0) > levels.hall;
@@ -523,6 +539,21 @@ const World = memo(function World({
     <g>
       <WorldSky time={time} />
       <IslandBase night={night} />
+
+      {/* goal met today: a warm glow on the ground under that habit's place */}
+      {PLACES.filter((p) => p.habit && met[p.habit] && !locked(p)).map((p) => (
+        <ellipse
+          key={`met-${p.id}`}
+          cx={p.anchor[0]}
+          cy={p.anchor[1] - p.width * 0.12}
+          rx={p.width * 0.62}
+          ry={p.width * 0.28}
+          fill="url(#metGlow)"
+          className="shimmer"
+          pointerEvents="none"
+          data-met={p.id}
+        />
+      ))}
 
       {items.map((it) => {
         if (it.kind === "companion" && companion)
@@ -624,6 +655,13 @@ const World = memo(function World({
           </g>
         );
       })}
+
+      {/* goal met today: sparkles over the place */}
+      {PLACES.filter((p) => p.habit && met[p.habit] && !locked(p)).map((p) => (
+        <MetSparkles key={`ms-${p.id}`} p={p} />
+      ))}
+
+      {labels && !night && <Cranes />}
 
       {/* name plaques on top of everything */}
       {PLACES.map((p) => (
@@ -752,7 +790,7 @@ function PendingBadge({ p, amount }: { p: PlaceDef; amount: number }) {
   const text = `+${amount}`;
   const w = 90 + text.length * 22;
   return (
-    <g className="bob" pointerEvents="none" data-badge={p.id}>
+    <g className="bob" pointerEvents="none" data-badge={p.id} style={{ transformBox: "fill-box", transformOrigin: "50% 100%" }}>
       <rect x={x - w / 2} y={y} width={w} height={64} rx={32} fill="#c8402b" stroke={INK} strokeWidth={5} />
       <text x={x - w / 2 + 38} y={y + 44} textAnchor="middle" fontSize="34">
         {p.id === "mine" ? "💎" : "✨"}
@@ -761,6 +799,42 @@ function PendingBadge({ p, amount }: { p: PlaceDef; amount: number }) {
         {text}
       </text>
       <path d={`M${x - 14},${y + 62} L${x},${y + 82} L${x + 14},${y + 62}`} fill="#c8402b" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+    </g>
+  );
+}
+
+/** Three twinkling stars over a place whose habit goal is met today. */
+function MetSparkles({ p }: { p: PlaceDef }) {
+  const [x, ay] = p.anchor;
+  const top = ay - p.width * (p.tall ?? 0.95);
+  const star = (cx: number, cy: number, r: number) =>
+    `M${cx},${cy - r} L${cx + r * 0.28},${cy - r * 0.28} L${cx + r},${cy} L${cx + r * 0.28},${cy + r * 0.28} L${cx},${cy + r} L${cx - r * 0.28},${cy + r * 0.28} L${cx - r},${cy} L${cx - r * 0.28},${cy - r * 0.28} Z`;
+  return (
+    <g pointerEvents="none" fill="#fff6c2" stroke="#e9c25a" strokeWidth={3}>
+      <path d={star(x - p.width * 0.32, top + 40, 22)} className="twinkle" />
+      <path d={star(x + p.width * 0.3, top + 10, 28)} className="twinkle" style={{ animationDelay: "0.7s" }} />
+      <path d={star(x + p.width * 0.05, top - 30, 18)} className="twinkle" style={{ animationDelay: "1.4s" }} />
+    </g>
+  );
+}
+
+/** A pair of red-crowned cranes crosses the sky every so often (CSS, paused when the map is still). */
+function Cranes() {
+  const crane = (dx: number, dy: number, s: number, delay: string) => (
+    <g transform={`translate(${dx} ${dy}) scale(${s})`}>
+      <g className="crane-flap" style={{ animationDelay: delay }}>
+        <path d="M-70,0 Q-34,-34 0,-4 Q34,-34 70,0 Q34,-14 0,6 Q-34,-14 -70,0 Z" fill="#fbfbf7" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+        <path d="M-70,0 Q-60,-8 -48,-10 L-56,2 Z M70,0 Q60,-8 48,-10 L56,2 Z" fill={INK} />
+      </g>
+      <path d="M0,4 L44,-8" stroke={INK} strokeWidth={5} strokeLinecap="round" />
+      <circle cx={46} cy={-9} r={6} fill="#c8402b" stroke={INK} strokeWidth={2.5} />
+      <path d="M0,6 L-48,14" stroke={INK} strokeWidth={4} strokeLinecap="round" />
+    </g>
+  );
+  return (
+    <g pointerEvents="none" className="crane-cross" data-cranes>
+      {crane(0, 0, 1, "0s")}
+      {crane(-150, 70, 0.8, "0.35s")}
     </g>
   );
 }

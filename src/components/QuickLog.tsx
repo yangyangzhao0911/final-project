@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArtImg, ArtIcon } from "../art";
-import { CATEGORIES, CATEGORY_RULES } from "../game/rules";
+import { CATEGORIES, CATEGORY_RULES, habitDone } from "../game/rules";
 import type { Category } from "../game/types";
 import { CATEGORY, OPEN_TRAINING, QUICK_LOG, UNIT } from "../i18n";
 import { useGameState } from "../state/GameContext";
@@ -85,12 +85,12 @@ function QuickRow({ category }: { category: Category }) {
   const value = state.records[category]?.value ?? 0;
   const goal = state.goalsToday[category];
   const unit = UNIT[rule.unit].en;
-  const done = rule.kind === "once" ? value > 0 : value >= goal;
+  const done = habitDone(category, value, goal);
   const [sleep, setSleep] = useState<number>(value || 7.5);
   const [busy, setBusy] = useState(false);
-  const go = async (mode: "add" | "set", n: number) => {
+  const go = async (mode: "add" | "set", n: number, origin?: Element | null) => {
     setBusy(true);
-    await save(category, mode, n);
+    await save(category, mode, n, origin);
     setBusy(false);
   };
   const tutorial = state.onboarding.tutorialStep === 2 && category === "water";
@@ -117,7 +117,7 @@ function QuickRow({ category }: { category: Category }) {
       </span>
       <span className="flex shrink-0 items-center gap-1.5">
         {category === "diet" && (
-          <Button kind={value > 0 ? "ghost" : "primary"} className="min-h-[40px] px-3 py-1" disabled={busy || value > 0} onClick={() => go("set", 1)}>
+          <Button kind={value > 0 ? "ghost" : "primary"} className="min-h-[40px] px-3 py-1" disabled={busy || value > 0} onClick={(e) => go("set", 1, e.currentTarget)}>
             {value > 0 ? "Ate ✓ (已吃)" : "🍚 I ate (吃了)"}
           </Button>
         )}
@@ -130,7 +130,7 @@ function QuickRow({ category }: { category: Category }) {
                 </option>
               ))}
             </select>
-            <Button className="min-h-[40px] px-3 py-1" disabled={busy} onClick={() => go("set", sleep)}>
+            <Button className="min-h-[40px] px-3 py-1" disabled={busy} onClick={(e) => go("set", sleep, e.currentTarget)}>
               {value > 0 ? "Update" : "Save"}
             </Button>
           </>
@@ -142,7 +142,7 @@ function QuickRow({ category }: { category: Category }) {
               kind="primary"
               className={`min-h-[40px] px-2.5 py-1 ${tutorial && i === 0 ? "tutorial-target" : ""}`}
               disabled={busy || value >= rule.maxValue}
-              onClick={() => go("add", q)}
+              onClick={(e) => go("add", q, e.currentTarget)}
             >
               +{q} {unit}
             </Button>

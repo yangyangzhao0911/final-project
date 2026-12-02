@@ -46,3 +46,15 @@ export function solarTermFor(date: string): SolarTerm {
   for (const t of SOLAR_TERMS) if (t.month * 100 + t.day <= key) current = t;
   return current;
 }
+
+export type Season = "spring" | "summer" | "autumn" | "winter";
+
+/** Season by the four "start of" terms: 立春 Feb 4, 立夏 May 5, 立秋 Aug 7, 立冬 Nov 7. */
+export function seasonFor(date: string): Season {
+  const [, m, d] = date.split("-").map(Number);
+  const key = m * 100 + d;
+  if (key >= 1107 || key < 204) return "winter";
+  if (key < 505) return "spring";
+  if (key < 807) return "summer";
+  return "autumn";
+}

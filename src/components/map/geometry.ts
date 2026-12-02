@@ -105,3 +105,15 @@ export function rand(seed: number): number {
   const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
   return x - Math.floor(x);
 }
+
+/**
+ * A gentle arc from a to b that bows upward by `lift` (a fraction of the distance):
+ * the route reward wisps take across the map. Returns the SVG path and its peak.
+ */
+export function arcPath(a: Pt, b: Pt, lift = 0.35): { d: string; peak: Pt } {
+  const dist = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const c: Pt = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - dist * lift];
+  // the curve's highest point is halfway between the control point and the chord midpoint
+  const peak: Pt = [(a[0] + 2 * c[0] + b[0]) / 4, (a[1] + 2 * c[1] + b[1]) / 4];
+  return { d: `M${a[0].toFixed(1)},${a[1].toFixed(1)} Q${c[0].toFixed(1)},${c[1].toFixed(1)} ${b[0].toFixed(1)},${b[1].toFixed(1)}`, peak };
+}

@@ -1,4 +1,8 @@
+import { useState } from "react";
 import { newRequestId } from "../api/backend";
+import { flyIcons, hudTarget } from "../fx/flight";
+import { buzz, chime } from "../fx/sound";
+import { UpgradeReveal } from "./UpgradeReveal";
 import { BUILDING, ERRORS, RESOURCE } from "../i18n";
 import { MAX_LEVEL, SCALE, bonusPct, upgradeBlock, upgradeCost } from "../game/rules";
 import type { BuildingType } from "../game/types";
@@ -22,16 +26,19 @@ export function BuildingPanel({ building, heading = false }: { building: Buildin
   const pendingFrac = (b.pendingScaled % SCALE) / SCALE;
   const capLevel = Math.min(MAX_LEVEL, b.level + 1);
 
-  const claim = () =>
-    run(
+  const [revealTo, setRevealTo] = useState<number | null>(null);
+  const claim = async (origin: Element) => {
+    const r = await run(
       () => backend.claimBuildingRewards(newRequestId(), building as "mine" | "array"),
       (r) => (r.claimed > 0 ? { en: `Claimed ${r.claimed} ${RESOURCE[res].en}`, zh: `领取了 ${r.claimed} ${RESOURCE[res].zh}` } : null),
     );
-  const upgrade = () =>
-    run(
-      () => backend.upgradeBuilding(newRequestId(), building),
-      (r) => ({ en: `${info.en} is now level ${r.level}!`, zh: `${info.zh} 升至 ${r.level} 级！` }),
-    );
+    if (r && r.claimed > 0) claimFx(origin, res, r.claimed);
+  };
+  const upgrade = async () => {
+    // no toast: the reveal itself announces the new level (and is labelled for screen readers)
+    const r = await run(() => backend.upgradeBuilding(newRequestId(), building));
+    if (r) setRevealTo(r.level);
+  };
 
   return (
     <div data-building={building}>
@@ -64,7 +71,7 @@ export function BuildingPanel({ building, heading = false }: { building: Buildin
           <div className="mb-3 text-xs text-jade-900/80">
             Current bonus on new rewards (当前加成): +{bonusPct(building, b.level)}%
           </div>
-          <Button kind="secondary" className={`w-full ${state.onboarding.tutorialStep === 3 && pendingWhole > 0 ? "tutorial-target" : ""}`} onClick={claim} disabled={pendingWhole <= 0}>
+          <Button kind="secondary" className={`w-full ${state.onboarding.tutorialStep === 3 && pendingWhole > 0 ? "tutorial-target" : ""}`} onClick={(e) => void claim(e.currentTarget)} disabled={pendingWhole <= 0}>
             {pendingWhole > 0 ? `Claim ${pendingWhole} (领取)` : "Nothing yet — go log practice (暂无可领取)"}
           </Button>
         </div>
@@ -116,6 +123,14 @@ export function BuildingPanel({ building, heading = false }: { building: Buildin
           <div className="text-sm text-jade-700">Max level reached ✨ (已达最高等级)</div>
         )}
       </div>
+      {revealTo !== null && <UpgradeReveal building={building} to={revealTo} onClose={() => setRevealTo(null)} />}
     </div>
   );
+}
+
+/** Claimed rewards burst from the button into the HUD counter, with a chime. */
+export function claimFx(origin: Element | null, resource: "stone" | "qi", amount: number) {
+  flyIcons(origin, hudTarget(resource), resource, amount);
+  chime();
+  buzz();
 }

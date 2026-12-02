@@ -98,6 +98,11 @@ export const PLACES: PlaceDef[] = [
 
 export const PLACE_BY_ID = Object.fromEntries(PLACES.map((p) => [p.id, p])) as Record<PlaceId, PlaceDef>;
 
+/** The visual middle of a place's sprite (camera targets, reward wisps). */
+export function placeCenter(p: PlaceDef): Pt {
+  return [p.anchor[0], p.anchor[1] - p.width * 0.3];
+}
+
 /** Garden decoration slots 1–6 (ground anchors). */
 export const SLOTS: Record<number, Pt> = {
   1: [1250, 1060],
