@@ -338,3 +338,65 @@ describe("first run (V3)", () => {
     expect(pub.companionName).toBe("Ember");
   });
 });
+
+describe("Seclusion Timer (F1)", () => {
+  const MIN = 60_000;
+
+  it("logs a finished session as ordinary study, once, and counts it", async () => {
+    const a = await newUser("monk");
+    const s = await a.startSeclusion(25);
+    expect(s.minutes).toBe(25);
+    expect((await a.getState()).seclusion).toEqual({ startedAt: s.startedAt, minutes: 25 });
+    nowMs += 26 * MIN; // a little late: still worth exactly the planned 25
+    const id = rid();
+    const r = await a.finishSeclusion(id);
+    expect(r).toMatchObject({ minutes: 25, complete: true });
+    expect(r.record?.category).toBe("study");
+    const st = await a.getState();
+    expect(st.records.study?.value).toBe(25);
+    expect(st.seclusion).toBeNull();
+    expect(st.seclusionDone).toBe(1);
+    // same rewards as logging 25 minutes by hand (goal 60 → 30 × 25/60 = 12)
+    expect(st.balances.wen).toBe(12);
+    // replaying the same request changes nothing
+    expect(await a.finishSeclusion(id)).toEqual(r);
+    expect((await a.getState()).records.study?.value).toBe(25);
+  });
+
+  it("stopping early logs whole minutes from 5 up, and nothing below that", async () => {
+    const a = await newUser("novice");
+    await a.startSeclusion(50);
+    nowMs += 18.7 * MIN;
+    expect(await a.finishSeclusion(rid())).toMatchObject({ minutes: 18, complete: false });
+    expect((await a.getState()).records.study?.value).toBe(18);
+    expect((await a.getState()).seclusionDone).toBe(0);
+
+    await a.startSeclusion(15);
+    nowMs += 4.9 * MIN;
+    expect(await a.finishSeclusion(rid())).toEqual({ minutes: 0, complete: false, record: null });
+    expect((await a.getState()).records.study?.value).toBe(18);
+  });
+
+  it("allows one session at a time, only 15/25/50 minutes, and cancel logs nothing", async () => {
+    const a = await newUser("focus");
+    await expectCode(a.startSeclusion(40), "invalid_input");
+    await a.startSeclusion(15);
+    await expectCode(a.startSeclusion(25), "seclusion_active");
+    nowMs += 20 * MIN;
+    await a.cancelSeclusion();
+    const st = await a.getState();
+    expect(st.seclusion).toBeNull();
+    expect(st.records.study).toBeUndefined();
+    await expectCode(a.finishSeclusion(rid()), "not_found");
+  });
+
+  it("survives a reload: another client sees the running session", async () => {
+    await newUser("steady");
+    const a = client();
+    await a.signIn("steady", "secret1");
+    await a.startSeclusion(25);
+    const b = client();
+    await b.signIn("steady", "secret1");
+    expect((await b.getState()).seclusion?.minutes).toBe(25);
+  });
+});

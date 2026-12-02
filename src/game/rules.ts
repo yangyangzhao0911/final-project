@@ -203,3 +203,25 @@ export function petMood(
   if (logged.length === 0) return "welcome";
   return "reminder";
 }
+
+// ---------------------------------------------------------------- Seclusion Timer (F1)
+
+/** Session lengths offered at the Scripture Pavilion (minutes). */
+export const SECLUSION_MINUTES = [15, 25, 50] as const;
+/** Stopping early logs what you studied, but only from this many minutes. */
+export const SECLUSION_MIN_LOG = 5;
+
+export function isSeclusionLength(n: unknown): n is (typeof SECLUSION_MINUTES)[number] {
+  return (SECLUSION_MINUTES as readonly unknown[]).includes(n);
+}
+
+/**
+ * Minutes a session is worth after `elapsedMs`: whole minutes, never more than
+ * planned. `complete` once the full time has passed. The minutes are logged as
+ * ordinary study (same caps) — the timer is a helper, not a bonus.
+ */
+export function seclusionMinutes(elapsedMs: number, planned: number): { minutes: number; complete: boolean } {
+  const e = Math.max(0, elapsedMs);
+  const complete = e >= planned * 60_000;
+  return { minutes: complete ? planned : Math.min(planned, Math.floor(e / 60_000)), complete };
+}

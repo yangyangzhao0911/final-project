@@ -27,7 +27,17 @@ function layer(): HTMLElement | null {
   return el;
 }
 
-function center(el: Element): [number, number] {
+/** Anything with a position on screen: an element, or a snapshot of where one was. */
+export type Origin = { getBoundingClientRect(): DOMRect } | null;
+
+/** Freeze where an element is now (it may be gone by the time the effect plays). */
+export function snapshot(el: Element | null): Origin {
+  if (!el) return null;
+  const r = el.getBoundingClientRect();
+  return { getBoundingClientRect: () => r };
+}
+
+function center(el: { getBoundingClientRect(): DOMRect }): [number, number] {
   const r = el.getBoundingClientRect();
   return [r.left + r.width / 2, r.top + r.height / 2];
 }
@@ -48,7 +58,7 @@ function iconNode(resource: Resource): HTMLElement {
 }
 
 /** Briefly pop an element (a HUD counter, a badge). */
-export function pulse(el: Element | null): void {
+export function pulse(el: Origin | Element): void {
   if (!el || !(el as HTMLElement).animate) return;
   (el as HTMLElement).animate(
     [{ transform: "scale(1)" }, { transform: "scale(1.22)", filter: "brightness(1.15)" }, { transform: "scale(1)" }],
@@ -57,7 +67,7 @@ export function pulse(el: Element | null): void {
 }
 
 /** "+3 💎" rising from a button, with a little seal-stamp pop on the button itself. */
-export function floatText(origin: Element | null, text: string): void {
+export function floatText(origin: Origin, text: string): void {
   const root = layer();
   if (!root || !origin) return;
   pulse(origin);
@@ -84,7 +94,7 @@ export function floatText(origin: Element | null, text: string): void {
  * Icons burst from `from` and fly into `to` (normally the HUD counter for that
  * resource), each on its own curve, then the target pulses.
  */
-export function flyIcons(from: Element | null, to: Element | null, resource: Resource, amount: number): void {
+export function flyIcons(from: Origin, to: Element | null, resource: Resource, amount: number): void {
   const root = layer();
   if (!root || !from || !to) return;
   if (reducedMotion()) return pulse(to);

@@ -215,6 +215,7 @@ export const ERRORS: Record<ErrorCode, Bi> = {
   incoming_exists: { zh: "对方已向你发出申请，请在申请列表中接受", en: "They already sent you a request — accept it below" },
   not_friends: { zh: "仅仙友可见", en: "Visible to friends only" },
   already_blessed: { zh: "今天已经送过祝福了", en: "Already blessed today" },
+  seclusion_active: { zh: "已经在闭关中了", en: "A seclusion session is already running" },
   unknown: { zh: "出错了，请重试", en: "Something went wrong, please retry" },
 };
 
@@ -297,3 +298,28 @@ export const revealBonus = (pct: number): Bi => ({ en: `+${pct}% on future rewar
 export const revealRank = (rank: Bi): Bi => ({ en: `New sect rank: ${rank.en}`, zh: `宗门新名号：${rank.zh}` });
 export const revealCap = (level: number): Bi => ({ en: `The Mine and Array can now reach Lv.${level}.`, zh: `灵石矿与聚灵阵最高可到 ${level} 级。` });
 export const revealUnlock = (place: Bi): Bi => ({ en: `The clouds part over the ${place.en}!`, zh: `${place.zh}上空云开雾散！` });
+
+// ---------------------------------------------------------------- Seclusion Timer (F1)
+
+export const SECLUSION = {
+  title: { en: "Seclusion Timer", zh: "闭关修炼" } as Bi,
+  intro: {
+    en: "Pick a length, put your phone face down and study. When the candle burns down, the minutes are logged as study — the same rewards as logging by hand.",
+    zh: "选好时长，放下手机专心学习。烛火燃尽时，时长会记为学习，奖励与手动记录相同。",
+  } as Bi,
+  begin: { en: "Begin seclusion", zh: "开始闭关" } as Bi,
+  enter: { en: "Return to the candle", zh: "回到烛前" } as Bi,
+  hide: { en: "Hide", zh: "收起" } as Bi,
+  leave: { en: "Leave early", zh: "提前出关" } as Bi,
+  keep: { en: "Keep going", zh: "继续闭关" } as Bi,
+  dontLog: { en: "Don't log", zh: "不记录" } as Bi,
+  leaveNow: { en: "Leave now", zh: "现在出关" } as Bi,
+  quiet: { en: "Studying quietly…", zh: "静心修学中……" } as Bi,
+  chip: { en: "Seclusion", zh: "闭关" } as Bi,
+  tooShort: { en: "Leave now? Less than 5 minutes isn't logged.", zh: "现在出关？不足 5 分钟不会记录。" } as Bi,
+  done: { en: "Seclusion complete!", zh: "闭关圆满！" } as Bi,
+  back: { en: "Come out of seclusion", zh: "出关" } as Bi,
+};
+export const seclusionAsk = (min: number): Bi => ({ en: `Log the ${min} minutes you studied?`, zh: `记录已学习的 ${min} 分钟？` });
+export const seclusionLog = (min: number): Bi => ({ en: `Log ${min} min`, zh: `记录 ${min} 分钟` });
+export const seclusionLogged = (min: number): Bi => ({ en: `${min} minutes logged as study.`, zh: `已记录 ${min} 分钟学习。` });

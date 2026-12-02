@@ -7,6 +7,7 @@ import { useGameState } from "../state/GameContext";
 import { useSaveRecord } from "../state/useSaveRecord";
 import { Button, Card, L, ProgressBar, RESOURCE_ICON, SectionTitle } from "../components/ui";
 import { SealJournal } from "../components/SealJournal";
+import { SeclusionCard } from "../components/Seclusion";
 import { placePath } from "../components/map/places";
 import { ArtIcon } from "../art";
 
@@ -65,7 +66,10 @@ export function HabitContent({ category }: { category: Category }) {
   const dest = rule.destination;
   return (
     <div className="grid gap-4 md:grid-cols-[1.15fr_1fr]">
-      <PracticeCard category={category} />
+      <div className="grid content-start gap-4">
+        <PracticeCard category={category} />
+        {category === "study" && <SeclusionCard />}
+      </div>
       <div className="grid content-start gap-3">
         <Card className="bg-[linear-gradient(135deg,#fbf8f1,#f4e7c9)]">
           <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-700">

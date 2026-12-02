@@ -92,6 +92,7 @@ src/
     QuickLog.tsx         Quick Log talisman (符) + sheet: all six habits as compact rows, from anywhere
     BuildingPanel.tsx    claim / upgrade one building (Mine and Array pages, Sect Hall); claimFx()
     UpgradeReveal.tsx    upgrade moment: old sprite → scaffold + dust → light burst → new level, rank, unlocks
+    Seclusion.tsx        Seclusion Timer (F1): card at the Scripture Pavilion, candle view, chip, auto-finish watcher
     SealJournal.tsx      weekly seal (印章) journal
     SettingsSheet.tsx    profile, realm, demo tools, export, delete account, sign out
     TutorialGuide.tsx    first-loop guide (steps 1–5), tutorialPlace() for map highlights
@@ -234,7 +235,7 @@ Save source PNGs in `art-src/`, run `npm run art:optimize`, and tick the art-gui
 
 | ID | Task | Size | Owner |
 |---|---|---|---|
-| F1 | **Seclusion Timer (闭关修炼)** at the Scripture Pavilion: logs study via `saveDailyRecord`, survives a refresh [§5.1] | M | |
+| F1 | **Seclusion Timer (闭关修炼) (complete)** at the Scripture Pavilion: 15/25/50 min; the session is stored in the backend (`startSeclusion` / `finishSeclusion` / `cancelSeclusion`), so it survives a refresh; minutes are logged through the same `applyRecord` as manual study (same caps); leaving early logs whole minutes ≥ 5; finishes by itself anywhere; `seclusionDone` counts full sessions (for F2) [§5.1] | M | claude |
 | F2 | **Book of Fate (仙缘录)**: 16 achievements, cosmetic titles [§5.2] | M | |
 | F3 | **Sect Missions (宗门任务)**: 3 per week, +10 Scholar's Heart each, capped at 30 per week [§5.3] | M | |
 | F4 | **Fox growth**: name, tail ceremony, wardrobe (40/60/80 Scholar's Heart), petting [§5.4] | M | |
@@ -272,6 +273,8 @@ Ideas must respect C1–C5.
 ## 11. Status log
 
 Newest first. Format: `YYYY-MM-DD · agent · summary · next`.
+
+- **2026-12-02 · claude** · **F1 complete: Seclusion Timer (闭关修炼)** at the Scripture Pavilion. Pick 15/25/50 min → a calm candle view (burning candle, incense, progress ring, your companion resting; keeps the screen awake where allowed) with Hide and Leave early. A chip under the HUD shows the time left anywhere. The session lives in the backend (`user.seclusion`, optional field, no DB bump), so it survives a reload or another tab; when the time is up it finishes by itself and logs the minutes as ordinary study through the new private `applyRecord()` (shared with `saveDailyRecord`, so caps and rewards are identical). Leaving early offers "Log the N minutes you studied?" from 5 minutes up. New rules `SECLUSION_MINUTES`, `SECLUSION_MIN_LOG`, `seclusionMinutes()`; `GameState.seclusion`, `serverNow`, `seclusionDone`; error `seclusion_active`. 83 tests; Playwright desktop + phone (start, hide, reload, leave early, auto-finish on the map, too short). **Next:** F2 Book of Fate.
 
 - **2026-12-02 · claude** · Reviewed and merged Codex's **PR #4** (A3: 12 building sprites + construction scaffold). Checked all four tiers on the map (desktop, phone, night, zoomed out), claim/upgrade on the place pages and the gallery — sprites sit on their anchors and the Hall Lv4 halo clears the Summit plaque. **V6 complete: game feel** (new `src/fx/`): logging pops a "+N" float from the tapped button (study's Scholar's Heart flies into the HUD), and Mine/Array rewards travel as **glowing wisps on the map** from the habit's place (played when you return, or right after closing the Quick Log); claims burst into the HUD counter, which rolls up; upgrades open **`UpgradeReveal`** (old sprite → bamboo scaffold + dust → light burst → new level; the Hall adds its new rank, the new cap and any place whose clouds part); places whose goal is met glow and sparkle; all six logged = petals by day / fireflies at night and a gold "Today complete (圆满)" chip; cranes cross the sky; seasonal snow / petals / leaves / fireflies from the solar term. **Sound & vibration** toggle in Settings (Web Audio synth, no files; off by default; no AudioContext until it's on). `habitDone()` in rules is now the one goal-met rule. Every effect has a reduced-motion version. 78 tests; Playwright: tutorial, wisps, claim burst, both reveals, all-six-done, sound toggle, reduced motion, phone, no console errors. **Next for Codex:** **A4 places (14 sprites)** — the map is the hub and the code-drawn places now stand next to painted buildings — then A6 scenes; `ui/talisman-quicklog` (A7) is used automatically if it arrives early. **Next for Claude:** a P3 function (F-tasks), e.g. the Seclusion Timer or the Book of Fate.
 

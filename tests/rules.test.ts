@@ -103,3 +103,17 @@ describe("dates", () => {
     expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
   });
 });
+
+describe("Seclusion Timer minutes", () => {
+  it("counts whole minutes, caps at the plan, and completes on time", async () => {
+    const { seclusionMinutes, isSeclusionLength } = await import("../src/game/rules");
+    expect(seclusionMinutes(0, 25)).toEqual({ minutes: 0, complete: false });
+    expect(seclusionMinutes(59_999, 25)).toEqual({ minutes: 0, complete: false });
+    expect(seclusionMinutes(18.9 * 60_000, 25)).toEqual({ minutes: 18, complete: false });
+    expect(seclusionMinutes(25 * 60_000, 25)).toEqual({ minutes: 25, complete: true });
+    expect(seclusionMinutes(10 * 3_600_000, 25)).toEqual({ minutes: 25, complete: true });
+    expect(seclusionMinutes(-5, 15)).toEqual({ minutes: 0, complete: false });
+    expect([15, 25, 50].every(isSeclusionLength)).toBe(true);
+    expect([0, 40, "25", null].some(isSeclusionLength)).toBe(false);
+  });
+});

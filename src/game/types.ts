@@ -121,4 +121,18 @@ export interface GameState {
   realm: string;
   blessingsToday: number;
   demoDayOffset: number;
+  /** A running Seclusion Timer session (F1), or null. `startedAt` is backend time (ms). */
+  seclusion: { startedAt: number; minutes: number } | null;
+  /** Backend clock when this state was read, so the client can count down without clock skew. */
+  serverNow: number;
+  /** Full Seclusion sessions finished, ever. */
+  seclusionDone: number;
+}
+
+export interface SeclusionResult {
+  /** Minutes logged as study (0 if the session was too short). */
+  minutes: number;
+  /** The full planned time passed. */
+  complete: boolean;
+  record: RecordResult | null;
 }

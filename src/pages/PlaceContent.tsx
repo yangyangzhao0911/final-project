@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { newRequestId } from "../api/backend";
 import { BuildingPanel, claimFx } from "../components/BuildingPanel";
+import { snapshot } from "../fx/flight";
 import { RealmProgress, SettingsSheet } from "../components/SettingsSheet";
 import { PLACES, PLACE_BY_ID, type PlaceId } from "../components/map/layout";
 import { SCENES, habitPlace, placePath, unlockLevel } from "../components/map/places";
@@ -112,7 +113,7 @@ function ClaimRow({ building }: { building: "mine" | "array" }) {
         className="min-h-[38px] px-3 py-1"
         disabled={pending <= 0}
         onClick={async (e) => {
-          const origin = e.currentTarget;
+          const origin = snapshot(e.currentTarget);
           const r = await run(
             () => backend.claimBuildingRewards(newRequestId(), building),
             (r) => (r.claimed > 0 ? { en: `Claimed ${r.claimed} ${RESOURCE[res].en}`, zh: `领取了 ${r.claimed} ${RESOURCE[res].zh}` } : null),

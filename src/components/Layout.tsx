@@ -5,6 +5,7 @@ import { GameHud } from "./GameHud";
 import { QuickLog } from "./QuickLog";
 import { SettingsSheet } from "./SettingsSheet";
 import { TutorialGuide } from "./TutorialGuide";
+import { SeclusionChip, SeclusionOverlay, SeclusionWatcher } from "./Seclusion";
 
 /**
  * The game shell (V5): no website header or tab bar. The map and every place page
@@ -23,6 +24,9 @@ export function Layout({ children }: { children: ReactNode }) {
       <QuickLog />
       <SettingsSheet open={settings} onClose={() => setSettings(false)} />
       <TutorialGuide />
+      <SeclusionWatcher />
+      <SeclusionChip />
+      <SeclusionOverlay />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { newRequestId } from "../api/backend";
-import { flyIcons, hudTarget } from "../fx/flight";
+import { flyIcons, hudTarget, snapshot, type Origin } from "../fx/flight";
 import { buzz, chime } from "../fx/sound";
 import { UpgradeReveal } from "./UpgradeReveal";
 import { BUILDING, ERRORS, RESOURCE } from "../i18n";
@@ -27,7 +27,8 @@ export function BuildingPanel({ building, heading = false }: { building: Buildin
   const capLevel = Math.min(MAX_LEVEL, b.level + 1);
 
   const [revealTo, setRevealTo] = useState<number | null>(null);
-  const claim = async (origin: Element) => {
+  const claim = async (el: Element) => {
+    const origin = snapshot(el);
     const r = await run(
       () => backend.claimBuildingRewards(newRequestId(), building as "mine" | "array"),
       (r) => (r.claimed > 0 ? { en: `Claimed ${r.claimed} ${RESOURCE[res].en}`, zh: `领取了 ${r.claimed} ${RESOURCE[res].zh}` } : null),
@@ -129,7 +130,7 @@ export function BuildingPanel({ building, heading = false }: { building: Buildin
 }
 
 /** Claimed rewards burst from the button into the HUD counter, with a chime. */
-export function claimFx(origin: Element | null, resource: "stone" | "qi", amount: number) {
+export function claimFx(origin: Origin, resource: "stone" | "qi", amount: number) {
   flyIcons(origin, hudTarget(resource), resource, amount);
   chime();
   buzz();

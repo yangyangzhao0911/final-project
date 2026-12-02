@@ -1,16 +1,4 @@
-import type {
-  BuildingType,
-  Category,
-  CompanionId,
-  FriendRequestView,
-  FriendView,
-  GameState,
-  Goals,
-  LeaderboardRow,
-  PlacedDecoration,
-  PublicSect,
-  RecordResult,
-} from "../game/types";
+import type { BuildingType, Category, CompanionId, FriendRequestView, FriendView, GameState, Goals, LeaderboardRow, PlacedDecoration, PublicSect, RecordResult, SeclusionResult } from "../game/types";
 
 export type ErrorCode =
   | "not_signed_in"
@@ -33,6 +21,7 @@ export type ErrorCode =
   | "incoming_exists"
   | "not_friends"
   | "already_blessed"
+  | "seclusion_active"
   | "unknown";
 
 export class GameError extends Error {
@@ -87,6 +76,14 @@ export interface Backend {
 
   exportMyData(): Promise<unknown>;
   deleteAccount(password: string): Promise<void>;
+
+  // ---- Seclusion Timer (F1) ----
+  /** Begin a 15/25/50-minute session. One at a time. */
+  startSeclusion(minutes: number): Promise<{ startedAt: number; minutes: number }>;
+  /** End the running session and log its minutes as study (whole minutes, ≥ SECLUSION_MIN_LOG, never more than planned). */
+  finishSeclusion(requestId: string): Promise<SeclusionResult>;
+  /** End the running session without logging anything. */
+  cancelSeclusion(): Promise<void>;
 
   // ---- first run (V3) ----
   /** Name the sect and fox and set first goals (effective today). Only while not yet founded. */

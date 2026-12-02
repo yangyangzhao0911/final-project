@@ -31,6 +31,9 @@ import {
   sectScore,
   upgradeBlock,
   upgradeCost,
+  SECLUSION_MIN_LOG,
+  isSeclusionLength,
+  seclusionMinutes,
 } from "../game/rules";
 import { LEADERBOARD_TZ, addDays, daysBetween, localDate, weekDates, weekStart } from "../game/time";
 import type {
@@ -47,6 +50,7 @@ import type {
   Goals,
   LeaderboardRow,
   Onboarding,
+  SeclusionResult,
   PlacedDecoration,
   PublicSect,
   RecordResult,
@@ -75,6 +79,9 @@ interface UserRow {
   companion?: CompanionId;
   onboarding?: Onboarding;
   lastDawnBell?: string;
+  // F1 Seclusion Timer — optional, defaults when missing
+  seclusion?: { startedAt: number; minutes: number } | null;
+  seclusionDone?: number;
 }
 
 /** Accounts created before V3 have no onboarding record: treat them as founded and finished. */
@@ -383,6 +390,9 @@ export class LocalBackend implements Backend {
       realm: realmFor(lifetime),
       blessingsToday: db.blessings.filter((b) => b.to === user.id && b.date === today).length,
       demoDayOffset: db.demoDayOffset,
+      seclusion: user.seclusion ? { ...user.seclusion } : null,
+      serverNow: this.now(db),
+      seclusionDone: user.seclusionDone ?? 0,
     };
   }
 
@@ -392,42 +402,76 @@ export class LocalBackend implements Backend {
     const { category, mode, amount, requestId } = input;
     const rule = CATEGORY_RULES[category];
     if (!rule || !Number.isFinite(amount) || amount < 0) throw new GameError("invalid_input");
-    return this.mutate(requestId, (db, user) => {
-      const today = this.today(db, user);
-      const dayRecords = ((db.records[user.id] ??= {})[today] ??= {});
-      const prev = dayRecords[category] ?? { value: 0, creditedBase: 0, updatedAt: 0 };
-      let value = mode === "add" ? prev.value + amount : amount;
-      if (rule.kind === "once" && category === "diet") value = value > 0 ? 1 : 0;
-      value = Math.min(rule.maxValue, Math.max(0, Math.round(value * 10) / 10));
+    return this.mutate(requestId, (db, user) => this.applyRecord(db, user, category, mode, amount, requestId));
+  }
 
-      const goals = this.goalsFor(db, user.id, today);
-      const newBase = baseReward(category, value, goals[category]);
-      const inc = rewardIncrement(prev.creditedBase, newBase);
-      const record: DayRecord = { value, creditedBase: Math.max(prev.creditedBase, newBase), updatedAt: this.now(db) };
-      dayRecords[category] = record;
+  /** The one place a habit record is written and rewarded (manual logs and the Seclusion Timer). */
+  private applyRecord(db: DB, user: UserRow, category: Category, mode: "add" | "set", amount: number, requestId: string): RecordResult {
+    const rule = CATEGORY_RULES[category];
+    const today = this.today(db, user);
+    const dayRecords = ((db.records[user.id] ??= {})[today] ??= {});
+    const prev = dayRecords[category] ?? { value: 0, creditedBase: 0, updatedAt: 0 };
+    let value = mode === "add" ? prev.value + amount : amount;
+    if (rule.kind === "once" && category === "diet") value = value > 0 ? 1 : 0;
+    value = Math.min(rule.maxValue, Math.max(0, Math.round(value * 10) / 10));
 
-      let gainedScaled = 0;
-      if (inc > 0) {
-        if (rule.destination === "wallet") {
-          gainedScaled = inc * SCALE;
-          user.balances.wen += inc;
-        } else {
-          const b = user.buildings[rule.destination];
-          gainedScaled = scaledGain(inc, bonusPct(rule.destination, b.level));
-          b.pendingScaled += gainedScaled;
-        }
-        this.ledger(db, user, "record:" + category, rule.resource, gainedScaled, requestId);
+    const goals = this.goalsFor(db, user.id, today);
+    const newBase = baseReward(category, value, goals[category]);
+    const inc = rewardIncrement(prev.creditedBase, newBase);
+    const record: DayRecord = { value, creditedBase: Math.max(prev.creditedBase, newBase), updatedAt: this.now(db) };
+    dayRecords[category] = record;
+
+    let gainedScaled = 0;
+    if (inc > 0) {
+      if (rule.destination === "wallet") {
+        gainedScaled = inc * SCALE;
+        user.balances.wen += inc;
+      } else {
+        const b = user.buildings[rule.destination];
+        gainedScaled = scaledGain(inc, bonusPct(rule.destination, b.level));
+        b.pendingScaled += gainedScaled;
       }
+      this.ledger(db, user, "record:" + category, rule.resource, gainedScaled, requestId);
+    }
 
-      ((db.scores[user.id] ??= {})[today] = dailyScore(dayRecords, goals));
-      return {
-        category,
-        value,
-        baseIncrement: inc,
-        gainedScaled,
-        resource: rule.resource,
-        destination: rule.destination,
-      };
+    ((db.scores[user.id] ??= {})[today] = dailyScore(dayRecords, goals));
+    return {
+      category,
+      value,
+      baseIncrement: inc,
+      gainedScaled,
+      resource: rule.resource,
+      destination: rule.destination,
+    };
+  }
+
+  // ---------- Seclusion Timer (F1) ----------
+
+  async startSeclusion(minutes: number): Promise<{ startedAt: number; minutes: number }> {
+    if (!isSeclusionLength(minutes)) throw new GameError("invalid_input");
+    return this.mutate(null, (db, user) => {
+      if (user.seclusion) throw new GameError("seclusion_active");
+      user.seclusion = { startedAt: this.now(db), minutes };
+      return { ...user.seclusion };
+    });
+  }
+
+  async finishSeclusion(requestId: string): Promise<SeclusionResult> {
+    return this.mutate(requestId, (db, user) => {
+      const s = user.seclusion;
+      if (!s) throw new GameError("not_found");
+      user.seclusion = null;
+      const { minutes, complete } = seclusionMinutes(this.now(db) - s.startedAt, s.minutes);
+      if (complete) user.seclusionDone = (user.seclusionDone ?? 0) + 1;
+      if (minutes < SECLUSION_MIN_LOG) return { minutes: 0, complete, record: null };
+      const record = this.applyRecord(db, user, "study", "add", minutes, requestId);
+      return { minutes, complete, record };
+    });
+  }
+
+  async cancelSeclusion(): Promise<void> {
+    return this.mutate(null, (_db, user) => {
+      user.seclusion = null;
     });
   }
 

@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { newRequestId } from "../api/backend";
 import { habitPlace } from "../components/map/places";
-import { RESOURCE_EMOJI, floatText, flyIcons, hudTarget } from "../fx/flight";
+import { RESOURCE_EMOJI, floatText, flyIcons, hudTarget, pulse, snapshot, type Origin } from "../fx/flight";
 import { queueFlow } from "../fx/flows";
 import { pluck } from "../fx/sound";
 import type { Category, RecordResult } from "../game/types";
@@ -19,11 +19,13 @@ import { useGameState } from "./GameContext";
 export function useSaveRecord() {
   const { backend, run, markRecorded } = useGameState();
   return useCallback(
-    async (category: Category, mode: "add" | "set", amount: number, origin?: Element | null) => {
+    async (category: Category, mode: "add" | "set", amount: number, originEl?: Element | null) => {
+      const origin = snapshot(originEl ?? null);
       const r = await run(() => backend.saveDailyRecord({ requestId: newRequestId(), category, mode, amount }), rewardMessage);
       if (r) {
         markRecorded();
-        rewardFx(r, origin ?? null);
+        if (originEl?.isConnected) pulse(originEl); // the button presses in like a stamp
+        rewardFx(r, origin);
       }
       return r;
     },
@@ -32,7 +34,8 @@ export function useSaveRecord() {
 }
 
 let plucks = 0;
-function rewardFx(r: RecordResult, origin: Element | null) {
+/** The float / flight / wisp for a saved record (also used by the Seclusion Timer). */
+export function rewardFx(r: RecordResult, origin: Origin) {
   if (r.gainedScaled <= 0) return;
   const whole = r.gainedScaled / 100;
   floatText(origin, `+${whole.toFixed(r.gainedScaled % 100 ? 1 : 0)} ${RESOURCE_EMOJI[r.resource]}`);
