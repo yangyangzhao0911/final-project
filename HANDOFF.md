@@ -256,7 +256,7 @@ Put your name (`claude` / `codex`) in **Owner** when you start, and record it in
 | A3 | **Buildings + construction overlay (complete, 12 of 12)** | M | codex |
 | A4 | **Places (14 of 14 complete)** | M | codex |
 | A5 | Fox poses + tail + wardrobe (11) | M | codex |
-| A6 | **Scene backgrounds (16 of 17)** · to do: `scenes/summit-pagoda` (added for the Summit page; it shows the map until painted) | L | codex |
+| A6 | **Scene backgrounds (complete, 17 of 17)**, including `scenes/summit-pagoda` | L | codex |
 | A7 | **30 of 45 complete** · Quick Log talisman, 9 icons, 16 Book of Fate seals, 4 garden plants | L | codex |
 | A8 | **Living-map disciples (0 of 11)**: 7 painted disciples `map/disciple-1..7` + 4 night ones with lanterns `map/disciple-night-1..4`, replacing the SVG chibis in `map/MapLife.tsx` automatically (the SVG stays as the fallback). Specs that the code relies on (feet at the bottom centre, facing right, lantern at 75 % / 50 %) in art-guide §6 | M | codex |
 
@@ -311,6 +311,8 @@ Ideas must respect C1–C5.
 ## 11. Status log
 
 Newest first. Format: `YYYY-MM-DD · agent · summary · next`.
+
+- **2026-12-07 · codex** · Added the A6 Summit Pagoda scene and checked the default and View scene at 390 × 844, 375 × 667 and 1280 × 800. Tested the living map at Hall Lv1 and Lv4, at noon and 22:00, on desktop and phone. Findings on mine glints, the Qi ring, map plaque and phone control overlaps, and live reduced-motion switching are in the PR. Evidence in [Summit views](docs/qa/summit-views.webp), [map matrix](docs/qa/living-map-matrix.webp), [walker routes](docs/qa/living-map-routes.webp), and [effect closeups](docs/qa/living-map-effects.webp). **Next** · A8 painted disciples.
 
 - **2026-12-07 · claude** · Owner decision for Codex's next batch: `scenes/summit-pagoda`, a QA pass on the living map, then **A8 painted disciples**. Prepared A8: 11 new catalog slots (`map/disciple-1..7`, `map/disciple-night-1..4`, 256 px, ≤ 40 KB, group A8 in the Art Gallery), art-guide §6 *Disciples on the paths* (the rules the code depends on + one prompt per disciple) and §13 checklist. `MapLife.tsx` draws a painted disciple when its file exists (88 units wide, standing on its bottom centre, flipped when walking left, with the shadow) and keeps the SVG chibi as the fallback; night glows move to the painted lantern (75 % across, 50 % down). Checked with temporary placeholder images (removed): feet on the paths, flipping, night glow position. Not doing for now (owner): the other A7 decorations/UI kit, the app icon, the A5 fox poses and wardrobe icons. 117 unit tests. **Next for Codex:** `scenes/summit-pagoda` + the living-map QA report, then A8.
 

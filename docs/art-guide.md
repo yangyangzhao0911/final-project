@@ -393,7 +393,7 @@ Order: **references first**, then screens and map, then buildings (they are the 
 - [x] `scenes/kitchen` · [x] `scenes/jade-well` · [x] `scenes/martial-plaza` · [x] `scenes/cloud-terrace`
 - [x] `scenes/moon-pavilion` · [x] `scenes/scripture-pavilion` · [x] `scenes/fox-den` · [x] `scenes/garden`
 - [x] `scenes/sky-pier` · [x] `scenes/ranking-stele` · [x] `scenes/treasure-pavilion` · [x] `scenes/lotus-lake`
-- [ ] `scenes/summit-pagoda` *(added for the Summit page)*
+- [x] `scenes/summit-pagoda` *(added for the Summit page)*
 
 **Decorations**
 - [x] `decorations/bamboo` · [x] `decorations/peach` · [x] `decorations/peony` · [x] `decorations/spring`
