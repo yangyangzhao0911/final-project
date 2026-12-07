@@ -52,6 +52,7 @@
 | Title / prologue (landscape) | 1536 × 1024 | 1536 px | 450 KB | opaque |
 | Title (phone) | 1024 × 1536 | 1024 px | 400 KB | opaque |
 | Map base | 1536 × 1024 | 1536 px (shown at 2×) | 600 KB | opaque |
+| Map disciples (A8) | 1024 × 1024 | 256 px | 40 KB | transparent |
 
 - **Total budget:** about 12 MB for all art. The sizes, limits and budget live in `src/art/catalog.json`. `npm test` fails if a file is unknown or too large.
 - **Isometric consistency:** every building and place is drawn from the same front-left, 2:1 three-quarter angle, with its **ground footprint touching the bottom edge** of the image (so the code can anchor it by its bottom center).
@@ -105,6 +106,34 @@ After generating: compare with the reference (overlay at 50% opacity). If a clea
 
 **`map/cloud-fog`** · 1024 × 1024 · transparent · refs: `map/island-base`
 > [Style S, without the isometric line] A soft, thick, rounded cloud bank in white and pale blue-grey ink-wash, puffy layered shapes, fading edges, seen from slightly above, usable to cover a locked area of a map. Transparent background.
+
+### Disciples on the paths (A8) · Style S · refs: `buildings/hall-1`, `fox/sheet`, and `map/disciple-1` once it exists
+
+Little sect disciples walk back and forth along the map's stone paths (`src/components/map/MapLife.tsx`). Until these exist the game draws simple SVG chibis; each painted file replaces its drawing automatically.
+
+**Rules that the code depends on (all 11):**
+- **Square, transparent, one figure.** Whole body visible, no ground patch, no cast shadow (the game draws a soft shadow).
+- **Feet touch the bottom edge, centred left–right.** The game stands the image on the path by its bottom centre.
+- **Facing right**, three-quarter view toward the front-right, caught mid-stride. The game flips the image when the disciple walks left and adds a little bob, so one pose is enough.
+- **Size:** the figure fills about 85–90 % of the canvas height (chibi: head about one third of the height). On the map the image is 88 world units wide, so the figure reads at roughly the size of the Jade Spring Well's bucket.
+- **The same character design for all 11:** same face, proportions and line weight; vary robe colour, sash, hairstyle and what they carry. Paint `map/disciple-1` first and attach it to every later prompt: *"The same chibi disciple design as the attached reference, now …"*
+- **Night ones (`map/disciple-night-1..4`):** the disciple holds a glowing paper lantern out in front in the leading (right) hand, the **lantern's centre at about 75 % across and 50 % down the canvas**. The game draws the night glow there, above the darkness. Paint the figure in normal daylight colours (the game darkens the island at night); only the lantern itself glows.
+
+| Asset | Prompt (after Style S, without the isometric line) |
+|---|---|
+| **`map/disciple-1`** | A tiny cute chibi xianxia sect disciple walking to the right, mid-stride: jade-green robe with a gold sash, black hair in a topknot with a jade ribbon, round friendly face, a rolled scroll tucked under one arm. |
+| **`map/disciple-2`** | …in a cream-white robe with a cinnabar-red sash, hair in a low ponytail, carrying a small wooden water bucket by its rope handle. |
+| **`map/disciple-3`** | …in a soft sky-blue robe with a white sash, two hair buns, hands tucked into wide sleeves, looking around happily. |
+| **`map/disciple-4`** | …in a peach robe with a jade sash, a short bob haircut, holding a bamboo broom over one shoulder. |
+| **`map/disciple-5`** | …in a cream-white robe with a jade sash and a small jade headband, carrying a stack of two thin books. |
+| **`map/disciple-6`** | …an older senior disciple in a deep jade robe with a red sash and a little gold hairpin, hands clasped behind the back, calm smile. |
+| **`map/disciple-7`** | …in a lilac robe with a gold sash, hair in two braids, carrying a small woven basket of glowing green spirit herbs. |
+| **`map/disciple-night-1`** | `map/disciple-1`'s look (jade robe, gold sash, topknot), holding out a round red paper lantern with a warm glow. |
+| **`map/disciple-night-2`** | `map/disciple-3`'s look (sky-blue robe, two buns), holding out a round red paper lantern with a warm glow. |
+| **`map/disciple-night-3`** | `map/disciple-5`'s look (white robe, jade sash, headband), holding out a round red paper lantern with a warm glow. |
+| **`map/disciple-night-4`** | `map/disciple-6`'s look (senior, deep jade robe), holding out a square paper lantern on a short pole with a warm glow. |
+
+After optimizing, check them on the map (zoom in on the paths, day and night): feet on the path, not floating; walking left looks right too; the night glow sits on the painted lantern.
 
 ---
 
@@ -337,6 +366,10 @@ Order: **references first**, then screens and map, then buildings (they are the 
 - [x] `prologue/1-ruins` · [x] `prologue/2-fox-finds-you` · [x] `prologue/3-sect-awakens`
 - [x] `dawn/bell`
 - [x] `map/island-base` · [x] `map/cloud-fog`
+
+**Living map (A8)**
+- [ ] `map/disciple-1` · [ ] `map/disciple-2` · [ ] `map/disciple-3` · [ ] `map/disciple-4` · [ ] `map/disciple-5` · [ ] `map/disciple-6` · [ ] `map/disciple-7`
+- [ ] `map/disciple-night-1` · [ ] `map/disciple-night-2` · [ ] `map/disciple-night-3` · [ ] `map/disciple-night-4`
 
 **Buildings**
 - [x] `buildings/hall-2` · [x] `buildings/hall-3` · [x] `buildings/hall-4`

@@ -599,7 +599,7 @@ const World = memo(function World({
             </g>
           );
         if (it.kind === "companion") return null;
-        if (it.kind === "walker") return <Walker key={`w${it.w.i}-${night}`} path={it.w.path} i={it.w.i} look={it.w.look} glows={glows.current} />;
+        if (it.kind === "walker") return <Walker key={`w${it.w.i}-${night}`} path={it.w.path} i={it.w.i} look={it.w.look} art={it.w.art} glows={glows.current} />;
         if (it.kind === "scenery")
           return (
             <g key={`s${it.s.at.join(",")}`} pointerEvents="none">

@@ -9,6 +9,7 @@
  * effects stop (global rule in index.css). Not drawn on still (background) maps.
  */
 import { useEffect, useRef } from "react";
+import { SvgArt, hasArt } from "../../art";
 import type { BuildingType } from "../../game/types";
 import type { Pt } from "./geometry";
 import { PATHS, PLACE_BY_ID, type PlaceId } from "./layout";
@@ -91,9 +92,27 @@ const WALKS: { path: number; z: number; night?: boolean }[] = [
 /**
  * The disciples out today, or tonight: fewer, each carrying a lantern, and only on
  * paths that never pass behind a building (their light is drawn above everything).
+ * `art` is the painted sprite (A8, art-guide §6); until it exists the SVG `look` is drawn.
  */
 export function walkers(night: boolean) {
-  return WALKS.map((w, i) => ({ ...w, i, look: night ? { ...LOOKS[i], carry: "lantern" as const } : LOOKS[i] })).filter((w) => !night || w.night);
+  const out = WALKS.map((w, i) => ({ ...w, i, look: night ? { ...LOOKS[i], carry: "lantern" as const } : LOOKS[i], art: `map/disciple-${i + 1}` })).filter((w) => !night || w.night);
+  return night ? out.map((w, k) => ({ ...w, art: `map/disciple-night-${k + 1}` })) : out;
+}
+
+/** Painted disciples are 88 units wide, standing on their bottom centre (art-guide §6, A8). */
+const DISCIPLE_W = 88;
+/** Where a painted night disciple's lantern is: 75 % across, 50 % down its square (art-guide §6). */
+const LANTERN_AT: Pt = [(0.75 - 0.5) * DISCIPLE_W, -0.5 * DISCIPLE_W];
+
+/** A painted disciple if there is one, otherwise the SVG chibi. */
+function DiscipleSprite({ art, look }: { art: string; look: Look }) {
+  if (!hasArt(art)) return <Disciple look={look} />;
+  return (
+    <g>
+      <ellipse cx={0} cy={0} rx={18} ry={5} fill="rgba(0,0,0,.18)" />
+      <SvgArt id={art} x={0} y={0} width={DISCIPLE_W} />
+    </g>
+  );
 }
 
 function polyline(pts: Pt[]) {
@@ -122,7 +141,7 @@ function polyline(pts: Pt[]) {
  * Moves by writing its transform each frame (no React re-renders); with reduced
  * motion it just stands on its path.
  */
-export function Walker({ path, i, look, glows }: { path: number; i: number; look: Look; glows?: Map<number, SVGGElement> }) {
+export function Walker({ path, i, look, art, glows }: { path: number; i: number; look: Look; art: string; glows?: Map<number, SVGGElement> }) {
   const ref = useRef<SVGGElement>(null);
   useEffect(() => {
     const line = polyline(PATHS[path]);
@@ -162,7 +181,7 @@ export function Walker({ path, i, look, glows }: { path: number; i: number; look
   }, [path, i, glows]);
   return (
     <g ref={ref} pointerEvents="none" data-disciple={path} transform={`translate(${PATHS[path][0][0]} ${PATHS[path][0][1]})`}>
-      <Disciple look={look} />
+      <DiscipleSprite art={art} look={look} />
     </g>
   );
 }
@@ -305,18 +324,22 @@ export function WalkerGlows({ night, registry }: { night: boolean; registry: Map
   if (!night) return null;
   return (
     <g pointerEvents="none" data-walker-glows>
-      {walkers(night).map((w) => (
-        <g
-          key={w.i}
-          ref={(el) => {
-            if (el) registry.set(w.i, el);
-            else registry.delete(w.i);
-          }}
-          transform={`translate(${PATHS[w.path][0][0]} ${PATHS[w.path][0][1]})`}
-        >
-          <circle cx={31} cy={-36} r={40} fill="url(#discipleLantern)" className="flicker" style={{ transformBox: "fill-box", transformOrigin: "50% 50%" }} />
-        </g>
-      ))}
+      {walkers(night).map((w) => {
+        // the lantern: on the painted sprite (art-guide §6) or the SVG chibi's hand
+        const [lx, ly] = hasArt(w.art) ? LANTERN_AT : [31, -36];
+        return (
+          <g
+            key={w.i}
+            ref={(el) => {
+              if (el) registry.set(w.i, el);
+              else registry.delete(w.i);
+            }}
+            transform={`translate(${PATHS[w.path][0][0]} ${PATHS[w.path][0][1]})`}
+          >
+            <circle cx={lx} cy={ly} r={40} fill="url(#discipleLantern)" className="flicker" style={{ transformBox: "fill-box", transformOrigin: "50% 50%" }} />
+          </g>
+        );
+      })}
     </g>
   );
 }

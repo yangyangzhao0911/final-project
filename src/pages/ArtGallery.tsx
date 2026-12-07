@@ -10,6 +10,7 @@ const GROUPS: Record<string, string> = {
   A5: "A5 · Fox (灵狐)",
   A6: "A6 · Scene backgrounds (场景)",
   A7: "A7 · Decorations, UI & icons (装饰、界面与图标)",
+  A8: "A8 · Living map: disciples (灵动地图·弟子)",
 };
 
 /** Shows every planned image and which ones exist yet (docs/art-guide.md). */

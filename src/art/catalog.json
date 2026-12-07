@@ -86,6 +86,72 @@
       "kind": "sprite",
       "group": "A2"
     },
+    "map/disciple-1": {
+      "width": 256,
+      "maxKB": 40,
+      "kind": "sprite",
+      "group": "A8"
+    },
+    "map/disciple-2": {
+      "width": 256,
+      "maxKB": 40,
+      "kind": "sprite",
+      "group": "A8"
+    },
+    "map/disciple-3": {
+      "width": 256,
+      "maxKB": 40,
+      "kind": "sprite",
+      "group": "A8"
+    },
+    "map/disciple-4": {
+      "width": 256,
+      "maxKB": 40,
+      "kind": "sprite",
+      "group": "A8"
+    },
+    "map/disciple-5": {
+      "width": 256,
+      "maxKB": 40,
+      "kind": "sprite",
+      "group": "A8"
+    },
+    "map/disciple-6": {
+      "width": 256,
+      "maxKB": 40,
+      "kind": "sprite",
+      "group": "A8"
+    },
+    "map/disciple-7": {
+      "width": 256,
+      "maxKB": 40,
+      "kind": "sprite",
+      "group": "A8"
+    },
+    "map/disciple-night-1": {
+      "width": 256,
+      "maxKB": 40,
+      "kind": "sprite",
+      "group": "A8"
+    },
+    "map/disciple-night-2": {
+      "width": 256,
+      "maxKB": 40,
+      "kind": "sprite",
+      "group": "A8"
+    },
+    "map/disciple-night-3": {
+      "width": 256,
+      "maxKB": 40,
+      "kind": "sprite",
+      "group": "A8"
+    },
+    "map/disciple-night-4": {
+      "width": 256,
+      "maxKB": 40,
+      "kind": "sprite",
+      "group": "A8"
+    },
     "buildings/hall-2": {
       "width": 768,
       "maxKB": 300,
