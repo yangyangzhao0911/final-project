@@ -17,7 +17,7 @@ export type ChronicleEvent =
   | { kind: "tutorial"; date: string }
   | { kind: "level"; date: string; building: BuildingType; level: number; cheat: boolean }
   | { kind: "clouds"; date: string; place: string }
-  | { kind: "realm"; date: string; realm: string; stage: number }
+  | { kind: "realm"; date: string; realm: string; stage: number; cheat?: boolean }
   | { kind: "seal"; date: string; id: string }
   | { kind: "plant"; date: string; itemId: string }
   | { kind: "friend"; date: string; name: string }
@@ -81,6 +81,8 @@ export function buildChronicle(input: ChronicleInput): ChronicleEvent[] {
       counted.add(r.requestId);
       setLevel(b, levels[b] + 1, r.date, false);
     } else if (kind === "cheat" && BUILDINGS.includes(b)) setLevel(b, r.amount, r.date, true);
+    else if (kind === "cheat" && arg === "realm" && r.amount >= 1 && r.amount <= REALMS.length)
+      out.push({ kind: "realm", date: r.date, realm: REALMS[r.amount - 1].id, stage: r.amount, cheat: true });
     else if (kind === "gift" && arg === "welcome") out.push({ kind: "tutorial", date: r.date });
     else if (kind === "buy") out.push({ kind: "plant", date: r.date, itemId: arg });
     else if (kind === "mission") out.push({ kind: "mission", date: r.date, id: arg });
@@ -149,9 +151,10 @@ export function chronicleText(e: ChronicleEvent, names: { sect: string; companio
     }
     case "realm": {
       const r = REALM[e.realm];
+      const cheat: Bi = e.cheat ? { en: " (cheat mode)", zh: "（作弊模式）" } : { en: "", zh: "" };
       return {
-        en: `Reached the ${r.en} realm, and ${names.companion} grew into its ${ORDINAL[e.stage]} form.`,
-        zh: `修为达到${r.zh}，${names.companion}成长到第${["", "一", "二", "三", "四", "五"][e.stage]}形态。`,
+        en: `Reached the ${r.en} realm, and ${names.companion} grew into its ${ORDINAL[e.stage]} form.${cheat.en}`,
+        zh: `修为达到${r.zh}，${names.companion}成长到第${["", "一", "二", "三", "四", "五"][e.stage]}形态。${cheat.zh}`,
       };
     }
     case "seal": {

@@ -100,6 +100,8 @@ interface UserRow {
   // F4 Companion growth
   wardrobe?: { owned: string[]; worn: string[] };
   affection?: number;
+  /** Cheat mode: points added to (or taken from) lifetime points to show another companion form. */
+  cheatPoints?: number;
 }
 
 /** Accounts created before V3 have no onboarding record: treat them as founded and finished. */
@@ -496,8 +498,14 @@ export class LocalBackend implements Backend {
       .filter((id) => db.users[id]);
   }
 
-  private lifetimePoints(db: DB, userId: string): number {
+  /** Points from real practice (daily scores). */
+  private realPoints(db: DB, userId: string): number {
     return Object.values(db.scores[userId] ?? {}).reduce((s, d) => s + d.wellness + d.study, 0);
+  }
+
+  /** Points that set the realm: real practice plus any cheat-mode offset. */
+  private lifetimePoints(db: DB, userId: string): number {
+    return Math.max(0, this.realPoints(db, userId) + (db.users[userId]?.cheatPoints ?? 0));
   }
 
   private leaderboardWeek(db: DB): string[] {
@@ -619,6 +627,7 @@ export class LocalBackend implements Backend {
       missions: this.missionsView(db, user),
       wardrobe: { owned: [...(user.wardrobe?.owned ?? [])], worn: [...(user.wardrobe?.worn ?? [])] },
       affection: user.affection ?? 0,
+      realmCheated: !!user.cheatPoints,
     };
   }
 
@@ -1014,6 +1023,21 @@ export class LocalBackend implements Backend {
             this.ledger(db, user, "cheat:" + b, "level", levels[b], "cheat");
           }
         }
+      });
+    },
+
+    /** Cheat mode for demos: show a companion form by moving the realm (lifetime points offset). Logged as "cheat:realm". */
+    setCompanionForm: async (form: number | null): Promise<void> => {
+      if (form !== null && !(Number.isInteger(form) && form >= 1 && form <= REALMS.length)) throw new GameError("invalid_input");
+      await this.mutate(null, (db, user) => {
+        if (form === null) {
+          delete user.cheatPoints;
+          this.ledger(db, user, "cheat:realm", "realm", 0, "cheat");
+          return;
+        }
+        user.cheatPoints = REALMS[form - 1].min - this.realPoints(db, user.id);
+        if (!user.cheatPoints) delete user.cheatPoints;
+        this.ledger(db, user, "cheat:realm", "realm", form, "cheat");
       });
     },
 

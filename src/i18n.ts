@@ -359,12 +359,16 @@ export const CHEAT = {
   button: { en: "Cheat", zh: "作弊" } as Bi,
   title: { en: "Cheat mode", zh: "作弊模式" } as Bi,
   intro: {
-    en: "For demos and trying things out: change building levels instantly, for free. It changes your real save, and level-based seals (Builder, Immortal Sect) will count.",
-    zh: "用于演示和体验：立即免费修改建筑等级。会修改你的真实存档，按等级计算的印（筑基、仙门）也会计入。",
+    en: "For demos and trying things out: change building levels and your companion's form instantly, for free. It changes your real save, and seals based on levels or realm (Builder, Immortal Sect, Golden Core) will count.",
+    zh: "用于演示和体验：立即免费修改建筑等级和灵宠形态。会修改你的真实存档，按等级或境界计算的印（筑基、仙门、金丹）也会计入。",
   } as Bi,
   maxAll: { en: "Max out every building", zh: "全部升到满级" } as Bi,
   resetAll: { en: "Reset all to Lv.1", zh: "全部重置为 1 级" } as Bi,
   pick: { en: "Tap a level to set it. The Mine and Array stay at most one level above the Sect Hall.", zh: "点击等级即可设置。灵石矿与聚灵阵最多比大殿高一级。" } as Bi,
+  buildings: { en: "Buildings", zh: "建筑" } as Bi,
+  companion: { en: "Companion form", zh: "灵宠形态" } as Bi,
+  companionHint: { en: "Tap a form to jump to its realm. Real practice keeps adding points on top.", zh: "点击形态即跳到对应境界。之后的真实修行仍会继续累积。" } as Bi,
+  realProgress: { en: "Back to real progress", zh: "恢复真实进度" } as Bi,
 };
 export const LEVEL_PATH: Bi = { en: "Level Path", zh: "升级之路" };
 export const levelsSet: Bi = { en: "Building levels changed", zh: "建筑等级已修改" };

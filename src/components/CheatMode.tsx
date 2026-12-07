@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { MAX_LEVEL, cheatLevels } from "../game/rules";
+import { MAX_LEVEL, REALMS, cheatLevels, companionStage } from "../game/rules";
 import type { BuildingType } from "../game/types";
-import { BUILDING, CHEAT, levelsSet } from "../i18n";
+import { BUILDING, CHEAT, REALM, levelsSet } from "../i18n";
+import { Companion } from "./Companion";
 import { bell } from "../fx/sound";
 import { useGameState } from "../state/GameContext";
 import { BuildingPath } from "./BuildingPath";
@@ -57,6 +58,9 @@ export function CheatMode() {
               <L t={CHEAT.resetAll} />
             </Button>
           </div>
+          <h3 className="mb-1 text-sm font-bold">
+            <L t={CHEAT.buildings} />
+          </h3>
           <L block className="mb-2 text-xs text-ink-700" t={CHEAT.pick} />
           <div className="grid gap-3">
             {(["hall", "mine", "array"] as const).map((b) => (
@@ -68,8 +72,56 @@ export function CheatMode() {
               </section>
             ))}
           </div>
+          <CompanionFormPicker />
         </div>
       </Modal>
     </>
+  );
+}
+
+/** Cheat mode: jump the companion to any of its five forms (by moving the realm). */
+function CompanionFormPicker() {
+  const { state, backend, run } = useGameState();
+  const form = companionStage(state.realm);
+  const set = (f: number | null) =>
+    run(async () => {
+      await backend.demo!.setCompanionForm(f);
+      return true;
+    });
+  return (
+    <section className="mt-4 rounded-xl bg-paper-100 p-2" data-cheat-companion>
+      <div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
+        <span>
+          <L t={CHEAT.companion} /> <span className="text-xs font-normal text-ink-700">· {state.companionName} · {form}/5</span>
+        </span>
+        {state.realmCheated && (
+          <button type="button" className="text-xs font-semibold text-jade-700 underline" onClick={() => set(null)} data-cheat-real>
+            <L t={CHEAT.realProgress} />
+          </button>
+        )}
+      </div>
+      <L block className="mb-2 text-xs text-ink-700" t={CHEAT.companionHint} />
+      <ol className="flex items-end justify-between gap-1">
+        {REALMS.map((r, i) => {
+          const n = i + 1;
+          const current = n === form;
+          return (
+            <li key={r.id} className="flex min-w-0 flex-1">
+              <button
+                type="button"
+                onClick={() => !current && set(n)}
+                aria-pressed={current}
+                className={`flex w-full flex-col items-center rounded-xl p-1 text-center hover:bg-paper-200 ${current ? "bg-gold-300/50 ring-2 ring-gold-500" : ""}`}
+                data-pick-form={n}
+              >
+                <Companion kind={state.companion} stage={n} size={46} plain worn={state.wardrobe.worn} />
+                <span className="mt-0.5 text-[11px] font-bold">{n}</span>
+                <L block className="break-words text-[10px] leading-tight text-ink-700" zhClassName="opacity-80" t={REALM[r.id]} />
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
   );
 }

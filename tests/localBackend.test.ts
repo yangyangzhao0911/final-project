@@ -615,3 +615,29 @@ describe("companion growth (F4)", () => {
     await expectCode(a.renameCompanion("x".repeat(25)), "name_invalid");
   });
 });
+
+describe("cheat mode: companion form", () => {
+  it("jumps to any form, keeps adding real points on top, and can go back to real progress", async () => {
+    const a = await newUser("shapeshifter");
+    await a.saveDailyRecord({ requestId: rid(), category: "study", mode: "add", amount: 60 }); // 10 real points
+    await a.demo!.setCompanionForm(3);
+    let s = await a.getState();
+    expect(s.realm).toBe("golden_core");
+    expect(s.lifetimePoints).toBe(1000);
+    expect(s.realmCheated).toBe(true);
+    expect(s.achievements.find((x) => x.id === "golden-core")?.earnedOn).not.toBeNull();
+    nowMs += 86_400_000;
+    await a.saveDailyRecord({ requestId: rid(), category: "water", mode: "add", amount: 2000 }); // +10
+    expect((await a.getState()).lifetimePoints).toBe(1010);
+
+    await a.demo!.setCompanionForm(1);
+    expect((await a.getState()).realm).toBe("qi_refining");
+    await a.demo!.setCompanionForm(null);
+    s = await a.getState();
+    expect(s.lifetimePoints).toBe(20); // real points only
+    expect(s.realmCheated).toBe(false);
+    await expectCode(a.demo!.setCompanionForm(6), "invalid_input");
+    const realm = (await a.getChronicle()).filter((e) => e.kind === "realm");
+    expect(realm.map((e) => ("cheat" in e ? e.cheat : false))).toEqual([true, true]);
+  });
+});

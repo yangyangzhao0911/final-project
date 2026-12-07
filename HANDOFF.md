@@ -273,7 +273,7 @@ Save source PNGs in `art-src/`, run `npm run art:optimize`, and tick the art-gui
 
 | ID | Task | Size | Owner |
 |---|---|---|---|
-| R1 | **Cheat mode (complete)**: ⚡ Cheat (作弊) button in the upper right under the resources, on every screen → sheet with "Max out every building", "Reset all to Lv.1" and each building's level path to tap any level; free, uses `backend.demo.setBuildingLevels` (validated by `validLevels`, auto-adjusted by `cheatLevels` so Mine/Array ≤ Hall + 1), logged as `cheat:<building>` in the ledger; level-based seals count | S | claude |
+| R1 | **Cheat mode (complete)**: ⚡ Cheat (作弊) button in the upper right under the resources, on every screen → sheet with "Max out every building", "Reset all to Lv.1" and each building's level path to tap any level; free, uses `backend.demo.setBuildingLevels` (validated by `validLevels`, auto-adjusted by `cheatLevels` so Mine/Array ≤ Hall + 1), logged as `cheat:<building>` in the ledger; level-based seals count. **+ Companion form:** tap any of the five forms to jump to its realm (`demo.setCompanionForm`, a lifetime-points offset `user.cheatPoints` on top of real practice, logged `cheat:realm`), with the growing ceremony; "Back to real progress" removes the offset | S | claude |
 | R2 | **Building level preview (complete)**: a *Level Path (升级之路)* card on the Sect Hall, Mine and Qi Array pages shows all four sprites like the companion's evolution path — reached levels in colour, the current one ringed, later ones grey and locked, with the rank (Hall) or reward bonus (Mine/Array) under each | S | claude |
 
 ### P4 polish (either agent)
@@ -304,6 +304,8 @@ Ideas must respect C1–C5.
 ## 11. Status log
 
 Newest first. Format: `YYYY-MM-DD · agent · summary · next`.
+
+- **2026-12-07 · claude** · Owner request: **companion form in cheat mode.** The ⚡ Cheat sheet now has a *Companion form* row: tap any of the five forms to jump to that realm (the growing ceremony plays when it goes up), or "Back to real progress". Implemented as a lifetime-points offset (`user.cheatPoints`, optional): `lifetimePoints()` = real daily scores + offset, so real practice keeps adding on top; realm-based seals (Golden Core) count; the chronicle marks it "(cheat mode)". `GameState.realmCheated`. 112 tests. **Next:** F7 backup import.
 
 - **2026-12-07 · claude** · **F4 complete: companion growth** (rewritten for the four companions). **Wardrobe** at the Companion Lodge: Red Scarf 40, Paper Lantern 60, Straw Hat 80 Scholar's Heart (`WARDROBE` in rules.ts) — bought once (`buyWardrobe`), worn in any combination (`setWorn`), purely cosmetic. Worn items are drawn in SVG (`WardrobeArt.tsx`) and placed on each of the 20 painted forms from measured anchors (`companionAnchors.ts`), so they appear everywhere the companion does: the map, the bubble, place pages, tutorial, Dawn Bell, Seclusion, and friends' visits (`PublicSect.worn`). **Growing ceremony** (`CompanionEvolution.tsx`): when a log raises the realm, the old form shakes, light bursts and the new form appears (never on reload). **Petting** floats a heart and counts affection (`petCompanion`; a counter only). **Rename** (`renameCompanion`, same name rules as founding). New chronicle line for wardrobe purchases; new error `already_owned`; optional user fields `wardrobe`, `affection`. 111 unit tests; e2e now 12 runs (new @phone companion test). The painted `fox/wardrobe-*` icons (A5) are now just shop icons — see art-guide §10. **Next:** Claude F7 backup import or F5 festivals; Codex A7 batch 1.
 

@@ -151,6 +151,8 @@ export interface GameState {
   wardrobe: { owned: string[]; worn: string[] };
   /** How many times the companion has been petted (just for fun). */
   affection: number;
+  /** Cheat mode moved the realm away from real progress (lifetime points include an offset). */
+  realmCheated: boolean;
 }
 
 export interface MissionView {

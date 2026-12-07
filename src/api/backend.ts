@@ -131,6 +131,8 @@ export interface Backend {
     createDemoFriend(): Promise<string>;
     /** Cheat mode: set building levels directly (no cost). Must satisfy validLevels(). */
     setBuildingLevels(levels: Record<BuildingType, number>): Promise<void>;
+    /** Cheat mode: jump to a companion form 1–5 (sets the realm by shifting lifetime points), or null for real progress. */
+    setCompanionForm(form: number | null): Promise<void>;
   };
 }
 
