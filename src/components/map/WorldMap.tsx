@@ -17,6 +17,7 @@ import type { Pt } from "./geometry";
 import { LevelPips } from "./buildings";
 import { WardrobeLayer } from "../WardrobeArt";
 import { PerchedCranes } from "./PaperCrane";
+import { MapLifeDefs, PlaceAmbience, Walker, WalkerGlows, walkers } from "./MapLife";
 
 export type TimeOfDay = "day" | "dusk" | "night";
 
@@ -364,12 +365,18 @@ export function WorldMap(props: WorldMapProps) {
       data-world-map
     >
       {size.w > 0 && (
-        <svg viewBox={viewBox} width={size.w} height={size.h} className="absolute inset-0 block" role="img" aria-label={title ?? "Sect map (宗门)"}>
-          <MapDefs />
-          {world}
-          {!!props.flows?.length && <Wisps flows={props.flows} onDone={props.onFlowDone} />}
-          {props.overlay}
-        </svg>
+        <>
+          {/* the sky stays put while the island (everything else) gently floats in front of it */}
+          <svg viewBox={viewBox} width={size.w} height={size.h} className="absolute inset-0 block" aria-hidden="true">
+            <WorldSky time={time} />
+          </svg>
+          <svg viewBox={viewBox} width={size.w} height={size.h} className={`absolute inset-0 block ${still ? "" : "island-float"}`} role="img" aria-label={title ?? "Sect map (宗门)"}>
+            <MapDefs />
+            {world}
+            {!!props.flows?.length && <Wisps flows={props.flows} onDone={props.onFlowDone} />}
+            {props.overlay}
+          </svg>
+        </>
       )}
       {showControls && (
         <div data-map-ui className={`absolute z-10 flex flex-col gap-1.5 ${props.controlsClassName ?? "bottom-3 right-3"}`}>
@@ -447,6 +454,7 @@ function NightSky() {
 function MapDefs() {
   return (
     <defs>
+      <MapLifeDefs />
       <radialGradient id="metGlow">
         <stop offset="0" stopColor="#fff7c8" stopOpacity="0.85" />
         <stop offset="0.6" stopColor="#ffe27a" stopOpacity="0.35" />
@@ -518,7 +526,8 @@ type Item =
   | { y: number; kind: "place"; p: PlaceDef }
   | { y: number; kind: "slot"; slot: number }
   | { y: number; kind: "scenery"; s: SceneryItem }
-  | { y: number; kind: "companion" };
+  | { y: number; kind: "companion" }
+  | { y: number; kind: "walker"; w: ReturnType<typeof walkers>[number] };
 
 const World = memo(function World({
   levels,
@@ -538,6 +547,9 @@ const World = memo(function World({
   const night = time === "night";
   const interactive = !!onSelect && !slotMode;
   const locked = (p: PlaceDef) => (p.unlockHall ?? 0) > levels.hall;
+  // the living map (disciples, place effects) — not on still backdrops or during garden placement
+  const life = labels && !slotMode;
+  const glows = useRef(new Map<number, SVGGElement>());
 
   const companionAt = companionSpot();
   const items: Item[] = [
@@ -545,13 +557,14 @@ const World = memo(function World({
     ...PLACES.map((p) => ({ y: p.anchor[1], kind: "place" as const, p })),
     ...Object.entries(SLOTS).map(([s, [, y]]) => ({ y, kind: "slot" as const, slot: Number(s) })),
     ...SCENERY.map((s) => ({ y: s.at[1], kind: "scenery" as const, s })),
+    // the living map: disciples on the paths (not on still backdrops or during garden placement)
+    ...(life ? walkers(night).map((w) => ({ y: w.z, kind: "walker" as const, w })) : []),
   ].sort((a, b) => a.y - b.y);
 
   const levelOf = (p: PlaceDef) => (p.id === "hall" || p.id === "mine" || p.id === "array" ? levels[p.id] : 1);
 
   return (
     <g>
-      <WorldSky time={time} />
       <IslandBase night={night} />
 
       {/* goal met today: a warm glow on the ground under that habit's place */}
@@ -572,16 +585,21 @@ const World = memo(function World({
       {items.map((it) => {
         if (it.kind === "companion" && companion)
           return (
-            <g key="companion" pointerEvents="none" className="breathe" style={{ transformBox: "fill-box" }} data-companion={companion.kind}>
-              <SvgArt id={`companions/${companion.kind}-${companion.stage}`} x={companionAt[0]} y={companionAt[1]} width={150} />
-              {companion.worn?.length ? (
-                <g transform={`translate(${companionAt[0] - 75} ${companionAt[1] - 150}) scale(1.5)`}>
-                  <WardrobeLayer kind={companion.kind} stage={companion.stage} worn={companion.worn} />
+            <g key="companion" pointerEvents="none" className={labels ? "stroll" : undefined} style={{ transformBox: "fill-box", transformOrigin: "50% 100%" }} data-companion={companion.kind}>
+              <g className={labels ? "stroll-face" : undefined} style={{ transformBox: "fill-box", transformOrigin: "50% 50%" }}>
+                <g className="breathe" style={{ transformBox: "fill-box" }}>
+                  <SvgArt id={`companions/${companion.kind}-${companion.stage}`} x={companionAt[0]} y={companionAt[1]} width={150} />
+                  {companion.worn?.length ? (
+                    <g transform={`translate(${companionAt[0] - 75} ${companionAt[1] - 150}) scale(1.5)`}>
+                      <WardrobeLayer kind={companion.kind} stage={companion.stage} worn={companion.worn} />
+                    </g>
+                  ) : null}
                 </g>
-              ) : null}
+              </g>
             </g>
           );
         if (it.kind === "companion") return null;
+        if (it.kind === "walker") return <Walker key={`w${it.w.i}-${night}`} path={it.w.path} i={it.w.i} look={it.w.look} glows={glows.current} />;
         if (it.kind === "scenery")
           return (
             <g key={`s${it.s.at.join(",")}`} pointerEvents="none">
@@ -641,13 +659,19 @@ const World = memo(function World({
         );
       })}
 
+      {/* the living map: small effects on the places */}
+      {life && <PlaceAmbience layer="base" levels={levels} night={night} locked={(id) => locked(PLACE_BY_ID[id])} />}
+
       {night && <rect x={-4000} y={-4000} width={WORLD.w + 8000} height={WORLD.h + 8000} fill="#0f1738" opacity={0.48} pointerEvents="none" />}
       {time === "dusk" && <rect x={-4000} y={-4000} width={WORLD.w + 8000} height={WORLD.h + 8000} fill="#f08a5d" opacity={0.16} pointerEvents="none" />}
       {night && <NightSky />}
       {night &&
         SCENERY.filter((s) => s.kind === "lantern").map((s) => (
-          <circle key={`g${s.at.join(",")}`} cx={s.at[0]} cy={s.at[1] - 52} r={46} fill="url(#lanternGlow)" pointerEvents="none" />
+          <circle key={`g${s.at.join(",")}`} cx={s.at[0]} cy={s.at[1] - 52} r={46} fill="url(#lanternGlow)" pointerEvents="none" className="flicker" style={{ transformBox: "fill-box", transformOrigin: "50% 50%" }} />
         ))}
+      {/* light sources shine through the night shade */}
+      {life && <PlaceAmbience layer="glow" levels={levels} night={night} locked={(id) => locked(PLACE_BY_ID[id])} />}
+      {life && <WalkerGlows night={night} registry={glows.current} />}
 
       {/* clouds over areas the Sect Hall hasn't unlocked yet */}
       {PLACES.filter(locked).map((p) => {
