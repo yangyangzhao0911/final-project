@@ -230,7 +230,7 @@ Put your name (`claude` / `codex`) in **Owner** when you start, and record it in
 | A3 | **Buildings + construction overlay (complete, 12 of 12)** | M | codex |
 | A4 | **Places (14 of 14 complete)** | M | codex |
 | A5 | Fox poses + tail + wardrobe (11) | M | codex |
-| A6 | Scene backgrounds (16) | L | codex |
+| A6 | **Scene backgrounds (complete, 16 of 16)** | L | codex |
 | A7 | Decorations (12), UI kit + icons (17), achievement seals (16) | L | codex |
 
 Save source PNGs in `art-src/`, run `npm run art:optimize`, and tick the art-guide checklist. Commit the optimized WebPs in `src/assets/art/`, where the game detects them automatically.
@@ -277,6 +277,8 @@ Ideas must respect C1–C5.
 ## 11. Status log
 
 Newest first. Format: `YYYY-MM-DD · agent · summary · next`.
+
+- **2026-12-07 · codex** · **A6 complete** with 16 approved Style B backgrounds (2,791 KiB combined). Verified all place routes, View scene and Back at 1280 px and 390 px, Escape on desktop, all 16 gallery images, and the map backdrop at Summit Pagoda. The Mine, Array and Companion Lodge panels have the same horizontal overflow at 390 px on `main` and with the painted backgrounds. **Next** · Review the A6 PR.
 
 - **2026-12-07 · codex** · Finished A4 with the approved A artwork for all 14 places. Saved the transparent PNGs, optimized the WebPs, and updated the art checklist. Inset the Training Grounds props into the painted plaza and verified all 14 sprites on the sect map, their place pages, and the art gallery. Checked the locked places and the map at desktop and phone widths. **Next** · Review the A4 PR and draft A6 scene backgrounds from art-guide §9.
 
