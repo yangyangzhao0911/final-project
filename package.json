@@ -8,7 +8,8 @@
     "test": "vitest run",
     "typecheck": "tsc -b",
     "art:optimize": "node scripts/art-optimize.mjs",
-    "art:check": "node scripts/art-optimize.mjs --check"
+    "art:check": "node scripts/art-optimize.mjs --check",
+    "e2e": "playwright test"
   },
   "repository": {
     "type": "git",
@@ -24,6 +25,7 @@
     "react-router-dom": "^6.28.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.63.0",
     "@types/node": "^22.10.2",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
