@@ -10,6 +10,11 @@ export { L };
 
 export const RESOURCE_ICON: Record<Resource, string> = { stone: "💎", qi: "✨", wen: "📜" };
 
+/** A resource's painted icon (icons/<resource>), or its emoji until the picture exists. */
+export function ResIcon({ r, size = "1.15em" }: { r: Resource; size?: string }) {
+  return <ArtIcon id={`icons/${r}`} emoji={RESOURCE_ICON[r]} size={size} />;
+}
+
 export function ResourcePill({ resource, amount, compact }: { resource: Resource; amount: number; compact?: boolean }) {
   return (
     <span

@@ -14,7 +14,7 @@ import { snapshot } from "../fx/flight";
 import { RealmProgress, SettingsSheet } from "../components/SettingsSheet";
 import { PLACES, PLACE_BY_ID, type PlaceId } from "../components/map/layout";
 import { SCENES, habitPlace, placePath, unlockLevel } from "../components/map/places";
-import { Button, Card, L, RESOURCE_ICON, SectionTitle } from "../components/ui";
+import { Button, Card, L, ResIcon, SectionTitle } from "../components/ui";
 import { CATEGORIES, CATEGORY_RULES, MAX_LEVEL, SCALE } from "../game/rules";
 import { BUILDING, CATEGORY, COMPANION, LEVEL_PATH, LOCKED_PLACE, MISSIONS, RESOURCE, SECT_RANKS, withA } from "../i18n";
 import { useGameState } from "../state/GameContext";
@@ -114,7 +114,7 @@ function ClaimRow({ building }: { building: "mine" | "array" }) {
         <L t={BUILDING[building]} /> <span className="text-xs font-normal text-ink-700">Lv.{b.level}/{MAX_LEVEL}</span>
       </Link>
       <span className="tabular-nums">
-        {RESOURCE_ICON[res]} {pending}
+        <ResIcon r={res} /> {pending}
       </span>
       <Button
         kind="secondary"

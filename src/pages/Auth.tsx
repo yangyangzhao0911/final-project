@@ -3,7 +3,7 @@ import { APP_NAME, APP_TAGLINE, errorText, type Bi } from "../i18n";
 import { browserTimezone } from "../game/time";
 import { useGame } from "../state/GameContext";
 import { WorldMap } from "../components/map/WorldMap";
-import { Button, L, Toasts } from "../components/ui";
+import { Button, L, ResIcon, Toasts } from "../components/ui";
 
 const PREVIEW_LEVELS = { hall: 4, mine: 3, array: 3 };
 const PREVIEW_DECOR = { 1: "peach", 2: "bamboo", 3: "spring", 4: "peony", 5: "bamboo", 6: "peach" };
@@ -68,10 +68,10 @@ export function AuthPage({ onReplayStory }: { onReplayStory?: () => void }) {
               🧘 <L t={{ en: "Log six daily habits in seconds", zh: "记录饮食、运动、户外、睡眠、饮水和学习" }} />
             </li>
             <li>
-              💎 <L t={{ en: "Claim rewards and upgrade your sect", zh: "领取灵石与灵气，升级宗门建筑" }} />
+              <ResIcon r="stone" /> <L t={{ en: "Claim rewards and upgrade your sect", zh: "领取灵石与灵气，升级宗门建筑" }} />
             </li>
             <li>
-              📜 <L t={{ en: "Study to earn decorations", zh: "学习赚文心，种下花木" }} />
+              <ResIcon r="wen" /> <L t={{ en: "Study to earn decorations", zh: "学习赚文心，种下花木" }} />
             </li>
             <li>
               🤝 <L t={{ en: "Weekly leaderboard with friends", zh: "与仙友比拼每周积分" }} />

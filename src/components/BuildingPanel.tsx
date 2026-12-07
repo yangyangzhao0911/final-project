@@ -7,7 +7,7 @@ import { BUILDING, ERRORS, RESOURCE } from "../i18n";
 import { MAX_LEVEL, SCALE, bonusPct, upgradeBlock, upgradeCost } from "../game/rules";
 import type { BuildingType } from "../game/types";
 import { useGameState } from "../state/GameContext";
-import { Button, L, RESOURCE_ICON } from "./ui";
+import { Button, L, ResIcon } from "./ui";
 
 /**
  * Claim and upgrade one building. Shown on the Mine and Qi Array place pages and
@@ -65,7 +65,7 @@ export function BuildingPanel({ building, heading = false }: { building: Buildin
           </div>
           <div className="my-1 flex items-baseline gap-2">
             <span className="text-3xl font-black tabular-nums text-jade-700">
-              {RESOURCE_ICON[res]} {pendingWhole}
+              <ResIcon r={res} size="1em" /> {pendingWhole}
             </span>
             {pendingFrac > 0 && <span className="text-xs text-jade-900/70">(+{pendingFrac.toFixed(2)} accumulating)</span>}
           </div>
@@ -93,12 +93,12 @@ export function BuildingPanel({ building, heading = false }: { building: Buildin
             <div className="mb-2 flex flex-wrap gap-2 text-sm">
               {cost.stone > 0 && (
                 <span className={state.balances.stone >= cost.stone ? "" : "text-cinnabar-600"}>
-                  💎 {cost.stone} <span className="opacity-60">/ {state.balances.stone}</span>
+                  <ResIcon r="stone" /> {cost.stone} <span className="opacity-60">/ {state.balances.stone}</span>
                 </span>
               )}
               {cost.qi > 0 && (
                 <span className={state.balances.qi >= cost.qi ? "" : "text-cinnabar-600"}>
-                  ✨ {cost.qi} <span className="opacity-60">/ {state.balances.qi}</span>
+                  <ResIcon r="qi" /> {cost.qi} <span className="opacity-60">/ {state.balances.qi}</span>
                 </span>
               )}
             </div>

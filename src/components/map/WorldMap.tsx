@@ -812,9 +812,13 @@ function PendingBadge({ p, amount }: { p: PlaceDef; amount: number }) {
   return (
     <g className="bob" pointerEvents="none" data-badge={p.id} style={{ transformBox: "fill-box", transformOrigin: "50% 100%" }}>
       <rect x={x - w / 2} y={y} width={w} height={64} rx={32} fill="#c8402b" stroke={INK} strokeWidth={5} />
-      <text x={x - w / 2 + 38} y={y + 44} textAnchor="middle" fontSize="34">
-        {p.id === "mine" ? "💎" : "✨"}
-      </text>
+      {artUrl(`icons/${p.id === "mine" ? "stone" : "qi"}`) ? (
+        <image href={artUrl(`icons/${p.id === "mine" ? "stone" : "qi"}`)!} x={x - w / 2 + 16} y={y + 10} width={44} height={44} preserveAspectRatio="xMidYMid meet" />
+      ) : (
+        <text x={x - w / 2 + 38} y={y + 44} textAnchor="middle" fontSize="34">
+          {p.id === "mine" ? "💎" : "✨"}
+        </text>
+      )}
       <text x={x + 22} y={y + 45} textAnchor="middle" fontSize="36" fontWeight="900" fill="#fff">
         {text}
       </text>

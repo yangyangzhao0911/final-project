@@ -7,7 +7,7 @@ import { pluck } from "../fx/sound";
 import { Link } from "react-router-dom";
 import { Companion, EvolutionPath } from "../components/Companion";
 import { habitPlace, placePath } from "../components/map/places";
-import { Button, Card, L, SectionTitle } from "../components/ui";
+import { Button, Card, L, ResIcon, SectionTitle } from "../components/ui";
 import { CATEGORIES, NAME_MAX, REALMS, WARDROBE, companionStage, petMood } from "../game/rules";
 import { CATEGORY, COMPANION, GROWTH, PET_LINES, PROVERBS, REALM, WARDROBE_NAMES, needMore } from "../i18n";
 import { pickByDate, useMediaQuery } from "../hooks";
@@ -207,7 +207,7 @@ function WardrobeCard() {
   const { state, backend, run } = useGameState();
   return (
     <Card id="wardrobe">
-      <SectionTitle t={GROWTH.wardrobe} right={<span className="text-xs text-ink-700">📜 {state.balances.wen}</span>} />
+      <SectionTitle t={GROWTH.wardrobe} right={<span className="text-xs text-ink-700"><ResIcon r="wen" /> {state.balances.wen}</span>} />
       <L block className="mb-3 text-xs text-ink-700" t={GROWTH.wardrobeIntro} />
       <ul className="grid grid-cols-3 gap-2">
         {WARDROBE.map((item) => {
@@ -239,7 +239,7 @@ function WardrobeCard() {
                     )
                   }
                 >
-                  {short > 0 ? <L t={needMore(short)} zhClassName="text-[10px]" /> : <>📜 {item.cost} · <L t={GROWTH.buy} zhClassName="text-[10px]" /></>}
+                  {short > 0 ? <L t={needMore(short)} zhClassName="text-[10px]" /> : <><ResIcon r="wen" /> {item.cost} · <L t={GROWTH.buy} zhClassName="text-[10px]" /></>}
                 </Button>
               )}
             </li>

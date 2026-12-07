@@ -5,7 +5,7 @@ import type { Category, Goals } from "../game/types";
 import { BUILDING, CATEGORY, HABIT_TIPS, OPEN_TRAINING, RESOURCE, UNIT } from "../i18n";
 import { useGameState } from "../state/GameContext";
 import { useSaveRecord } from "../state/useSaveRecord";
-import { Button, Card, L, ProgressBar, RESOURCE_ICON, SectionTitle } from "../components/ui";
+import { Button, Card, L, ProgressBar, ResIcon, SectionTitle } from "../components/ui";
 import { SealJournal } from "../components/SealJournal";
 import { SeclusionCard } from "../components/Seclusion";
 import { placePath } from "../components/map/places";
@@ -79,7 +79,9 @@ export function HabitContent({ category }: { category: Category }) {
         </Card>
         <Card>
           <div className="mb-2 flex gap-2 text-sm">
-            <span aria-hidden>{RESOURCE_ICON[rule.resource]}</span>
+            <span aria-hidden className="shrink-0">
+              <ResIcon r={rule.resource} size="1.3em" />
+            </span>
             <L
               block
               zhClassName="text-ink-700"
@@ -171,7 +173,7 @@ export function PracticeCard({ category }: { category: Category }) {
           )}
         </span>
         <span className="text-xs text-ink-700">
-          {RESOURCE_ICON[rule.resource]} {earned}/{rule.cap}
+          <ResIcon r={rule.resource} /> {earned}/{rule.cap}
         </span>
       </div>
       <ProgressBar value={rule.kind === "once" ? (value > 0 ? 1 : 0) : value} max={rule.kind === "once" ? 1 : goal} color={done ? "bg-jade-500" : "bg-gold-400"} />
@@ -241,7 +243,7 @@ export function PracticeCard({ category }: { category: Category }) {
       )}
       {rule.kind === "ratio" && !done && value > 0 && (
         <div className="mt-2 text-xs text-jade-700">
-          Reach your goal for +{rule.cap - baseReward(category, value, goal)} {RESOURCE_ICON[rule.resource]} more{" "}
+          Reach your goal for +{rule.cap - baseReward(category, value, goal)} <ResIcon r={rule.resource} /> more{" "}
           <span lang="zh" className="opacity-70">
             (达成目标还可得)
           </span>

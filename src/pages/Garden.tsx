@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { newRequestId } from "../api/backend";
 import { DecorationIcon } from "../components/Decorations";
 import { WorldMap } from "../components/map/WorldMap";
-import { Button, Card, L, SectionTitle } from "../components/ui";
+import { Button, Card, L, ResIcon, SectionTitle } from "../components/ui";
 import { DECORATION_CATALOG, SLOT_COUNT } from "../game/rules";
 import { DECORATION } from "../i18n";
 import { useGameState } from "../state/GameContext";
@@ -41,7 +41,7 @@ export function GardenContent() {
     <div className="grid gap-4">
       <div>
         <p className="text-sm text-ink-700">
-          Study and reading earn 📜 Scholar's Heart; spend it on plants.{" "}
+          Study and reading earn <ResIcon r="wen" /> Scholar's Heart; spend it on plants.{" "}
           <span lang="zh" className="opacity-70">
             (学习与阅读带来文心，用它种下花木。)
           </span>{" "}
@@ -62,7 +62,7 @@ export function GardenContent() {
                 <div lang="zh" className="text-xs text-ink-700">
                   ({DECORATION[item.id].zh})
                 </div>
-                <div className="my-1 text-sm font-semibold">📜 {item.cost}</div>
+                <div className="my-1 text-sm font-semibold"><ResIcon r="wen" /> {item.cost}</div>
                 <Button
                   kind={afford ? "primary" : "ghost"}
                   className="w-full"

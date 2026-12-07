@@ -14,7 +14,7 @@ import { useGameState } from "../state/GameContext";
 import { L } from "./L";
 import { PLACE_BY_ID } from "./map/layout";
 import { unlockLevel } from "./map/places";
-import { Button, Card, ProgressBar, SectionTitle } from "./ui";
+import { Button, Card, ProgressBar, ResIcon, SectionTitle } from "./ui";
 
 export function MissionBoard({ note }: { note?: Bi }) {
   const { state, backend, run } = useGameState();
@@ -35,7 +35,7 @@ export function MissionBoard({ note }: { note?: Bi }) {
       <SectionTitle t={MISSIONS.title} right={<span className="text-xs text-ink-700">{m.weekStart} – {addDays(m.weekStart, 6)}</span>} />
       <L block className="mb-3 text-xs text-ink-700" t={MISSIONS.intro} />
       <div className="mb-3 flex items-center gap-2 text-sm font-semibold" data-mission-week>
-        📜 <L t={missionWeek(m.earnedWen, MISSION_WEEK_CAP_WEN)} />
+        <ResIcon r="wen" /> <L t={missionWeek(m.earnedWen, MISSION_WEEK_CAP_WEN)} />
       </div>
       <ul className="grid gap-2">
         {m.items.map((it) => {
@@ -76,7 +76,7 @@ export function MissionBoard({ note }: { note?: Bi }) {
                   disabled={!ready}
                   onClick={(e) => void collect(it.id, e.currentTarget)}
                 >
-                  +{MISSION_REWARD_WEN} 📜 <L t={MISSIONS.collect} zhClassName="text-[10px]" />
+                  +{MISSION_REWARD_WEN} <ResIcon r="wen" /> <L t={MISSIONS.collect} zhClassName="text-[10px]" />
                 </Button>
               )}
             </li>
