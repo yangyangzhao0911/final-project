@@ -354,10 +354,10 @@ Order: **references first**, then screens and map, then buildings (they are the 
 - [ ] `fox/wardrobe-scarf` · [ ] `fox/wardrobe-lantern` · [ ] `fox/wardrobe-straw-hat`
 
 **Scenes**
-- [ ] `scenes/sect-hall` · [ ] `scenes/training-grounds` · [ ] `scenes/mine` · [ ] `scenes/array`
-- [ ] `scenes/kitchen` · [ ] `scenes/jade-well` · [ ] `scenes/martial-plaza` · [ ] `scenes/cloud-terrace`
-- [ ] `scenes/moon-pavilion` · [ ] `scenes/scripture-pavilion` · [ ] `scenes/fox-den` · [ ] `scenes/garden`
-- [ ] `scenes/sky-pier` · [ ] `scenes/ranking-stele` · [ ] `scenes/treasure-pavilion` · [ ] `scenes/lotus-lake`
+- [x] `scenes/sect-hall` · [x] `scenes/training-grounds` · [x] `scenes/mine` · [x] `scenes/array`
+- [x] `scenes/kitchen` · [x] `scenes/jade-well` · [x] `scenes/martial-plaza` · [x] `scenes/cloud-terrace`
+- [x] `scenes/moon-pavilion` · [x] `scenes/scripture-pavilion` · [x] `scenes/fox-den` · [x] `scenes/garden`
+- [x] `scenes/sky-pier` · [x] `scenes/ranking-stele` · [x] `scenes/treasure-pavilion` · [x] `scenes/lotus-lake`
 
 **Decorations**
 - [ ] `decorations/bamboo` · [ ] `decorations/peach` · [ ] `decorations/peony` · [ ] `decorations/spring`

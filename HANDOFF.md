@@ -230,7 +230,7 @@ Put your name (`claude` / `codex`) in **Owner** when you start, and record it in
 | A3 | **Buildings + construction overlay (complete, 12 of 12)** | M | codex |
 | A4 | Places (14) | M | codex |
 | A5 | Fox poses + tail + wardrobe (11) | M | codex |
-| A6 | Scene backgrounds (16) | L | codex |
+| A6 | **Scene backgrounds (complete, 16 of 16)** | L | codex |
 | A7 | Decorations (12), UI kit + icons (17), achievement seals (16) | L | codex |
 
 Save source PNGs in `art-src/`, run `npm run art:optimize`, and tick the art-guide checklist. Commit the optimized WebPs in `src/assets/art/`, where the game detects them automatically.
@@ -277,6 +277,8 @@ Ideas must respect C1–C5.
 ## 11. Status log
 
 Newest first. Format: `YYYY-MM-DD · agent · summary · next`.
+
+- **2026-12-07 · codex** · **A6 complete** with 16 approved Style B backgrounds (2,791 KiB combined). Verified all place routes, View scene and Back at 1280 px and 390 px, Escape on desktop, all 16 gallery images, and the map backdrop at Summit Pagoda. The Mine, Array and Companion Lodge panels have the same horizontal overflow at 390 px on `main` and with the painted backgrounds. **Next** · Review the A6 PR.
 
 - **2026-12-02 · claude** · **F2 complete: Book of Fate (仙缘录)** at the Treasure Pavilion (opens at Sect Hall Lv2). 16 seals (First Step, Stone Gatherer, Builder, Full Day, Seven Seals, Bookworm, Sunseeker, Well Rested, Hydrated Immortal, Gardener, Collector, Kind Heart, Fellow Travelers, Golden Core, Immortal Sect, Deep Focus) defined in `src/game/achievements.ts`; the backend computes `AchievementFacts` (days, actions, levels — never amounts) and after every action saves newly earned seals with the date (`user.achievements`, optional field), so a seal stays earned. New-seal toasts (+ chime). Pick an earned seal as your **title**: shown on the Heaven Ranking Stele, on friend visits and in the Sect Hall (`setTitle`, `GameState.title`, `LeaderboardRow.title`, `PublicSect.title`). Seals use painted `achievements/<id>` when Codex adds them (A7), else a drawn cinnabar seal. `sealTier` moved into rules.ts. 91 tests (backend: earning, persistence, days-not-amounts, Full Day, Seven Seals, titles + friends, old saves); Playwright desktop + phone. **Next:** Codex A4 places (then A6 scenes; A7 seals/UI whenever); Claude F3 Sect Missions or F6 Sect Chronicle.
 
