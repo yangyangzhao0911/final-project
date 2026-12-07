@@ -255,7 +255,7 @@ Put your name (`claude` / `codex`) in **Owner** when you start, and record it in
 | A4 | **Places (14 of 14 complete)** | M | codex |
 | A5 | Fox poses + tail + wardrobe (11) | M | codex |
 | A6 | **Scene backgrounds (complete, 16 of 16)** | L | codex |
-| A7 | Decorations (12), UI kit + icons (1 of 17 complete, Quick Log talisman), achievement seals (16) | L | codex |
+| A7 | **30 of 45 complete** · Quick Log talisman, 9 icons, 16 Book of Fate seals, 4 garden plants | L | codex |
 
 Save source PNGs in `art-src/`, run `npm run art:optimize`, and tick the art-guide checklist. Commit the optimized WebPs in `src/assets/art/`, where the game detects them automatically.
 
@@ -308,6 +308,8 @@ Ideas must respect C1–C5.
 ## 11. Status log
 
 Newest first. Format: `YYYY-MM-DD · agent · summary · next`.
+
+- **2026-12-07 · codex** · **A7 batch 1 complete** with 9 icons derived from the approved jade stone, 16 Book of Fate seals with a shared rim, and 4 garden sprites (466 KiB combined). Checked the HUD, Quick Log, Training Grounds, earned and locked seals, title selection, the shop, all six garden spots, and the Art Gallery at 1280 px and 390 px by day and night. The browser console showed no errors. **Next** · Review the single A7 batch 1 PR.
 
 - **2026-12-07 · claude** · Owner decision: **F5 Festivals deferred** (not now). With F1–F4 and F6–F9 done, the P3 function list is complete for this project. Lotus Lake keeps its "Festivals are coming soon" line under the Sect Missions board. **Next:** Codex A7 batch 1 (icons, Book of Fate seals, 4 garden plants — no festival plants); remaining options for Claude are P4 polish (e.g. photo mode at the Summit Pagoda, the last place that still says "coming soon").
 
