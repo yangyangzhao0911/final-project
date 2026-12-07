@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ArtImg, hasArt } from "../art";
 import { CATEGORIES, SCALE, companionStage } from "../game/rules";
 import type { Category } from "../game/types";
@@ -7,6 +7,7 @@ import { useGameState } from "../state/GameContext";
 import { CloudWipe } from "./CloudWipe";
 import { Companion } from "./Companion";
 import { L } from "./L";
+import { BACK_TO_PANEL, VIEW_SCENE } from "../i18n";
 import { PLACE_BY_ID, type PlaceId } from "./map/layout";
 import { SCENES } from "./map/places";
 import { WorldMap, centerCameraOn, timeOfDay } from "./map/WorldMap";
@@ -24,6 +25,14 @@ export function ScenePage({ id, children }: { id: PlaceId; children: ReactNode }
   const art = scene.art && hasArt(scene.art) ? scene.art : null;
   // Return to Sect lands with this place in view, however you got here
   useEffect(() => centerCameraOn("sect", id), [id]);
+  // "View scene": slide the plaque and panel away to see the whole painting
+  const [viewing, setViewing] = useState(false);
+  useEffect(() => {
+    if (!viewing) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setViewing(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [viewing]);
 
   return (
     <div className="relative min-h-[100dvh]" data-place={id}>
@@ -39,7 +48,22 @@ export function ScenePage({ id, children }: { id: PlaceId; children: ReactNode }
       </div>
       <CloudWipe />
 
-      <div className="relative z-10 mx-auto max-w-5xl px-3 pb-32 pt-[31vh] sm:px-4 md:pt-[36vh]">
+      {viewing && (
+        <button
+          type="button"
+          onClick={() => setViewing(false)}
+          className="fixed bottom-6 left-1/2 z-40 flex min-h-[44px] -translate-x-1/2 items-center gap-1.5 rounded-full border-2 border-[#3b2a20] bg-paper-50/95 px-5 text-sm font-bold text-ink-900 shadow-lg hover:bg-white"
+          data-back-to-panel
+          autoFocus
+        >
+          ↑ {BACK_TO_PANEL.en} <span lang="zh" className="text-xs font-normal opacity-75">({BACK_TO_PANEL.zh})</span>
+        </button>
+      )}
+
+      <div
+        className={`relative z-10 mx-auto max-w-5xl px-3 pb-32 pt-[31vh] transition-[transform,opacity] duration-500 ease-in-out sm:px-4 md:pt-[36vh] ${viewing ? "pointer-events-none translate-y-[110vh] opacity-0" : ""}`}
+        aria-hidden={viewing || undefined}
+      >
         <div className="scene-in">
           <div className="relative mb-[-6px] flex items-end justify-between gap-3 px-1">
             <h1 className="min-w-0 rounded-2xl border-[3px] border-[#3b2a20] bg-[#3b2a20] px-4 py-1.5 font-serif text-xl font-black leading-tight text-gold-300 shadow-lg sm:text-2xl" data-place-title>
@@ -48,6 +72,24 @@ export function ScenePage({ id, children }: { id: PlaceId; children: ReactNode }
                 ({place.name.zh})
               </span>
             </h1>
+            {art && (
+              <button
+                type="button"
+                onClick={() => {
+                  window.scrollTo({ top: 0 });
+                  setViewing(true);
+                }}
+                className="mb-2 ml-auto shrink-0 rounded-full border-2 border-[#3b2a20] bg-paper-50/90 px-3 py-1 text-xs font-bold text-ink-900 shadow-md hover:bg-white"
+                data-view-scene
+                aria-label={`${VIEW_SCENE.en} (${VIEW_SCENE.zh})`}
+                title={`${VIEW_SCENE.en} (${VIEW_SCENE.zh})`}
+              >
+                👁<span className="hidden sm:inline">
+                  {" "}
+                  {VIEW_SCENE.en} <span lang="zh" className="font-normal opacity-75">({VIEW_SCENE.zh})</span>
+                </span>
+              </button>
+            )}
             {scene.kind !== "companion" && <PeekingCompanion />}
           </div>
           <div className="relative">

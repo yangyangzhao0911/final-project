@@ -240,6 +240,8 @@ export const bi = label;
 export const RETURN_TO_SECT: Bi = { en: "Return to Sect", zh: "回宗门" };
 export const QUICK_LOG: Bi = { en: "Quick Log", zh: "速记符" };
 export const PLACES_LABEL: Bi = { en: "Places", zh: "地点" };
+export const VIEW_SCENE: Bi = { en: "View scene", zh: "观景" };
+export const BACK_TO_PANEL: Bi = { en: "Back", zh: "返回" };
 export const OPEN_TRAINING: Bi = { en: "All six habits at the Training Grounds", zh: "去修炼场查看全部六项" };
 
 /** Sect rank by Sect Hall level 1–4 (proposal-v2 §3.3), shown in the hall and to friends. */

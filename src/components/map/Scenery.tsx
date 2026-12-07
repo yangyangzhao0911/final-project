@@ -1,8 +1,8 @@
-/** Trees, rocks, lanterns and the sect gate. Each item is depth-sorted with the places. */
+/** Trees, rocks and lanterns. Each item is depth-sorted with the places. */
 import { INK } from "./Terrain";
 import type { Pt } from "./geometry";
 
-export type SceneryKind = "pine" | "round" | "blossom" | "bamboo" | "rock" | "lantern" | "gate";
+export type SceneryKind = "pine" | "round" | "blossom" | "bamboo" | "rock" | "lantern";
 export interface SceneryItem {
   kind: SceneryKind;
   at: Pt;
@@ -44,7 +44,6 @@ export const SCENERY: SceneryItem[] = [
   { kind: "lantern", at: [1600, 1610] },
   { kind: "lantern", at: [1490, 1800] },
   { kind: "lantern", at: [1620, 1800] },
-  { kind: "gate", at: [1536, 1965] },
 ];
 
 export function SceneryArt({ item, night }: { item: SceneryItem; night: boolean }) {
@@ -114,17 +113,6 @@ export function SceneryArt({ item, night }: { item: SceneryItem; night: boolean 
           <rect x={-8} y={-40} width={16} height={40} fill="#bdb5a6" stroke={INK} strokeWidth={3} />
           <rect x={-16} y={-62} width={32} height={24} rx={4} fill={night ? "#ffd27a" : "#e8dfcc"} stroke={INK} strokeWidth={3} />
           <path d="M-22,-62 L0,-80 L22,-62 Z" fill="#8c8577" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
-        </g>
-      );
-    case "gate":
-      return (
-        <g transform={t}>
-          {[-90, 90].map((px) => (
-            <rect key={px} x={px - 10} y={-170} width={20} height={170} fill="#c8402b" stroke={INK} strokeWidth={4} />
-          ))}
-          <rect x={-118} y={-176} width={236} height={22} fill="#9c2f1f" stroke={INK} strokeWidth={4} />
-          <path d="M-140,-176 Q0,-214 140,-176 L124,-200 Q0,-236 -124,-200 Z" fill="#47a394" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
-          <rect x={-40} y={-152} width={80} height={26} rx={3} fill="#2b2118" stroke="#e9c25a" strokeWidth={3} />
         </g>
       );
   }
