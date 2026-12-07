@@ -16,6 +16,7 @@ import type { Flow } from "../../fx/flows";
 import type { Pt } from "./geometry";
 import { LevelPips } from "./buildings";
 import { WardrobeLayer } from "../WardrobeArt";
+import { PerchedCranes } from "./PaperCrane";
 
 export type TimeOfDay = "day" | "dusk" | "night";
 
@@ -62,6 +63,16 @@ export interface WorldMapProps {
   /** Reward wisps to play (habit place → Mine/Array); `onFlowDone` removes each when it lands. */
   flows?: Flow[];
   onFlowDone?: (id: number) => void;
+  /** Paper cranes (blessings) received today, perched by the Companion Lodge (F8). */
+  cranes?: number;
+  /** Extra SVG drawn in world coordinates on top of the map (e.g. a crane in flight). */
+  overlay?: ReactNode;
+}
+
+/** Where the companion stands beside the Companion Lodge (world units). */
+export function companionSpot(): Pt {
+  const lodge = PLACE_BY_ID.fox;
+  return [lodge.anchor[0] + lodge.width * 0.55, lodge.anchor[1] + 40];
 }
 
 interface Cam {
@@ -326,10 +337,11 @@ export function WorldMap(props: WorldMapProps) {
         labels={!still}
         companion={props.companion}
         met={props.met}
+        cranes={props.cranes}
       />
     ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [props.levels.hall, props.levels.mine, props.levels.array, JSON.stringify(props.decorations), JSON.stringify(props.pending), time, JSON.stringify(props.logged), JSON.stringify(props.upgradable), !!onSelect, select, props.slotMode, highlight, still, props.companion?.kind, props.companion?.stage, (props.companion?.worn ?? []).join(","), JSON.stringify(props.met)],
+    [props.levels.hall, props.levels.mine, props.levels.array, JSON.stringify(props.decorations), JSON.stringify(props.pending), time, JSON.stringify(props.logged), JSON.stringify(props.upgradable), !!onSelect, select, props.slotMode, highlight, still, props.companion?.kind, props.companion?.stage, (props.companion?.worn ?? []).join(","), JSON.stringify(props.met), props.cranes],
   );
 
   const viewBox = cam && size.w ? (() => {
@@ -356,6 +368,7 @@ export function WorldMap(props: WorldMapProps) {
           <MapDefs />
           {world}
           {!!props.flows?.length && <Wisps flows={props.flows} onDone={props.onFlowDone} />}
+          {props.overlay}
         </svg>
       )}
       {showControls && (
@@ -520,13 +533,13 @@ const World = memo(function World({
   labels = true,
   companion,
   met = {},
-}: Omit<WorldMapProps, "focus" | "cameraKey" | "className" | "title" | "children" | "showControls" | "still" | "flyTo" | "controlsClassName" | "zoom" | "flows" | "onFlowDone"> & { time: TimeOfDay; labels?: boolean }) {
+  cranes = 0,
+}: Omit<WorldMapProps, "focus" | "cameraKey" | "className" | "title" | "children" | "showControls" | "still" | "flyTo" | "controlsClassName" | "zoom" | "flows" | "onFlowDone" | "overlay"> & { time: TimeOfDay; labels?: boolean }) {
   const night = time === "night";
   const interactive = !!onSelect && !slotMode;
   const locked = (p: PlaceDef) => (p.unlockHall ?? 0) > levels.hall;
 
-  const lodge = PLACE_BY_ID.fox;
-  const companionAt: Pt = [lodge.anchor[0] + lodge.width * 0.55, lodge.anchor[1] + 40];
+  const companionAt = companionSpot();
   const items: Item[] = [
     ...(companion ? [{ y: companionAt[1], kind: "companion" as const }] : []),
     ...PLACES.map((p) => ({ y: p.anchor[1], kind: "place" as const, p })),
@@ -668,6 +681,7 @@ const World = memo(function World({
       ))}
 
       {labels && !night && <Cranes />}
+      {cranes > 0 && !slotMode && <PerchedCranes at={companionAt} count={cranes} />}
 
       {/* name plaques on top of everything */}
       {PLACES.map((p) => (

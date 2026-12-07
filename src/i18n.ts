@@ -441,3 +441,17 @@ export const BACKUP = {
   cancel: { en: "Cancel", zh: "取消" } as Bi,
 };
 export const restored = (sect: string): Bi => ({ en: `Restored ${sect} from the backup`, zh: `已从备份恢复${sect}` });
+
+// ---------------------------------------------------------------- Friend visits (F8)
+
+export const VISIT = {
+  back: { en: "Back to the Pier", zh: "回仙舟渡" } as Bi,
+  backShort: { en: "Pier", zh: "仙舟渡" } as Bi,
+  sendCrane: { en: "Send a paper crane", zh: "送一只纸鹤" } as Bi,
+  sent: { en: "Paper crane sent today", zh: "今日已送纸鹤" } as Bi,
+  hint: { en: "A paper crane is today's blessing: it flies to their Companion Lodge. One a day.", zh: "纸鹤就是今天的祝福，会飞到对方的灵宠居。每天一只。" } as Bi,
+  dragHint: { en: "Drag to look around their island.", zh: "拖动地图，参观对方的仙岛。" } as Bi,
+};
+export const visitWelcome = (companion: string, sect: string): Bi => ({ en: `${companion}: “Welcome to ${sect}!”`, zh: `${companion}：“欢迎来到${sect}！”` });
+export const cranesToday = (n: number): Bi => ({ en: `🕊 ${n} paper crane${n === 1 ? "" : "s"} today`, zh: `🕊 今日收到 ${n} 只纸鹤` });
+export const craneFlies = (name: string): Bi => ({ en: `Your paper crane flies to ${name}'s Companion Lodge`, zh: `你的纸鹤飞向${name}的灵宠居` });

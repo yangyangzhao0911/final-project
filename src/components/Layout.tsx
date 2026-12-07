@@ -19,7 +19,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState(false);
   const { pathname } = useLocation();
   // pages that are not places (the art gallery) get a simple centred column below the HUD
-  const plain = pathname !== "/" && !pathname.startsWith("/place/");
+  const plain = pathname !== "/" && !pathname.startsWith("/place/") && !pathname.startsWith("/visit/");
   return (
     <div className="min-h-screen bg-paper-100">
       <Toasts />

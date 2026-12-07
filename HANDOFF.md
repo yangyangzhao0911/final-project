@@ -61,7 +61,7 @@ CI (`.github/workflows/ci.yml`) runs typecheck, tests and build on every push an
 src/
   main.tsx               creates LocalBackend → <GameProvider> → <App>
   App.tsx                opening flow: Title → Prologue → Auth → Founding → Dawn Bell → HashRouter
-                         routes: #/ = map · #/place/<id> = a place's page · #/art = gallery · old #/practice,
+                         routes: #/ = map · #/place/<id> = a place's page · #/visit/<userId> = a friend's sect · #/art = gallery · old #/practice,
                          #/pet, #/garden, #/friends redirect to their places
   api/
     backend.ts           Backend interface (every server-side operation), GameError codes, newRequestId()
@@ -111,13 +111,15 @@ src/
     WardrobeArt.tsx      F4: scarf / paper lantern / straw hat drawn in SVG; WardrobeLayer puts them on a companion form
     companionAnchors.ts  F4: hat and neck positions for all 20 companion forms (fractions of the 512 px square)
     CompanionEvolution.tsx  F4: growing ceremony when the realm rises to a new companion form
+    FlyingBoat.tsx       F8: the ferry voyage overlay on the way to a friend's sect
+    map/PaperCrane.tsx   F8: paper crane shape, CraneFlight (arc to the lodge), PerchedCranes (cranes received today)
     SealJournal.tsx      weekly seal (印章) journal
     SettingsSheet.tsx    profile, realm, demo tools, export, delete account, sign out
     TutorialGuide.tsx    first-loop guide (steps 1–5), tutorialPlace() for map highlights
     Petals.tsx           <Drift kind> petals / snow / leaves / fireflies (title, story, seasons, all-six-done)
     Layout.tsx, ui.tsx   game shell (HUD, Quick Log, settings, tutorial; no tab bar), buttons, cards, modal, toasts
   pages/                 Title, Prologue, Auth (founding step 1), Founding (steps 2–4), DawnBell, Sect (world map),
-                         Place (#/place/<id> → content below), ArtGallery (#/art), MapReference (#/map-reference, no sign-in)
+                         Place (#/place/<id> → content below), Visit (#/visit/<userId>, F8), ArtGallery (#/art), MapReference (#/map-reference, no sign-in)
                          place content: Practice (PracticeContent = Training Grounds, HabitContent = one habit),
                          Pet (CompanionContent), Garden (GardenContent), Friends (FriendsContent = pier,
                          LeaderboardContent = stele), PlaceContent (SectHall, Building, Soon, Locked)
@@ -268,7 +270,7 @@ Save source PNGs in `art-src/`, run `npm run art:optimize`, and tick the art-gui
 | F5 | **Festivals** with a date table and one free gift decoration per year each [§5.5] | M | |
 | F6 | **Sect Chronicle (宗门志) (complete)** in the Sect Hall: founding, first log, tutorial, building levels (cheat marked), clouds parting, realms + companion forms, seals, plants, friends, missions, Seclusion sessions; milestones only. Upgrades now log `level:<b>`; old saves are inferred from `upgrade:<b>`; accepted friendships store `respondedAt` [§5.6] | S | claude |
 | F7 | **Backup import (complete)**: Settings → Import backup → strict check (`parseBackup`, same in UI and backend) → preview (sect, companion, realm, levels, days, seals) → confirm → `importBackup` replaces this account's sect, keeps the login, leaves friends behind; exports now carry `format`/`version`; old exports still load [§5.7] | M | claude |
-| F8 | **Friend visits** by flying boat + paper-crane blessing [§5.8] | M | |
+| F8 | **Friend visits (complete)**: Sky Ferry Pier → ⛵ Visit → ferry voyage → full-screen `#/visit/<userId>` (read-only island you can pan: buildings, garden, companion + outfit, rank, realm, title, cranes received today) → **Send a paper crane** (today's blessing, once a day) flies across their island to their Companion Lodge and perches there; your own map shows the cranes friends sent you today; "← Back to the Pier" [§5.8] | M | claude |
 | F9 | **E2E tests (complete)** with Playwright (`npm run e2e`, `e2e/`): 7 tests, 3 of them also at phone size (10 runs, ~30 s); separate `e2e` job in CI | M | claude |
 
 ### Owner requests
@@ -306,6 +308,8 @@ Ideas must respect C1–C5.
 ## 11. Status log
 
 Newest first. Format: `YYYY-MM-DD · agent · summary · next`.
+
+- **2026-12-07 · claude** · **F8 complete: friend visits by flying boat.** ⛵ Visit at the Sky Ferry Pier now opens `#/visit/<userId>` (replacing the old pop-up): a ferry sails across a sea of clouds (`BoatVoyage`, instant with reduced motion), then the friend's island fills the screen — pannable, read-only — with a card for their sect, rank, realm and title, their companion (in its outfit) greeting you, and **Send a paper crane**: the existing daily blessing, now shown as an origami crane flying from their pier to their Companion Lodge (`CraneFlight`) where it perches (`PerchedCranes`, up to three). Your own map shows the cranes friends sent you today. The HUD's return button reads "← Back to the Pier" while visiting. Backend: `PublicSect.blessedByMeToday`. New WorldMap props `cranes` and `overlay`, plus `companionSpot()`. Non-friends / bad links go back to the pier with a message. 117 unit tests; e2e 16 runs (new @phone visit test). **Next:** F5 festivals (the last P3 function); Codex A7 batch 1.
 
 - **2026-12-07 · claude** · **F7 complete: backup import.** Settings (tap the sect name, or Sect Hall → Profile & settings) → **Import backup**: pick the JSON from Export → `parseBackupText()` (`src/game/backup.ts`, pure) checks size, JSON, format/version and every field against the game's rules (balances, building levels incl. Mine/Array ≤ Hall + 1, garden slots, record values within each habit's max, known seals/missions/wardrobe ids; odd ledger rows dropped; **daily scores recomputed** from records + goals, never taken from the file) → a preview card (sect, username, companion, realm, levels, days logged, seals, export date) with a warning → **Replace with this backup** → backend `importBackup()` runs the same check, replaces the account's sect and history (keeps login and timezone; friends and a running Seclusion session are not imported) and writes `import:backup` (chronicle: "restored from a backup"). Exports now include `format: "immortal-life-backup", version: 1`; older exports still import. New error `backup_invalid`. 116 unit tests (two-browser round trip, idempotency, tampered/damaged files); e2e 14 runs (new @phone test: download export in one browser, refuse a damaged file, import in another). **Next:** F5 festivals (needs Codex's festival plants) or F8 friend visits; Codex A7 batch 1.
 

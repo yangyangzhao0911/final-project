@@ -60,6 +60,7 @@ export function SectPage() {
         pending={pending}
         time={time}
         met={met}
+        cranes={state.blessingsToday}
         flows={flows.list}
         onFlowDone={flows.done}
         logged={logged}

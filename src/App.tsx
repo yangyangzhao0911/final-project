@@ -5,6 +5,7 @@ import { useGame } from "./state/GameContext";
 import { AuthPage } from "./pages/Auth";
 import { SectPage } from "./pages/Sect";
 import { LegacyRedirect, PlacePage } from "./pages/Place";
+import { VisitPage } from "./pages/Visit";
 import { ArtGalleryPage } from "./pages/ArtGallery";
 import { MapReferencePage } from "./pages/MapReference";
 import { TitleScreen } from "./pages/Title";
@@ -88,6 +89,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<SectPage />} />
           <Route path="/place/:id" element={<PlacePage />} />
+          <Route path="/visit/:id" element={<VisitPage />} />
           {["/practice", "/pet", "/garden", "/friends"].map((p) => (
             <Route key={p} path={p} element={<LegacyRedirect />} />
           ))}

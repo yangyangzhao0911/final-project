@@ -680,3 +680,24 @@ describe("backup import (F7)", () => {
     expect((await b.getState()).sectName).toBe(before.sectName);
   });
 });
+
+describe("friend visits (F8)", () => {
+  it("tells the visitor whether today's paper crane was sent, and counts cranes received", async () => {
+    const a = await newUser("host");
+    const b = await newUser("guest");
+    await a.sendFriendRequest(b.currentUserId()!);
+    await b.respondFriendRequest((await b.listFriends()).requests[0].id, true);
+    let seen = await b.getPublicSect(a.currentUserId()!);
+    expect(seen.blessedByMeToday).toBe(false);
+    expect(seen.blessingsReceivedToday).toBe(0);
+    await b.sendBlessing(a.currentUserId()!);
+    seen = await b.getPublicSect(a.currentUserId()!);
+    expect(seen.blessedByMeToday).toBe(true);
+    expect(seen.blessingsReceivedToday).toBe(1);
+    expect((await a.getState()).blessingsToday).toBe(1);
+    nowMs += 86_400_000; // a new day: another crane may fly
+    expect((await b.getPublicSect(a.currentUserId()!)).blessedByMeToday).toBe(false);
+    const stranger = await newUser("stranger");
+    await expectCode(stranger.getPublicSect(a.currentUserId()!), "not_friends");
+  });
+});

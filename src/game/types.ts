@@ -74,6 +74,8 @@ export interface PublicSect {
   title: string | null;
   /** Wardrobe items the friend's companion is wearing. */
   worn: string[];
+  /** The visitor already sent this sect a paper crane (blessing) today. */
+  blessedByMeToday: boolean;
 }
 
 export interface AchievementView {

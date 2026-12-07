@@ -1,15 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { placePath } from "../components/map/places";
 import { titleName } from "../components/Achievements";
 import type { UserSearchResult } from "../api/backend";
-import { WorldMap } from "../components/map/WorldMap";
-import { Button, Card, L, Modal, SectionTitle } from "../components/ui";
-import type { FriendRequestView, FriendView, LeaderboardRow, PublicSect } from "../game/types";
+import { Button, Card, L, SectionTitle } from "../components/ui";
+import type { FriendRequestView, FriendView, LeaderboardRow } from "../game/types";
 import { LEADERBOARD_TZ, addDays } from "../game/time";
-import { COMPANION, REALM, label, type Bi } from "../i18n";
+import { REALM, label, type Bi } from "../i18n";
 import { useGameState } from "../state/GameContext";
-import { companionStage } from "../game/rules";
 
 type SortKey = "total" | "wellness" | "study" | "sect";
 
@@ -23,11 +21,11 @@ const SORTS: [SortKey, Bi][] = [
 /** Sky Ferry Pier: your friends, visits and blessings, search and requests. */
 export function FriendsContent() {
   const { state, backend, run } = useGameState();
+  const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<UserSearchResult[] | null>(null);
   const [friends, setFriends] = useState<FriendView[]>([]);
   const [requests, setRequests] = useState<FriendRequestView[]>([]);
-  const [visit, setVisit] = useState<PublicSect | null>(null);
 
   const load = useCallback(async () => {
     const f = await backend.listFriends();
@@ -72,8 +70,8 @@ export function FriendsContent() {
                   <div className="truncate font-semibold">{f.username}</div>
                   <div className="text-xs text-ink-700">Hall Lv.{f.hallLevel}</div>
                 </div>
-                <Button kind="ghost" className="px-3" onClick={() => run(() => backend.getPublicSect(f.userId)).then((s) => s && setVisit(s))}>
-                  Visit (参观)
+                <Button kind="ghost" className="px-3" onClick={() => navigate(`/visit/${f.userId}`)} data-visit-friend={f.username}>
+                  ⛵ Visit (参观)
                 </Button>
                 <Button
                   kind={f.blessedToday ? "ghost" : "secondary"}
@@ -175,38 +173,6 @@ export function FriendsContent() {
         </Card>
       </div>
 
-      <Modal open={!!visit} onClose={() => setVisit(null)} label="Visit sect">
-        {visit && (
-          <div>
-            <h2 className="font-serif text-xl font-black">
-              {visit.sectName}{" "}
-              <span className="font-sans text-sm font-normal opacity-70">· {visit.username}</span>
-            </h2>
-            {titleName(visit.title) && <p className="text-sm font-semibold text-cinnabar-600">🏅 {label(titleName(visit.title)!)}</p>}
-            <p className="mb-2 text-sm text-ink-700">
-              {label(REALM[visit.realm])} · Hall Lv.{visit.buildings.hall} · Mine Lv.{visit.buildings.mine} · Array Lv.{visit.buildings.array} · {COMPANION[visit.companion].emoji} {visit.companionName}
-            </p>
-            <div className="overflow-hidden rounded-2xl border border-paper-200">
-              <WorldMap
-                className="h-[52vh] min-h-[300px] w-full"
-                levels={visit.buildings}
-                decorations={Object.fromEntries(visit.decorations.map((d) => [d.slot, d.itemId]))}
-                focus="island"
-                title={`${visit.username} sect`}
-                companion={{ kind: visit.companion, stage: companionStage(visit.realm), worn: visit.worn }}
-              />
-            </div>
-            {visit.blessingsReceivedToday > 0 && (
-              <p className="mt-2 text-xs text-cinnabar-600">
-                🌸 {visit.blessingsReceivedToday} blessing(s) today (今日收到祝福)
-              </p>
-            )}
-            <Button kind="ghost" className="mt-3 w-full" onClick={() => setVisit(null)}>
-              Leave (离开)
-            </Button>
-          </div>
-        )}
-      </Modal>
     </div>
   );
 }

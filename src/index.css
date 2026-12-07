@@ -187,6 +187,14 @@
 @keyframes smoke { 0% { transform: translate(0, 0) scale(0.6); opacity: 0; } 20% { opacity: 0.55; } 100% { transform: translate(14px, -120px) scale(1.6); opacity: 0; } }
 .smoke { animation: smoke 5s ease-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
 
+/* ---- friend visits (F8) ---- */
+@keyframes voyage-boat { from { left: -45%; transform: translateY(18px) rotate(-3deg); } to { left: 110%; transform: translateY(-10px) rotate(2deg); } }
+.voyage-boat { animation: voyage-boat 1.9s cubic-bezier(0.45, 0, 0.35, 1) both; }
+@keyframes voyage-cloud { from { transform: translateX(12%); } to { transform: translateX(-18%); } }
+.voyage-cloud { animation: voyage-cloud 2s linear both; }
+@keyframes voyage-fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+.voyage { animation: voyage-fade 2.1s ease-in both; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important;

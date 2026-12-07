@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { ArtIcon } from "../art";
-import { RESOURCE, RETURN_TO_SECT, REALM, label } from "../i18n";
+import { RESOURCE, RETURN_TO_SECT, REALM, VISIT, label } from "../i18n";
 import type { Resource } from "../game/types";
 import { useGameState } from "../state/GameContext";
 import { useCountUp } from "../fx/useCountUp";
@@ -15,7 +15,9 @@ const CHIP = "pointer-events-auto rounded-full border-2 border-[#3b2a20] bg-pape
  */
 export function GameHud({ onSettings }: { onSettings: () => void }) {
   const { state } = useGameState();
-  const onMap = useLocation().pathname === "/";
+  const { pathname } = useLocation();
+  const onMap = pathname === "/";
+  const visiting = pathname.startsWith("/visit/");
   const realm = REALM[state.realm];
 
   return (
@@ -39,16 +41,28 @@ export function GameHud({ onSettings }: { onSettings: () => void }) {
         </button>
       ) : (
         <Link
-          to="/"
+          to={visiting ? "/place/pier" : "/"}
           className="pointer-events-auto flex min-h-[44px] items-center gap-1.5 rounded-full border-2 border-[#3b2a20] bg-cinnabar-500 px-3 text-sm font-bold text-white shadow-md hover:bg-cinnabar-600"
           data-return
         >
           <span aria-hidden>←</span>
-          <span className="sm:hidden">{RETURN_TO_SECT.en.replace(" to Sect", "")}</span>
-          <span className="hidden sm:inline">{RETURN_TO_SECT.en}</span>
-          <span lang="zh" className="text-xs font-normal opacity-85">
-            ({RETURN_TO_SECT.zh})
-          </span>
+          {visiting ? (
+            <>
+              <span className="sm:hidden">{VISIT.backShort.en}</span>
+              <span className="hidden sm:inline">{VISIT.back.en}</span>
+              <span lang="zh" className="text-xs font-normal opacity-85">
+                ({VISIT.back.zh})
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="sm:hidden">{RETURN_TO_SECT.en.replace(" to Sect", "")}</span>
+              <span className="hidden sm:inline">{RETURN_TO_SECT.en}</span>
+              <span lang="zh" className="text-xs font-normal opacity-85">
+                ({RETURN_TO_SECT.zh})
+              </span>
+            </>
+          )}
         </Link>
       )}
 

@@ -64,7 +64,7 @@ The built `dist/` folder is plain static files that work from any static host (i
 8. Tap your sect name (top left on the map) for settings: turn on **Sound & vibration (声音与振动)** if you like (off by default; sounds are made in the browser), or use the **Demo tools**:
    - **Sample friend** adds a bot friend so the leaderboard has someone on it.
    - **Next day** moves the simulated clock forward, so you can test “goals start tomorrow” and daily limits.
-9. For two real accounts: sign out, sign up as `bob`, search for `alice` at the **Sky Ferry Pier (仙舟渡)** and send a request; sign back in as alice and accept it. The weekly ranking is on the **Heaven Ranking Stele (天榜碑)**.
+9. For two real accounts: sign out, sign up as `bob`, search for `alice` at the **Sky Ferry Pier (仙舟渡)** and send a request; sign back in as alice and accept it. The weekly ranking is on the **Heaven Ranking Stele (天榜碑)**. Tap **⛵ Visit** to sail to a friend's sect and **send a paper crane** (once a day) — it flies to their Companion Lodge, and cranes friends send you perch beside yours. (Demo tools → *Sample friend* gives you someone to visit right away.)
 
 ## Publishing (GitHub Pages)
 

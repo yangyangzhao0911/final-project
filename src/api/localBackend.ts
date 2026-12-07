@@ -959,6 +959,7 @@ export class LocalBackend implements Backend {
       blessingsReceivedToday: db.blessings.filter((b) => b.to === userId && b.date === today).length,
       title: u.title ?? null,
       worn: [...(u.wardrobe?.worn ?? [])],
+      blessedByMeToday: userId !== me.id && db.blessings.some((b) => b.from === me.id && b.to === userId && b.date === this.today(db, me)),
     };
   }
 

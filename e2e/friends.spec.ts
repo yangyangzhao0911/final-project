@@ -36,3 +36,24 @@ test("friends: request, accept, the weekly stele and a blessing", async ({ page 
   await visit(page, "stele");
   await expect(page.locator("#leaderboard tbody tr")).toHaveCount(2);
 });
+
+test("@phone visit a friend by ferry and send a paper crane", async ({ page }) => {
+  await foundSect(page, "ferryrider");
+  await skipTutorial(page);
+  await page.getByRole("button", { name: /settings/ }).click();
+  await page.getByRole("button", { name: /Sample friend/ }).click();
+  await page.keyboard.press("Escape");
+  await visit(page, "pier");
+  await page.locator("[data-visit-friend]").first().click();
+  await expect(page).toHaveURL(/#\/visit\//);
+  await expect(page.locator("[data-voyage]")).toBeAttached();
+  await expect(page.locator("[data-visit-card]")).toContainText("'s Sect");
+  await page.locator("[data-send-crane]").click();
+  await expect(page.locator("[data-crane-flight]")).toBeAttached();
+  await expect(page.locator("[data-perched-cranes]")).toHaveAttribute("data-perched-cranes", "1", { timeout: 8000 });
+  await expect(page.locator("[data-send-crane]")).toBeDisabled();
+  await page.locator("[data-return]").click();
+  await expect(page).toHaveURL(/place\/pier/);
+  await expect(page.getByRole("button", { name: /Blessed/ })).toBeDisabled();
+  expect(await page.evaluate(() => document.scrollingElement!.scrollWidth <= window.innerWidth + 1)).toBe(true);
+});
