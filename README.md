@@ -48,6 +48,7 @@ Then open the address it prints (usually **http://localhost:5173**) in your brow
 | `npm run preview` | Serve the built `dist/` folder at http://localhost:4173 |
 | `npm run art:optimize` | Convert new images in `art-src/` into game-ready WebP in `src/assets/art/` (see `docs/art-guide.md`) |
 | `npm run art:check` | Show which catalog images exist and their total size |
+| `npm run e2e` | End-to-end tests: builds the game and plays it in a real browser (desktop and phone size). The first time, run `npx playwright install chromium` |
 
 The built `dist/` folder is plain static files that work from any static host (it uses hash URLs like `/#/place/garden`, so no server rewrites are needed).
 

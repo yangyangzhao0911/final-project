@@ -45,8 +45,13 @@ npm test
 npm run build
 ```
 
+```bash
+npm run e2e
+```
+
 Node 18+ (CI uses Node 20). `npm run preview` serves the production build at http://localhost:4173.
-CI (`.github/workflows/ci.yml`) runs typecheck, tests and build on every push and PR.
+`npm run e2e` builds the game, serves it and plays it in Chromium (desktop + phone size); the first time on a machine run `npx playwright install chromium`. Run it for UI changes.
+CI (`.github/workflows/ci.yml`) runs typecheck, tests and build on every push and PR, plus a separate `e2e` job.
 
 **Live site:** https://yangyangzhao0911.github.io/final-project/ — `.github/workflows/deploy.yml` publishes it to GitHub Pages on every push to `main`. **Merging to `main` = deploying to players**, so only merge green, finished work. The build must keep working from a sub-path: keep `base: "./"` in `vite.config.ts` and the `HashRouter` in `App.tsx` (no server rewrites on Pages).
 
@@ -134,6 +139,9 @@ tests/
   achievements.test.ts   16 seals with catalog art keys, progress caps, thresholds
   missions.test.ts       weekly pick (3 distinct, stable, rotating through the pool), progress caps, reward cap
   chronicle.test.ts      level inference (old + new saves, cheat), clouds once, realms, seclusion grouping, articles, no health numbers
+e2e/                     Playwright end-to-end tests (npm run e2e; playwright.config.ts): opening + tutorial, Dawn Bell + old links,
+                         Quick Log + Mine, garden, two-account friends, cheat/missions/Book of Fate/chronicle, Seclusion.
+                         Tests tagged @phone also run at phone size. helpers.ts has foundSect(), visit(), balance()…
 ```
 
 ### Data flow
@@ -255,7 +263,7 @@ Save source PNGs in `art-src/`, run `npm run art:optimize`, and tick the art-gui
 | F6 | **Sect Chronicle (宗门志) (complete)** in the Sect Hall: founding, first log, tutorial, building levels (cheat marked), clouds parting, realms + companion forms, seals, plants, friends, missions, Seclusion sessions; milestones only. Upgrades now log `level:<b>`; old saves are inferred from `upgrade:<b>`; accepted friendships store `respondedAt` [§5.6] | S | claude |
 | F7 | **Backup import** (pairs with Export) [§5.7] | M | |
 | F8 | **Friend visits** by flying boat + paper-crane blessing [§5.8] | M | |
-| F9 | **E2E tests** with Playwright (`npm run e2e`): founding → tutorial loop → garden → friends | M | |
+| F9 | **E2E tests (complete)** with Playwright (`npm run e2e`, `e2e/`): 7 tests, 3 of them also at phone size (10 runs, ~30 s); separate `e2e` job in CI | M | claude |
 
 ### Owner requests
 
@@ -292,6 +300,8 @@ Ideas must respect C1–C5.
 ## 11. Status log
 
 Newest first. Format: `YYYY-MM-DD · agent · summary · next`.
+
+- **2026-12-07 · claude** · **F9 complete: end-to-end tests.** `npm run e2e` builds, serves `dist/` and plays the real game in Chromium with `@playwright/test` (pinned to 1.63.0): founding + the five-step tutorial through the place pages, the Dawn Bell + old links, Quick Log → claim → upgrade reveal, buying and placing a plant, two accounts befriending and blessing each other with the stele, cheat mode → Lotus Lake missions → Book of Fate title → chronicle, and the Seclusion Timer surviving a reload. Tests tagged `@phone` also run on a Pixel-7-sized screen (and check for sideways scrolling). 10 runs in ~30 s; stable under `--repeat-each=3 --workers=4`. CI has a new `e2e` job (Deploy is unchanged). **Next:** Codex A7 batch 1; Claude F4 companion growth (wardrobe) or F7 backup import.
 
 - **2026-12-07 · claude** · **F6 complete: Sect Chronicle (宗门志).** A timeline card at the bottom of the Sect Hall (newest day first, "Show older") tells the sect's story from data the game already keeps: founded, first day of practice, tutorial gift, every building level (cheat-mode changes marked), the clouds parting over each place, realms reached with the companion's new form, seals, plants, friends, missions and Seclusion sessions — milestones only, never health numbers. `buildChronicle()` / `chronicleText()` in `src/game/chronicle.ts` (pure, tested); backend `getChronicle()` (read-only). Upgrades now also write a `level:<building>` ledger row; older saves are reconstructed by counting `upgrade:` rows (one per request). Accepting a friend stores `respondedAt` (optional). Also fixed English articles everywhere ("an Immortal Sect", "over Lotus Lake") via `withA()` / `withThe()` in i18n. Note: the ledger keeps the last 3,000 rows across all accounts in this browser, so very old milestones can drop out of the chronicle. 106 tests; Playwright desktop + phone. **Next:** Claude F9 E2E tests (`npm run e2e`); Codex A7 batch 1.
 
