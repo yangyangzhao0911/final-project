@@ -23,7 +23,8 @@ export type ChronicleEvent =
   | { kind: "friend"; date: string; name: string }
   | { kind: "mission"; date: string; id: string }
   | { kind: "seclusion"; date: string; count: number }
-  | { kind: "wardrobe"; date: string; itemId: string };
+  | { kind: "wardrobe"; date: string; itemId: string }
+  | { kind: "restored"; date: string };
 
 export interface ChronicleLedgerRow {
   type: string;
@@ -87,6 +88,7 @@ export function buildChronicle(input: ChronicleInput): ChronicleEvent[] {
     else if (kind === "buy") out.push({ kind: "plant", date: r.date, itemId: arg });
     else if (kind === "mission") out.push({ kind: "mission", date: r.date, id: arg });
     else if (kind === "wardrobe") out.push({ kind: "wardrobe", date: r.date, itemId: arg });
+    else if (kind === "import" && arg === "backup") out.push({ kind: "restored", date: r.date });
     else if (kind === "seclusion" && arg === "done") seclusionsByDay.set(r.date, (seclusionsByDay.get(r.date) ?? 0) + 1);
   }
   for (const [date, count] of seclusionsByDay) out.push({ kind: "seclusion", date, count });
@@ -123,6 +125,7 @@ export const CHRONICLE_ICON: Record<ChronicleEvent["kind"], string> = {
   mission: "📜",
   seclusion: "🕯️",
   wardrobe: "🎀",
+  restored: "📦",
 };
 
 /** One line of the chronicle, English and Chinese. */
@@ -175,6 +178,8 @@ export function chronicleText(e: ChronicleEvent, names: { sect: string; companio
       const item = WARDROBE_NAMES[e.itemId] ?? { en: e.itemId, zh: e.itemId };
       return { en: `${names.companion} got ${withA(item.en)}.`, zh: `${names.companion}得到了${item.zh}。` };
     }
+    case "restored":
+      return { en: "The sect was restored from a backup in this browser.", zh: "宗门从备份恢复到了这个浏览器。" };
     case "seclusion":
       return e.count === 1
         ? { en: "Finished a Seclusion session.", zh: "完成一次闭关。" }

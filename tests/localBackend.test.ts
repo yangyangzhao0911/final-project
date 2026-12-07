@@ -641,3 +641,42 @@ describe("cheat mode: companion form", () => {
     expect(realm.map((e) => ("cheat" in e ? e.cheat : false))).toEqual([true, true]);
   });
 });
+
+describe("backup import (F7)", () => {
+  it("moves a sect to another browser: export, sign up there, import", async () => {
+    const a = await newUser("traveler");
+    const friend = await newUser("buddy");
+    await a.saveDailyRecord({ requestId: rid(), category: "water", mode: "add", amount: 2000 });
+    await a.saveDailyRecord({ requestId: rid(), category: "study", mode: "add", amount: 60 });
+    await a.claimBuildingRewards(rid(), "mine");
+    await a.upgradeBuilding(rid(), "mine");
+    await a.sendFriendRequest(friend.currentUserId()!);
+    const file = JSON.parse(JSON.stringify(await a.exportMyData()));
+    const before = await a.getState();
+
+    // a different browser: its own storage
+    kv = new MemKV();
+    const b = await newUser("newdevice");
+    await b.completeFounding({ sectName: "Other", companion: "turtle", companionName: "Pebble", goals: (await b.getState()).goalsToday });
+    const id = rid();
+    const summary = await b.importBackup(id, file);
+    expect(summary).toMatchObject({ username: "traveler", sectName: before.sectName, loggedDays: 1 });
+    const after = await b.getState();
+    expect(after.user.username).toBe("newdevice"); // the login stays
+    expect(after.sectName).toBe(before.sectName);
+    expect(after.companion).toBe(before.companion);
+    expect(after.balances).toEqual(before.balances);
+    expect(after.buildings.mine.level).toBe(2);
+    expect(after.lifetimePoints).toBe(before.lifetimePoints);
+    expect(after.records).toEqual(before.records);
+    expect(after.achievements.filter((x) => x.earnedOn).map((x) => x.id)).toEqual(before.achievements.filter((x) => x.earnedOn).map((x) => x.id));
+    expect((await b.listFriends()).requests).toEqual([]); // friends stay in the old browser
+    const chron = (await b.getChronicle()).map((e) => e.kind);
+    expect(chron[0]).toBe("founded");
+    expect(chron).toEqual(expect.arrayContaining(["level", "restored"]));
+    // replaying the same request changes nothing; a broken file changes nothing
+    expect(await b.importBackup(id, file)).toEqual(summary);
+    await expectCode(b.importBackup(rid(), { profile: { username: "x" } }), "backup_invalid");
+    expect((await b.getState()).sectName).toBe(before.sectName);
+  });
+});

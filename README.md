@@ -78,7 +78,7 @@ One-time setup (only needed once):
 
 ## Good to know
 
-- **Data stays on this device — even on the public website.** Each visitor's browser keeps its own data; nothing is sent anywhere. Friends have to be accounts created in the same browser, and clearing site data erases everything. Use avatar → **Export** to download a JSON backup.
+- **Data stays on this device — even on the public website.** Each visitor's browser keeps its own data; nothing is sent anywhere. Friends have to be accounts created in the same browser, and clearing site data erases everything. Tap your sect name → **Export** to download a JSON backup, and **Import backup** to restore it — that's how you move a sect to another phone or computer (sign up there first; friends stay in the old browser).
 - **Not secure storage.** Passwords are salted and hashed, but anyone with access to the browser can edit `localStorage`. This is a class project, not a medical or production app.
 - **Not health advice.** Goals and rewards are game settings. Rewards are capped and never encourage extremes (more water, sleep or sun beyond your goal earns nothing extra).
 

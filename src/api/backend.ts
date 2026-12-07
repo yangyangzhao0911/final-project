@@ -1,6 +1,7 @@
 import type { BuildingType, Category, CompanionId, FriendRequestView, FriendView, GameState, Goals, LeaderboardRow, PlacedDecoration, PublicSect, RecordResult, SeclusionResult } from "../game/types";
 
 import type { ChronicleEvent } from "../game/chronicle";
+import type { BackupSummary } from "../game/backup";
 
 export type ErrorCode =
   | "not_signed_in"
@@ -27,6 +28,7 @@ export type ErrorCode =
   | "mission_not_ready"
   | "mission_claimed"
   | "already_owned"
+  | "backup_invalid"
   | "unknown";
 
 export class GameError extends Error {
@@ -80,6 +82,8 @@ export interface Backend {
   sendBlessing(userId: string): Promise<void>;
 
   exportMyData(): Promise<unknown>;
+  /** Replace this account's sect with a backup file's (F7). Keeps the login; friends are not imported. */
+  importBackup(requestId: string, data: unknown): Promise<BackupSummary>;
   deleteAccount(password: string): Promise<void>;
 
   // ---- Seclusion Timer (F1) ----

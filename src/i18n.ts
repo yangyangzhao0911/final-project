@@ -219,6 +219,7 @@ export const ERRORS: Record<ErrorCode, Bi> = {
   mission_not_ready: { zh: "任务还没有完成", en: "That mission isn't finished yet" },
   mission_claimed: { zh: "本周已领取过这个任务", en: "Already collected this week" },
   already_owned: { zh: "已经拥有了", en: "You already have this" },
+  backup_invalid: { zh: "这个备份无法使用", en: "This backup can't be used" },
   unknown: { zh: "出错了，请重试", en: "Something went wrong, please retry" },
 };
 
@@ -422,3 +423,21 @@ export const evolvedLine = (name: string, stage: number, realm: Bi): Bi => ({
   zh: `你修为达到${realm.zh}，${name}成长到了第${["", "一", "二", "三", "四", "五"][stage]}形态。`,
 });
 export const needMore = (n: number): Bi => ({ en: `Need ${n} more`, zh: `还差 ${n}` });
+
+// ---------------------------------------------------------------- Backup & restore (F7)
+
+export const BACKUP = {
+  importButton: { en: "Import backup", zh: "导入备份" } as Bi,
+  hint: {
+    en: "Moving to another phone or computer? Export here, sign up there, then Import the file. Friends stay in the old browser.",
+    zh: "换手机或电脑？在这里导出，到新设备注册后导入文件。仙友关系留在原来的浏览器。",
+  } as Bi,
+  previewTitle: { en: "Restore this sect?", zh: "恢复这个宗门？" } as Bi,
+  warning: {
+    en: "This replaces everything in this account (buildings, garden, companion, records, seals) with the backup. Your login and friends stay. It can't be undone, so Export first if you want to keep the current sect.",
+    zh: "会用备份替换本账号的全部内容（建筑、花园、灵宠、记录、印）。登录信息和仙友保留。此操作无法撤销，如需保留当前宗门请先导出。",
+  } as Bi,
+  confirm: { en: "Replace with this backup", zh: "用备份替换" } as Bi,
+  cancel: { en: "Cancel", zh: "取消" } as Bi,
+};
+export const restored = (sect: string): Bi => ({ en: `Restored ${sect} from the backup`, zh: `已从备份恢复${sect}` });

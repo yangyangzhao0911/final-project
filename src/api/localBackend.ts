@@ -46,6 +46,7 @@ import { LEADERBOARD_TZ, addDays, daysBetween, localDate, weekDates, weekStart }
 import { ACHIEVEMENTS, achievementProgress, earnedNow, type AchievementFacts } from "../game/achievements";
 import { MISSION_BY_ID, missionProgress, missionsForWeek, type MissionFacts } from "../game/missions";
 import { buildChronicle, type ChronicleEvent } from "../game/chronicle";
+import { BACKUP_FORMAT, BACKUP_VERSION, parseBackup, type BackupSummary } from "../game/backup";
 import type {
   Balances,
   BuildingState,
@@ -975,11 +976,49 @@ export class LocalBackend implements Backend {
 
   // ---------- privacy ----------
 
+  async importBackup(requestId: string, data: unknown): Promise<BackupSummary> {
+    const check = parseBackup(data);
+    if (!check.ok) throw new GameError("backup_invalid", check.reason.en);
+    const { backup, summary } = check;
+    return this.mutate(requestId, (db, user) => {
+      const s = backup.sect;
+      Object.assign(user, {
+        sectName: s.sectName,
+        foxName: s.companionName,
+        companion: s.companion,
+        createdAt: s.createdAt,
+        balances: { ...s.balances },
+        buildings: structuredClone(s.buildings),
+        decorations: s.decorations.map((d) => ({ ...d, id: uid() })),
+        onboarding: { ...s.onboarding },
+        lastDawnBell: s.lastDawnBell,
+        seclusion: null,
+        seclusionDone: s.seclusionDone,
+        achievements: { ...s.achievements },
+        title: s.title,
+        missionClaims: structuredClone(s.missionClaims),
+        wardrobe: { owned: [...s.wardrobe.owned], worn: [...s.wardrobe.worn] },
+        affection: s.affection,
+      });
+      if (s.cheatPoints) user.cheatPoints = s.cheatPoints;
+      else delete user.cheatPoints;
+      db.goals[user.id] = structuredClone(backup.goals);
+      db.records[user.id] = structuredClone(backup.records);
+      db.scores[user.id] = structuredClone(backup.scores);
+      db.ledger = db.ledger.filter((l) => l.userId !== user.id);
+      for (const l of backup.ledger) db.ledger.push({ id: uid(), userId: user.id, ...l });
+      this.ledger(db, user, "import:backup", "none", 0, requestId);
+      return summary;
+    });
+  }
+
   async exportMyData(): Promise<unknown> {
     const db = this.load();
     const me = this.requireUser(db);
     const { passwordHash: _h, salt: _s, ...profile } = me;
     return {
+      format: BACKUP_FORMAT,
+      version: BACKUP_VERSION,
       exportedAt: new Date(this.now(db)).toISOString(),
       profile,
       goals: db.goals[me.id] ?? [],

@@ -74,6 +74,7 @@ src/
     achievements.ts      Book of Fate: the 16 seals (pure defs) + progress from AchievementFacts
     missions.ts          Sect Missions: pool of 10, missionsForWeek() picks 3 per player per week, progress from MissionFacts
     chronicle.ts         Sect Chronicle: buildChronicle() turns ledger/scores/seals/friends into dated milestones + chronicleText()
+    backup.ts            Backup & restore: parseBackup() / parseBackupText() — strict check + summary, scores recomputed
   state/GameContext.tsx  React context: state snapshot, refresh(), run() wrapper, toasts
   state/useSaveRecord.ts save a habit + reward toast + markRecorded (Training Grounds, habit places, Quick Log) + reward fx
   fx/                    game feel (V6), all decorative and reduced-motion aware:
@@ -141,6 +142,7 @@ tests/
   fx.test.ts             icon counts, wisp queue, habitDone, seasons, wisp arcs, sound off by default
   achievements.test.ts   16 seals with catalog art keys, progress caps, thresholds
   missions.test.ts       weekly pick (3 distinct, stable, rotating through the pool), progress caps, reward cap
+  backup.test.ts         good backup + summary, old exports, rejects (not JSON, too big, newer, damaged fields), scores recomputed
   growth.test.ts         wardrobe prices + art keys, anchors for all 20 forms, chronicle line
   chronicle.test.ts      level inference (old + new saves, cheat), clouds once, realms, seclusion grouping, articles, no health numbers
 e2e/                     Playwright end-to-end tests (npm run e2e; playwright.config.ts): opening + tutorial, Dawn Bell + old links,
@@ -265,7 +267,7 @@ Save source PNGs in `art-src/`, run `npm run art:optimize`, and tick the art-gui
 | F4 | **Companion growth (complete)** at the Companion Lodge, for all four companions: Wardrobe (Red Scarf 40, Paper Lantern 60, Straw Hat 80 Scholar's Heart; buy once, wear any combination; shown on the map, in the bubble, tutorial, Dawn Bell, Seclusion and to visiting friends), growing ceremony when the realm brings a new form, petting with an affection counter, rename [§5.4] | M | claude |
 | F5 | **Festivals** with a date table and one free gift decoration per year each [§5.5] | M | |
 | F6 | **Sect Chronicle (宗门志) (complete)** in the Sect Hall: founding, first log, tutorial, building levels (cheat marked), clouds parting, realms + companion forms, seals, plants, friends, missions, Seclusion sessions; milestones only. Upgrades now log `level:<b>`; old saves are inferred from `upgrade:<b>`; accepted friendships store `respondedAt` [§5.6] | S | claude |
-| F7 | **Backup import** (pairs with Export) [§5.7] | M | |
+| F7 | **Backup import (complete)**: Settings → Import backup → strict check (`parseBackup`, same in UI and backend) → preview (sect, companion, realm, levels, days, seals) → confirm → `importBackup` replaces this account's sect, keeps the login, leaves friends behind; exports now carry `format`/`version`; old exports still load [§5.7] | M | claude |
 | F8 | **Friend visits** by flying boat + paper-crane blessing [§5.8] | M | |
 | F9 | **E2E tests (complete)** with Playwright (`npm run e2e`, `e2e/`): 7 tests, 3 of them also at phone size (10 runs, ~30 s); separate `e2e` job in CI | M | claude |
 
@@ -304,6 +306,8 @@ Ideas must respect C1–C5.
 ## 11. Status log
 
 Newest first. Format: `YYYY-MM-DD · agent · summary · next`.
+
+- **2026-12-07 · claude** · **F7 complete: backup import.** Settings (tap the sect name, or Sect Hall → Profile & settings) → **Import backup**: pick the JSON from Export → `parseBackupText()` (`src/game/backup.ts`, pure) checks size, JSON, format/version and every field against the game's rules (balances, building levels incl. Mine/Array ≤ Hall + 1, garden slots, record values within each habit's max, known seals/missions/wardrobe ids; odd ledger rows dropped; **daily scores recomputed** from records + goals, never taken from the file) → a preview card (sect, username, companion, realm, levels, days logged, seals, export date) with a warning → **Replace with this backup** → backend `importBackup()` runs the same check, replaces the account's sect and history (keeps login and timezone; friends and a running Seclusion session are not imported) and writes `import:backup` (chronicle: "restored from a backup"). Exports now include `format: "immortal-life-backup", version: 1`; older exports still import. New error `backup_invalid`. 116 unit tests (two-browser round trip, idempotency, tampered/damaged files); e2e 14 runs (new @phone test: download export in one browser, refuse a damaged file, import in another). **Next:** F5 festivals (needs Codex's festival plants) or F8 friend visits; Codex A7 batch 1.
 
 - **2026-12-07 · claude** · Owner request: **companion form in cheat mode.** The ⚡ Cheat sheet now has a *Companion form* row: tap any of the five forms to jump to that realm (the growing ceremony plays when it goes up), or "Back to real progress". Implemented as a lifetime-points offset (`user.cheatPoints`, optional): `lifetimePoints()` = real daily scores + offset, so real practice keeps adding on top; realm-based seals (Golden Core) count; the chronicle marks it "(cheat mode)". `GameState.realmCheated`. 112 tests. **Next:** F7 backup import.
 

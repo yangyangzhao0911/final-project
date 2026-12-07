@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { newRequestId } from "../api/backend";
+import { parseBackupText, type BackupCheck } from "../game/backup";
 import { useNavigate } from "react-router-dom";
 import { ART_CATALOG, availableArtKeys } from "../art";
-import { COMPANION, REALM, SOUND_HINT, SOUND_LABEL } from "../i18n";
+import { BACKUP, BUILDING, COMPANION, REALM, SOUND_HINT, SOUND_LABEL, restored } from "../i18n";
 import { chime, setSoundOn, soundOn } from "../fx/sound";
 import { REALMS } from "../game/rules";
 import { useGameState } from "../state/GameContext";
@@ -13,6 +15,34 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [password, setPassword] = useState("");
   const [sound, setSound] = useState(soundOn);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [pending, setPending] = useState<{ data: unknown; check: BackupCheck } | null>(null);
+
+  const pickFile = async (file: File | undefined) => {
+    if (!file) return;
+    const text = await file.text();
+    const check = parseBackupText(text);
+    let data: unknown = null;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      /* the check already says why */
+    }
+    setPending({ data, check });
+    if (fileInput.current) fileInput.current.value = "";
+  };
+  const importNow = async () => {
+    if (!pending?.check.ok) return;
+    const r = await run(
+      () => backend.importBackup(newRequestId(), pending.data),
+      (s) => restored(s.sectName),
+    );
+    if (r) {
+      setPending(null);
+      onClose();
+      navigate("/");
+    }
+  };
 
   const exportData = async () => {
     const data = await backend.exportMyData();
@@ -130,10 +160,24 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
           <Button kind="ghost" onClick={exportData}>
             ⬇ Export (导出数据)
           </Button>
+          <Button kind="ghost" onClick={() => fileInput.current?.click()} data-import>
+            ⬆ <L t={BACKUP.importButton} />
+          </Button>
+          <input
+            ref={fileInput}
+            type="file"
+            accept="application/json,.json"
+            className="hidden"
+            aria-label="Backup file (备份文件)"
+            onChange={(e) => void pickFile(e.target.files?.[0])}
+            data-import-file
+          />
           <Button kind="danger" onClick={() => setConfirmDelete((v) => !v)}>
             Delete account (删除账号)
           </Button>
         </div>
+        <L block className="mt-2 text-xs text-ink-700" t={BACKUP.hint} />
+        {pending && <BackupPreview check={pending.check} onConfirm={importNow} onCancel={() => setPending(null)} />}
         {confirmDelete && (
           <form
             className="mt-3 flex flex-col gap-2 rounded-xl bg-cinnabar-400/10 p-3"
@@ -194,6 +238,47 @@ export function RealmProgress({ className = "" }: { className?: string }) {
         className="mt-2 text-xs text-ink-700/80"
         t={{ en: "Realms are titles from your daily points; they don't change rewards.", zh: "境界只是称号，来自每日修行积分，不影响资源。" }}
       />
+    </div>
+  );
+}
+
+/** What a chosen backup file contains, and the confirm step (F7). */
+function BackupPreview({ check, onConfirm, onCancel }: { check: BackupCheck; onConfirm: () => void; onCancel: () => void }) {
+  if (!check.ok)
+    return (
+      <div className="mt-3 rounded-xl bg-cinnabar-400/10 p-3 text-sm" role="alert" data-import-error>
+        <L block className="font-semibold text-cinnabar-600" zhClassName="font-normal" t={check.reason} />
+        <Button kind="ghost" className="mt-2" onClick={onCancel}>
+          <L t={BACKUP.cancel} />
+        </Button>
+      </div>
+    );
+  const s = check.summary;
+  const c = COMPANION[s.companion];
+  return (
+    <div className="mt-3 rounded-xl border-2 border-gold-500 bg-gold-300/20 p-3 text-sm" data-import-preview>
+      <L block className="mb-1 font-serif text-base font-bold" t={BACKUP.previewTitle} />
+      <div className="font-semibold">{s.sectName}</div>
+      <ul className="mb-2 text-xs text-ink-700">
+        <li>
+          {s.username} · {c.emoji} {s.companionName} · <L t={REALM[s.realm]} />
+        </li>
+        <li>
+          {BUILDING.hall.en} Lv.{s.levels.hall} · {BUILDING.mine.en} Lv.{s.levels.mine} · {BUILDING.array.en} Lv.{s.levels.array}
+        </li>
+        <li>
+          {s.loggedDays} days logged · {s.seals} seals{s.exportedAt ? ` · exported ${s.exportedAt.slice(0, 10)}` : ""}
+        </li>
+      </ul>
+      <L block className="mb-3 text-xs text-cinnabar-600" t={BACKUP.warning} />
+      <div className="flex flex-wrap gap-2">
+        <Button kind="danger" onClick={onConfirm} data-import-confirm>
+          <L t={BACKUP.confirm} />
+        </Button>
+        <Button kind="ghost" onClick={onCancel}>
+          <L t={BACKUP.cancel} />
+        </Button>
+      </div>
     </div>
   );
 }
