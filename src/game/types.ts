@@ -155,6 +155,8 @@ export interface GameState {
   affection: number;
   /** Cheat mode moved the realm away from real progress (lifetime points include an offset). */
   realmCheated: boolean;
+  /** Days with at least one habit logged, ever. */
+  daysLogged: number;
 }
 
 export interface MissionView {

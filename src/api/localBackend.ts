@@ -629,6 +629,7 @@ export class LocalBackend implements Backend {
       wardrobe: { owned: [...(user.wardrobe?.owned ?? [])], worn: [...(user.wardrobe?.worn ?? [])] },
       affection: user.affection ?? 0,
       realmCheated: !!user.cheatPoints,
+      daysLogged: loggedDays.length,
     };
   }
 

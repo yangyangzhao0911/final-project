@@ -22,7 +22,7 @@ export type SceneKind =
   | "leaderboard"
   | "fate" // Book of Fate (achievements)
   | "missions" // Sect Missions (weekly)
-  | "soon"; // unlockable extras that are not built yet
+  | "summit"; // the view from the top: whole island + the sect's journey
 
 export interface SceneDef {
   kind: SceneKind;
@@ -132,10 +132,10 @@ export const SCENES: Record<PlaceId, SceneDef> = {
     blurb: { en: "New Sect Missions are posted by the lake every Monday.", zh: "每周一，新的宗门任务会张贴在湖畔。" },
   },
   summit: {
-    kind: "soon",
-    art: null,
+    kind: "summit",
+    art: "scenes/summit-pagoda",
     zoom: 1.3,
-    blurb: { en: "Photo mode is coming soon.", zh: "拍照模式即将开放。" },
+    blurb: { en: "From the top of the pagoda you can see everything your practice has built.", zh: "登上塔顶，修行所建的一切尽收眼底。" },
   },
 };
 

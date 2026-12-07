@@ -190,7 +190,7 @@ After generating: compare with the reference (overlay at 50% opacity). If a clea
 - Put the **main subject** (the well, the stele, the stove…) inside **x 531–1005, y 60–318**. That is the only part every phone shows; the top ~60 px has the HUD chips in its corners.
 - Let the scene **continue** across the full width of the top band for desktop.
 - Keep the area **under the panel** (below y ≈ 320 in the middle) calm and low-detail, but still finished: players can now tap **View scene (观景)** on any painted place page to slide the panel away and see the whole painting.
-- Until a scene exists, the page shows the sect map zoomed onto that place (`src/components/ScenePage.tsx`); the Summit Pagoda has no scene and always uses the map.
+- Until a scene exists, the page shows the sect map zoomed onto that place (`src/components/ScenePage.tsx`); the Summit Pagoda uses the map until `scenes/summit-pagoda` is painted.
 
 | Asset | Prompt (after Style B) |
 |---|---|
@@ -210,6 +210,7 @@ After generating: compare with the reference (overlay at 50% opacity). If a clea
 | **`scenes/ranking-stele`** | A solemn stone courtyard with the tall blank stele in the background center, pine trees, soft morning mist, falling petals. Keep the stele face plain (no text). |
 | **`scenes/treasure-pavilion`** | Treasure room interior: carved shelves with jade discs, small bronze vessels, scrolls in cases, silk cushions displaying ornaments, warm glow, a sense of wonder. |
 | **`scenes/lotus-lake`** | A tranquil lotus lake at early evening: lotus flowers and leaves, a curved red bridge, a stone lantern, fireflies, reflections on still water. |
+| **`scenes/summit-pagoda`** | *(added later; the page "The View from the Summit", opens at Sect Hall Lv4)* Standing on the top balcony of the tall pagoda at golden hour: a carved red-and-gold railing across the lower foreground, the sea of clouds far below, distant floating islands and peaks, a few cranes, warm sunlight. Keep the main view (sky, far islands) inside the crop-guide box; the railing can run along the bottom. |
 
 ---
 
@@ -359,6 +360,7 @@ Order: **references first**, then screens and map, then buildings (they are the 
 - [x] `scenes/kitchen` · [x] `scenes/jade-well` · [x] `scenes/martial-plaza` · [x] `scenes/cloud-terrace`
 - [x] `scenes/moon-pavilion` · [x] `scenes/scripture-pavilion` · [x] `scenes/fox-den` · [x] `scenes/garden`
 - [x] `scenes/sky-pier` · [x] `scenes/ranking-stele` · [x] `scenes/treasure-pavilion` · [x] `scenes/lotus-lake`
+- [ ] `scenes/summit-pagoda` *(added for the Summit page)*
 
 **Decorations**
 - [x] `decorations/bamboo` · [x] `decorations/peach` · [x] `decorations/peony` · [x] `decorations/spring`

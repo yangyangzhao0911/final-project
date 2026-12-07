@@ -404,6 +404,12 @@
       "kind": "background",
       "group": "A6"
     },
+    "scenes/summit-pagoda": {
+      "width": 1536,
+      "maxKB": 450,
+      "kind": "background",
+      "group": "A6"
+    },
     "decorations/bamboo": {
       "width": 384,
       "maxKB": 120,

@@ -13,10 +13,12 @@ import { ChronicleCard } from "../components/Chronicle";
 import { snapshot } from "../fx/flight";
 import { RealmProgress, SettingsSheet } from "../components/SettingsSheet";
 import { PLACES, PLACE_BY_ID, type PlaceId } from "../components/map/layout";
-import { SCENES, habitPlace, placePath, unlockLevel } from "../components/map/places";
+import { habitPlace, placePath, unlockLevel } from "../components/map/places";
 import { Button, Card, L, ResIcon, SectionTitle } from "../components/ui";
-import { CATEGORIES, CATEGORY_RULES, MAX_LEVEL, SCALE } from "../game/rules";
-import { BUILDING, CATEGORY, COMPANION, LEVEL_PATH, LOCKED_PLACE, MISSIONS, RESOURCE, SECT_RANKS, withA } from "../i18n";
+import { CATEGORIES, CATEGORY_RULES, MAX_LEVEL, SCALE, SLOT_COUNT, companionStage } from "../game/rules";
+import { BUILDING, CATEGORY, COMPANION, LEVEL_PATH, LOCKED_PLACE, MISSIONS, REALM, RESOURCE, SECT_RANKS, SUMMIT, label, withA, type Bi } from "../i18n";
+import { WorldMap, timeOfDay } from "../components/map/WorldMap";
+import { useHour } from "../hooks";
 import { useGameState } from "../state/GameContext";
 
 /** Sect Hall: who you are, your sect's rank, every building, and what the hall unlocks. */
@@ -179,20 +181,60 @@ export function BuildingContent({ building }: { building: "mine" | "array" }) {
   );
 }
 
-/** Treasure Pavilion, Lotus Lake, Summit Pagoda: open once the clouds part, but not built yet. */
-export function SoonContent({ id }: { id: PlaceId }) {
+/**
+ * Summit Pagoda (Hall Lv4): the whole island to look over, and the sect's journey
+ * so far — a reward view for reaching the top.
+ */
+export function SummitContent() {
+  const { state } = useGameState();
+  const hour = useHour(state.user.timezone);
+  const slots: Record<number, string> = {};
+  for (const d of state.decorations) if (d.slot) slots[d.slot] = d.itemId;
+  const placed = state.decorations.filter((d) => d.slot !== null).length;
+  const seals = state.achievements.filter((a) => a.earnedOn).length;
+  const stats: [Bi, string][] = [
+    [SUMMIT.days, String(state.daysLogged)],
+    [SUMMIT.points, String(state.lifetimePoints)],
+    [SUMMIT.realm, label(REALM[state.realm])],
+    [SUMMIT.rank, label(SECT_RANKS[state.buildings.hall.level - 1])],
+    [SUMMIT.form, `${companionStage(state.realm)} / 5`],
+    [SUMMIT.seals, `${seals} / ${state.achievements.length}`],
+    [SUMMIT.plants, `${placed} / ${SLOT_COUNT}`],
+    [SUMMIT.seclusions, String(state.seclusionDone)],
+  ];
   return (
-    <Card className="text-center">
-      <div className="mb-2 text-4xl" aria-hidden>
-        ✨
-      </div>
-      <L block className="font-serif text-lg font-bold" zhClassName="font-sans text-sm font-normal" t={SCENES[id].blurb} />
-      <L
-        block
-        className="mt-2 text-sm text-ink-700"
-        t={{ en: "The clouds have parted. Builders are still at work here.", zh: "云雾已散，工匠们还在这里忙碌。" }}
-      />
-    </Card>
+    <div className="grid gap-4">
+      <Card>
+        <SectionTitle t={SUMMIT.title} />
+        <L block className="mb-3 text-sm text-ink-700" t={SUMMIT.intro} />
+        <div className="overflow-hidden rounded-2xl border-2 border-[#3b2a20]">
+          <WorldMap
+            className="h-[min(62vh,560px)] min-h-[320px] w-full"
+            levels={{ hall: state.buildings.hall.level, mine: state.buildings.mine.level, array: state.buildings.array.level }}
+            decorations={slots}
+            time={timeOfDay(hour)}
+            companion={{ kind: state.companion, stage: companionStage(state.realm), worn: state.wardrobe.worn }}
+            cranes={state.blessingsToday}
+            focus="island"
+            title={`${state.sectName} from the summit`}
+          />
+        </div>
+      </Card>
+      <Card id="summit-journey">
+        <SectionTitle t={SUMMIT.journey} right={<span className="font-serif text-sm font-bold">{state.sectName}</span>} />
+        <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {stats.map(([t, v]) => (
+            <div key={t.en} className="rounded-xl bg-paper-100 p-3">
+              <dt>
+                <L block className="text-xs text-ink-700" zhClassName="text-[10px]" t={t} />
+              </dt>
+              <dd className="mt-1 font-serif text-lg font-black leading-tight">{v}</dd>
+            </div>
+          ))}
+        </dl>
+        <L block className="mt-3 text-sm italic text-ink-700" zhClassName="not-italic text-xs" t={SUMMIT.closing} />
+      </Card>
+    </div>
   );
 }
 

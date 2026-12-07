@@ -44,7 +44,7 @@ describe("place pages (V5)", () => {
     for (const id of ["training", "hall", "mine", "array", "fox", "garden", "pier", "stele"]) expect(open).toContain(id);
     expect(SCENES.treasure.kind).toBe("fate");
     expect(SCENES.lotus.kind).toBe("missions");
-    expect(SCENES.summit.kind).toBe("soon");
+    expect(SCENES.summit.kind).toBe("summit");
   });
 
   it("redirects the old tab links to their places", () => {

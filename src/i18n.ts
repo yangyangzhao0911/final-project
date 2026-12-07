@@ -385,7 +385,6 @@ export const MISSIONS = {
   collect: { en: "Collect", zh: "领取" } as Bi,
   collected: { en: "Collected", zh: "已领取" } as Bi,
   movesToLake: { en: "The mission board moves to Lotus Lake when the clouds part there (Sect Hall Lv.3).", zh: "大殿 3 级时莲湖云开，任务榜会移到莲湖。" } as Bi,
-  festivalsSoon: { en: "Festivals are coming soon.", zh: "节庆即将开放。" } as Bi,
 };
 export const missionWeek = (earned: number, cap: number): Bi => ({ en: `This week: ${earned}/${cap} Scholar's Heart`, zh: `本周：${earned}/${cap} 文心` });
 export const missionDone = (name: Bi, where: Bi): Bi => ({ en: `Mission complete: ${name.en}! Collect +10 at ${withThe(where.en)}.`, zh: `任务完成：${name.zh}！去${where.zh}领取 10 文心。` });
@@ -455,3 +454,20 @@ export const VISIT = {
 export const visitWelcome = (companion: string, sect: string): Bi => ({ en: `${companion}: “Welcome to ${sect}!”`, zh: `${companion}：“欢迎来到${sect}！”` });
 export const cranesToday = (n: number): Bi => ({ en: `🕊 ${n} paper crane${n === 1 ? "" : "s"} today`, zh: `🕊 今日收到 ${n} 只纸鹤` });
 export const craneFlies = (name: string): Bi => ({ en: `Your paper crane flies to ${name}'s Companion Lodge`, zh: `你的纸鹤飞向${name}的灵宠居` });
+
+// ---------------------------------------------------------------- Summit Pagoda
+
+export const SUMMIT = {
+  title: { en: "The View from the Summit", zh: "凌霄远眺" } as Bi,
+  intro: { en: "Only an Immortal Sect reaches the summit. Drag to look over everything your practice has built.", zh: "唯有仙门方能登顶。拖动地图，俯瞰修行所建的一切。" } as Bi,
+  journey: { en: "Your Sect's Journey", zh: "宗门历程" } as Bi,
+  days: { en: "Days of practice", zh: "修行天数" } as Bi,
+  points: { en: "Lifetime points", zh: "累计积分" } as Bi,
+  form: { en: "Companion form", zh: "灵宠形态" } as Bi,
+  seals: { en: "Seals in the Book of Fate", zh: "仙缘录之印" } as Bi,
+  plants: { en: "Garden spots planted", zh: "已种花木位" } as Bi,
+  seclusions: { en: "Seclusion sessions", zh: "闭关次数" } as Bi,
+  rank: { en: "Sect rank", zh: "宗门名号" } as Bi,
+  realm: { en: "Realm", zh: "境界" } as Bi,
+  closing: { en: "Every building, plant and seal here grew from ordinary days of looking after yourself.", zh: "这里的每座建筑、每株花木、每枚印，都来自照顾好自己的平凡日子。" } as Bi,
+};
