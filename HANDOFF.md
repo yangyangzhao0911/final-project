@@ -228,7 +228,7 @@ Put your name (`claude` / `codex`) in **Owner** when you start, and record it in
 | A1 | **References (complete)** Autumn Lantern fox and hall, plus the turtle, fox, horse and rabbit evolution sheets (cut automatically into `companions/<id>-1..5`, used by the companion feature) [art-guide §7, §10] | S | codex |
 | A2 | **Screens + map (8 of 8 complete)**. Approved landscape and mobile titles, three prologue panels, Dawn Bell, Honey Stone island base, and clouds for locked map areas. See art-guide §§5–6. | M | codex |
 | A3 | **Buildings + construction overlay (complete, 12 of 12)** | M | codex |
-| A4 | Places (14) | M | codex |
+| A4 | **Places (14 of 14 complete)** | M | codex |
 | A5 | Fox poses + tail + wardrobe (11) | M | codex |
 | A6 | Scene backgrounds (16) | L | codex |
 | A7 | Decorations (12), UI kit + icons (17), achievement seals (16) | L | codex |
@@ -277,6 +277,8 @@ Ideas must respect C1–C5.
 ## 11. Status log
 
 Newest first. Format: `YYYY-MM-DD · agent · summary · next`.
+
+- **2026-12-07 · codex** · Finished A4 with the approved A artwork for all 14 places. Saved the transparent PNGs, optimized the WebPs, and updated the art checklist. Inset the Training Grounds props into the painted plaza and verified all 14 sprites on the sect map, their place pages, and the art gallery. Checked the locked places and the map at desktop and phone widths. **Next** · Review the A4 PR and draft A6 scene backgrounds from art-guide §9.
 
 - **2026-12-02 · claude** · **F2 complete: Book of Fate (仙缘录)** at the Treasure Pavilion (opens at Sect Hall Lv2). 16 seals (First Step, Stone Gatherer, Builder, Full Day, Seven Seals, Bookworm, Sunseeker, Well Rested, Hydrated Immortal, Gardener, Collector, Kind Heart, Fellow Travelers, Golden Core, Immortal Sect, Deep Focus) defined in `src/game/achievements.ts`; the backend computes `AchievementFacts` (days, actions, levels — never amounts) and after every action saves newly earned seals with the date (`user.achievements`, optional field), so a seal stays earned. New-seal toasts (+ chime). Pick an earned seal as your **title**: shown on the Heaven Ranking Stele, on friend visits and in the Sect Hall (`setTitle`, `GameState.title`, `LeaderboardRow.title`, `PublicSect.title`). Seals use painted `achievements/<id>` when Codex adds them (A7), else a drawn cinnabar seal. `sealTier` moved into rules.ts. 91 tests (backend: earning, persistence, days-not-amounts, Full Day, Seven Seals, titles + friends, old saves); Playwright desktop + phone. **Next:** Codex A4 places (then A6 scenes; A7 seals/UI whenever); Claude F3 Sect Missions or F6 Sect Chronicle.
 
