@@ -253,3 +253,10 @@ export function validLevels(l: Record<BuildingType, number>): boolean {
   const ok = (n: number) => Number.isInteger(n) && n >= 1 && n <= MAX_LEVEL;
   return ok(l.hall) && ok(l.mine) && ok(l.array) && l.mine <= l.hall + 1 && l.array <= l.hall + 1;
 }
+
+// ---------------------------------------------------------------- Sect Missions (F3)
+
+/** Three gentle missions a week, +10 Scholar's Heart each, at most +30 a week (proposal-v2 §5.3). */
+export const MISSIONS_PER_WEEK = 3;
+export const MISSION_REWARD_WEN = 10;
+export const MISSION_WEEK_CAP_WEN = 30;

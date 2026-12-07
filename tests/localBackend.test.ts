@@ -503,3 +503,58 @@ describe("cheat mode (demo)", () => {
     expect((await a.getState()).buildings.hall.level).toBe(1);
   });
 });
+
+describe("Sect Missions (F3)", () => {
+  const DAY = 86_400_000;
+
+  /** A full week of everything: every pool mission ends up complete, whichever three were picked. */
+  async function busyWeek(a: Awaited<ReturnType<typeof newUser>>) {
+    for (let d = 0; d < 5; d++) {
+      for (const c of ["diet", "exercise", "outdoor", "sleep", "water", "study"] as const) {
+        await a.saveDailyRecord({ requestId: rid(), category: c, mode: "set", amount: c === "diet" ? 1 : c === "sleep" ? 8 : 30 });
+      }
+      if (d < 2) await a.claimBuildingRewards(rid(), "mine");
+      if (d === 2) await a.buyDecoration(rid(), "bamboo");
+      if (d === 3) {
+        await a.startSeclusion(15);
+        nowMs += 16 * 60_000;
+        await a.finishSeclusion(rid());
+      }
+      nowMs += DAY;
+    }
+    nowMs -= DAY; // stay inside the week (Friday)
+  }
+
+  it("shows three missions with progress; a finished one pays +10 Scholar's Heart once", async () => {
+    const a = await newUser("missionary"); // Monday 2026-11-30
+    const first = (await a.getState()).missions;
+    expect(first.weekStart).toBe("2026-11-30");
+    expect(first.items).toHaveLength(3);
+    expect(first.earnedWen).toBe(0);
+    await expectCode(a.claimMission(rid(), first.items[0].id), "mission_not_ready");
+    await expectCode(a.claimMission(rid(), "not-a-mission"), "not_found");
+
+    await busyWeek(a);
+    const m = (await a.getState()).missions;
+    expect(m.items.every((i) => i.progress === i.target)).toBe(true);
+    const before = (await a.getState()).balances.wen;
+    for (const i of m.items) expect(await a.claimMission(rid(), i.id)).toEqual({ wen: 10 });
+    const after = await a.getState();
+    expect(after.balances.wen).toBe(before + 30);
+    expect(after.missions.earnedWen).toBe(30);
+    expect(after.missions.items.every((i) => i.claimed)).toBe(true);
+    await expectCode(a.claimMission(rid(), m.items[0].id), "mission_claimed");
+  });
+
+  it("starts fresh on Monday with no penalty for unfinished missions", async () => {
+    const a = await newUser("nextweek");
+    await busyWeek(a);
+    const last = (await a.getState()).missions;
+    await a.claimMission(rid(), last.items[0].id);
+    nowMs += 3 * DAY; // the next Monday
+    const fresh = (await a.getState()).missions;
+    expect(fresh.weekStart).toBe("2026-12-07");
+    expect(fresh.earnedWen).toBe(0);
+    expect(fresh.items.every((i) => !i.claimed && i.progress === 0)).toBe(true);
+  });
+});

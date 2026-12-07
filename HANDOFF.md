@@ -67,6 +67,7 @@ src/
     time.ts              timezone-aware dates, Monday weeks, LEADERBOARD_TZ
     solarTerms.ts        24 solar terms (节气) table, seasonFor()
     achievements.ts      Book of Fate: the 16 seals (pure defs) + progress from AchievementFacts
+    missions.ts          Sect Missions: pool of 10, missionsForWeek() picks 3 per player per week, progress from MissionFacts
   state/GameContext.tsx  React context: state snapshot, refresh(), run() wrapper, toasts
   state/useSaveRecord.ts save a habit + reward toast + markRecorded (Training Grounds, habit places, Quick Log) + reward fx
   fx/                    game feel (V6), all decorative and reduced-motion aware:
@@ -98,6 +99,7 @@ src/
     CheatMode.tsx        ⚡ Cheat button (upper right, under the resources) + sheet: max out / reset / set levels
     Seclusion.tsx        Seclusion Timer (F1): card at the Scripture Pavilion, candle view, chip, auto-finish watcher
     Achievements.tsx     Book of Fate (F2): FateContent (Treasure Pavilion), SealBadge, titleName(), new-seal toasts
+    Missions.tsx         Sect Missions (F3): MissionBoard (Lotus Lake; Sect Hall before Hall Lv3), MissionWatcher toasts
     SealJournal.tsx      weekly seal (印章) journal
     SettingsSheet.tsx    profile, realm, demo tools, export, delete account, sign out
     TutorialGuide.tsx    first-loop guide (steps 1–5), tutorialPlace() for map highlights
@@ -128,6 +130,7 @@ tests/
   places.test.ts         every place has a scene; habit places; tutorial step 1 places; locks; old-route redirects; ranks
   fx.test.ts             icon counts, wisp queue, habitDone, seasons, wisp arcs, sound off by default
   achievements.test.ts   16 seals with catalog art keys, progress caps, thresholds
+  missions.test.ts       weekly pick (3 distinct, stable, rotating through the pool), progress caps, reward cap
 ```
 
 ### Data flow
@@ -243,7 +246,7 @@ Save source PNGs in `art-src/`, run `npm run art:optimize`, and tick the art-gui
 |---|---|---|---|
 | F1 | **Seclusion Timer (闭关修炼) (complete)** at the Scripture Pavilion: 15/25/50 min; the session is stored in the backend (`startSeclusion` / `finishSeclusion` / `cancelSeclusion`), so it survives a refresh; minutes are logged through the same `applyRecord` as manual study (same caps); leaving early logs whole minutes ≥ 5; finishes by itself anywhere; `seclusionDone` counts full sessions (for F2) [§5.1] | M | claude |
 | F2 | **Book of Fate (仙缘录) (complete)** at the Treasure Pavilion (Hall Lv2): 16 seals judged on days/actions only (C5), computed from the player's own data and saved with the date once earned (`user.achievements`); toast on each new seal; `setTitle()` shows one as a title on the stele, friend visits and the Sect Hall; painted `achievements/<id>` replaces the drawn cinnabar seal automatically [§5.2] | M | claude |
-| F3 | **Sect Missions (宗门任务)**: 3 per week, +10 Scholar's Heart each, capped at 30 per week [§5.3] | M | |
+| F3 | **Sect Missions (宗门任务) (complete)**: 3 missions a week per player from a pool of 10 (days/actions only, C5), +10 Scholar's Heart each via `claimMission`, capped at 30 a week; board at Lotus Lake (Sect Hall before Hall Lv3); a toast when one is done; unfinished missions just end on Sunday [§5.3] | M | claude |
 | F4 | **Fox growth**: name, tail ceremony, wardrobe (40/60/80 Scholar's Heart), petting [§5.4] | M | |
 | F5 | **Festivals** with a date table and one free gift decoration per year each [§5.5] | M | |
 | F6 | **Sect Chronicle (宗门志)** from the ledger [§5.6] | S | |
@@ -286,6 +289,8 @@ Ideas must respect C1–C5.
 ## 11. Status log
 
 Newest first. Format: `YYYY-MM-DD · agent · summary · next`.
+
+- **2026-12-07 · claude** · **F3 complete: Sect Missions (宗门任务).** Each player gets three missions a week, picked deterministically from a pool of 10 (`missionsForWeek(userId, weekStart)` in `src/game/missions.ts`): study on 3 days, outdoors on 2, water on 4, exercise on 3, sleep on 4, meals on 5, one complete day, buy a plant, finish a Seclusion session, collect rewards twice — days and actions only (C5). The backend counts this week's facts from records and the dated ledger (finished Seclusion sessions now write `seclusion:done`), and `claimMission` pays +10 Scholar's Heart (`MISSION_REWARD_WEN`, cap `MISSION_WEEK_CAP_WEN` = 30), stored per week in `user.missionClaims` (optional, last 8 weeks). The board lives at Lotus Lake, and in the Sect Hall until Lotus Lake's clouds part (Hall Lv3); a toast says when a mission is done and where to collect it. New errors `mission_not_ready`, `mission_claimed`. 100 tests; Playwright desktop + phone (seeded week, in-app completion toast, collect, 30/30 cap, board moves to the lake, no overflow). **Next:** Claude F6 Sect Chronicle or F9 E2E tests; Codex A7 batch 1.
 
 - **2026-12-07 · claude** · Owner requests **R1 Cheat mode** and **R2 Building level preview** (task board → Owner requests). ⚡ Cheat (作弊) sits under the resources in the upper right on every screen; its sheet maxes out or resets all buildings, or sets any level from each building's level path (`BuildingPath`), keeping Mine/Array ≤ Hall + 1 (`cheatLevels`, `validLevels` in rules.ts; `demo.setBuildingLevels` in the backend, logged as `cheat:*`). The Sect Hall, Mine and Array pages now show a *Level Path* card like the companion's evolution path. 94 tests; Playwright at 1280/390/360 px: set single levels, max all (clouds part, Immortal Sect seal), reset, no overflow. **Next:** Claude F3 Sect Missions; Codex A7 batch 1 (icons, seals, garden plants).
 

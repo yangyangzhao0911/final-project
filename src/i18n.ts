@@ -216,6 +216,8 @@ export const ERRORS: Record<ErrorCode, Bi> = {
   not_friends: { zh: "仅仙友可见", en: "Visible to friends only" },
   already_blessed: { zh: "今天已经送过祝福了", en: "Already blessed today" },
   seclusion_active: { zh: "已经在闭关中了", en: "A seclusion session is already running" },
+  mission_not_ready: { zh: "任务还没有完成", en: "That mission isn't finished yet" },
+  mission_claimed: { zh: "本周已领取过这个任务", en: "Already collected this week" },
   unknown: { zh: "出错了，请重试", en: "Something went wrong, please retry" },
 };
 
@@ -360,3 +362,19 @@ export const CHEAT = {
 };
 export const LEVEL_PATH: Bi = { en: "Level Path", zh: "升级之路" };
 export const levelsSet: Bi = { en: "Building levels changed", zh: "建筑等级已修改" };
+
+// ---------------------------------------------------------------- Sect Missions (F3)
+
+export const MISSIONS = {
+  title: { en: "Sect Missions", zh: "宗门任务" } as Bi,
+  intro: {
+    en: "Three gentle missions each week. Finish one and collect +10 Scholar's Heart. Unfinished ones simply end on Sunday: no penalty, new ones on Monday.",
+    zh: "每周三个轻松的任务，完成一个可领取 10 文心。没完成也没关系：周日结束，周一换新，不会受罚。",
+  } as Bi,
+  collect: { en: "Collect", zh: "领取" } as Bi,
+  collected: { en: "Collected", zh: "已领取" } as Bi,
+  movesToLake: { en: "The mission board moves to Lotus Lake when the clouds part there (Sect Hall Lv.3).", zh: "大殿 3 级时莲湖云开，任务榜会移到莲湖。" } as Bi,
+  festivalsSoon: { en: "Festivals are coming soon.", zh: "节庆即将开放。" } as Bi,
+};
+export const missionWeek = (earned: number, cap: number): Bi => ({ en: `This week: ${earned}/${cap} Scholar's Heart`, zh: `本周：${earned}/${cap} 文心` });
+export const missionDone = (name: Bi, where: Bi): Bi => ({ en: `Mission complete: ${name.en}! Collect +10 at the ${where.en}.`, zh: `任务完成：${name.zh}！去${where.zh}领取 10 文心。` });

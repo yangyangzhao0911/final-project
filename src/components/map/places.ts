@@ -21,6 +21,7 @@ export type SceneKind =
   | "friends"
   | "leaderboard"
   | "fate" // Book of Fate (achievements)
+  | "missions" // Sect Missions (weekly)
   | "soon"; // unlockable extras that are not built yet
 
 export interface SceneDef {
@@ -125,10 +126,10 @@ export const SCENES: Record<PlaceId, SceneDef> = {
     blurb: { en: "The Book of Fate keeps a seal for every small thing you stick with.", zh: "仙缘录为你坚持的每件小事留下一枚印。" },
   },
   lotus: {
-    kind: "soon",
+    kind: "missions",
     art: "scenes/lotus-lake",
     zoom: 1.1,
-    blurb: { en: "Sect Missions and festivals are coming soon.", zh: "宗门任务与节庆即将开放。" },
+    blurb: { en: "New Sect Missions are posted by the lake every Monday.", zh: "每周一，新的宗门任务会张贴在湖畔。" },
   },
   summit: {
     kind: "soon",

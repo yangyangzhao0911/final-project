@@ -8,13 +8,14 @@ import { newRequestId } from "../api/backend";
 import { BuildingPanel, claimFx } from "../components/BuildingPanel";
 import { titleName } from "../components/Achievements";
 import { BuildingPath } from "../components/BuildingPath";
+import { MissionBoard } from "../components/Missions";
 import { snapshot } from "../fx/flight";
 import { RealmProgress, SettingsSheet } from "../components/SettingsSheet";
 import { PLACES, PLACE_BY_ID, type PlaceId } from "../components/map/layout";
 import { SCENES, habitPlace, placePath, unlockLevel } from "../components/map/places";
 import { Button, Card, L, RESOURCE_ICON, SectionTitle } from "../components/ui";
 import { CATEGORIES, CATEGORY_RULES, MAX_LEVEL, SCALE } from "../game/rules";
-import { BUILDING, CATEGORY, COMPANION, LEVEL_PATH, LOCKED_PLACE, RESOURCE, SECT_RANKS } from "../i18n";
+import { BUILDING, CATEGORY, COMPANION, LEVEL_PATH, LOCKED_PLACE, MISSIONS, RESOURCE, SECT_RANKS } from "../i18n";
 import { useGameState } from "../state/GameContext";
 
 /** Sect Hall: who you are, your sect's rank, every building, and what the hall unlocks. */
@@ -78,6 +79,7 @@ export function SectHallContent() {
             />
           )}
         </Card>
+        {hall < unlockLevel("lotus") && <MissionBoard note={MISSIONS.movesToLake} />}
       </div>
 
       <div className="grid content-start gap-4">

@@ -37,6 +37,9 @@ import {
   revealCap,
   revealUnlock,
   SECLUSION,
+  MISSIONS,
+  missionWeek,
+  missionDone,
   CHEAT,
   LEVEL_PATH,
   levelsSet,
@@ -56,6 +59,7 @@ import {
 import { SOLAR_TERMS } from "../src/game/solarTerms";
 import { SCENES } from "../src/components/map/places";
 import { ACHIEVEMENTS } from "../src/game/achievements";
+import { MISSION_POOL } from "../src/game/missions";
 
 describe("English (中文) labels", () => {
   it("label() puts English first and Chinese in parentheses", () => {
@@ -95,6 +99,9 @@ describe("English (中文) labels", () => {
       ...([["reveal", REVEAL_TITLE], ["continue", CONTINUE], ["sound", SOUND_LABEL], ["soundHint", SOUND_HINT], ["allDone", ALL_DONE], ["bonus", revealBonus(10)], ["rank", revealRank(SECT_RANKS[1])], ["cap", revealCap(3)], ["unlock", revealUnlock({ en: "Lotus Lake", zh: "莲湖" })]] as [string, Bi][]),
       ...SECT_RANKS.map((b, i) => [`rank.${i + 1}`, b] as [string, Bi]),
       ...Object.entries(SECLUSION).map(([k, b]) => [`seclusion.${k}`, b] as [string, Bi]),
+      ...Object.entries(MISSIONS).map(([k, b]) => [`missions.${k}`, b] as [string, Bi]),
+      ...([["week", missionWeek(10, 30)], ["done", missionDone({ en: "Spring Water", zh: "清泉" }, { en: "Lotus Lake", zh: "莲湖" })]] as [string, Bi][]),
+      ...MISSION_POOL.flatMap((m) => [[`mission.${m.id}`, m.name], [`mission.${m.id}.how`, m.how]] as [string, Bi][]),
       ...Object.entries(CHEAT).map(([k, b]) => [`cheat.${k}`, b] as [string, Bi]),
       ...([["levelPath", LEVEL_PATH], ["levelsSet", levelsSet]] as [string, Bi][]),
       ...Object.entries(FATE).map(([k, b]) => [`fate.${k}`, b] as [string, Bi]),

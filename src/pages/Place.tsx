@@ -9,6 +9,8 @@ import { GardenContent } from "./Garden";
 import { FriendsContent, LeaderboardContent } from "./Friends";
 import { BuildingContent, LockedContent, SectHallContent, SoonContent } from "./PlaceContent";
 import { FateContent } from "../components/Achievements";
+import { MissionBoard } from "../components/Missions";
+import { MISSIONS } from "../i18n";
 
 /** `#/place/<id>`: the scene page for one place on the map. */
 export function PlacePage() {
@@ -30,6 +32,7 @@ export function PlacePage() {
   else if (kind === "friends") content = <FriendsContent />;
   else if (kind === "leaderboard") content = <LeaderboardContent />;
   else if (kind === "fate") content = <FateContent />;
+  else if (kind === "missions") content = <MissionBoard note={MISSIONS.festivalsSoon} />;
   else content = <SoonContent id={id} />;
 
   // key: a fresh scene (and cloud wipe) when moving from one place to another

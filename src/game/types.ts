@@ -143,6 +143,23 @@ export interface GameState {
   achievements: AchievementView[];
   /** The seal the player shows as a title, or null. */
   title: string | null;
+  /** Sect Missions (F3): this week's three missions. */
+  missions: MissionsView;
+}
+
+export interface MissionView {
+  id: string;
+  progress: number;
+  target: number;
+  claimed: boolean;
+}
+
+export interface MissionsView {
+  /** Monday of this week in the player's timezone. */
+  weekStart: string;
+  /** Scholar's Heart already earned from missions this week. */
+  earnedWen: number;
+  items: MissionView[];
 }
 
 export interface SeclusionResult {

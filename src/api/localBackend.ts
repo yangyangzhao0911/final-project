@@ -34,12 +34,15 @@ import {
   REALMS,
   sealTier,
   validLevels,
+  MISSION_REWARD_WEN,
+  MISSION_WEEK_CAP_WEN,
   SECLUSION_MIN_LOG,
   isSeclusionLength,
   seclusionMinutes,
 } from "../game/rules";
 import { LEADERBOARD_TZ, addDays, daysBetween, localDate, weekDates, weekStart } from "../game/time";
 import { ACHIEVEMENTS, achievementProgress, earnedNow, type AchievementFacts } from "../game/achievements";
+import { MISSION_BY_ID, missionProgress, missionsForWeek, type MissionFacts } from "../game/missions";
 import type {
   Balances,
   BuildingState,
@@ -89,6 +92,8 @@ interface UserRow {
   // F2 Book of Fate — seal id → local date earned (kept once earned), and the chosen title
   achievements?: Record<string, string>;
   title?: string | null;
+  // F3 Sect Missions — week start → mission ids collected that week
+  missionClaims?: Record<string, string[]>;
 }
 
 /** Accounts created before V3 have no onboarding record: treat them as founded and finished. */
@@ -318,6 +323,70 @@ export class LocalBackend implements Backend {
     }));
   }
 
+  // ---------- Sect Missions (F3) ----------
+
+  /** This week's counts (Monday to today in the player's timezone): days and actions only. */
+  private missionFacts(db: DB, user: UserRow): MissionFacts {
+    const today = this.today(db, user);
+    const week = weekDates(today).filter((d) => d <= today);
+    const days = db.records[user.id] ?? {};
+    const count = (pred: (recs: Partial<Record<Category, DayRecord>>) => boolean) => week.filter((d) => pred(days[d] ?? {})).length;
+    const has = (c: Category) => (recs: Partial<Record<Category, DayRecord>>) => (recs[c]?.value ?? 0) > 0;
+    const inWeek = (at: number) => {
+      const d = localDate(at, user.timezone);
+      return d >= week[0] && d <= today;
+    };
+    const mine = db.ledger.filter((l) => l.userId === user.id && inWeek(l.at));
+    return {
+      studyDays: count(has("study")),
+      outdoorDays: count(has("outdoor")),
+      waterDays: count(has("water")),
+      exerciseDays: count(has("exercise")),
+      sleepDays: count(has("sleep")),
+      mealDays: count(has("diet")),
+      fullDays: count((recs) => CATEGORIES.every((c) => (recs[c]?.value ?? 0) > 0)),
+      plantsBought: mine.filter((l) => l.type.startsWith("buy:")).length,
+      seclusions: mine.filter((l) => l.type === "seclusion:done").length,
+      claims: mine.filter((l) => l.type.startsWith("claim:")).length,
+    };
+  }
+
+  private missionsView(db: DB, user: UserRow) {
+    const ws = weekStart(this.today(db, user));
+    const facts = this.missionFacts(db, user);
+    const claimed = user.missionClaims?.[ws] ?? [];
+    return {
+      weekStart: ws,
+      earnedWen: Math.min(MISSION_WEEK_CAP_WEN, claimed.length * MISSION_REWARD_WEN),
+      items: missionsForWeek(user.id, ws).map((id) => ({
+        id,
+        progress: missionProgress(id, facts),
+        target: MISSION_BY_ID[id].target,
+        claimed: claimed.includes(id),
+      })),
+    };
+  }
+
+  async claimMission(requestId: string, missionId: string): Promise<{ wen: number }> {
+    return this.mutate(requestId, (db, user) => {
+      const view = this.missionsView(db, user);
+      const m = view.items.find((i) => i.id === missionId);
+      if (!m) throw new GameError("not_found");
+      if (m.claimed) throw new GameError("mission_claimed");
+      if (m.progress < m.target) throw new GameError("mission_not_ready");
+      const wen = Math.max(0, Math.min(MISSION_REWARD_WEN, MISSION_WEEK_CAP_WEN - view.earnedWen));
+      const claims = (user.missionClaims ??= {});
+      (claims[view.weekStart] ??= []).push(missionId);
+      // keep only recent weeks
+      for (const w of Object.keys(claims).sort().slice(0, -8)) delete claims[w];
+      if (wen > 0) {
+        user.balances.wen += wen;
+        this.ledger(db, user, "mission:" + missionId, "wen", wen * SCALE, requestId);
+      }
+      return { wen };
+    });
+  }
+
   async setTitle(achievementId: string | null): Promise<void> {
     return this.mutate(null, (db, user) => {
       if (achievementId === null) {
@@ -475,6 +544,7 @@ export class LocalBackend implements Backend {
       seclusionDone: user.seclusionDone ?? 0,
       achievements: this.achievementViews(db, user),
       title: user.title ?? null,
+      missions: this.missionsView(db, user),
     };
   }
 
@@ -544,7 +614,10 @@ export class LocalBackend implements Backend {
       if (!s) throw new GameError("not_found");
       user.seclusion = null;
       const { minutes, complete } = seclusionMinutes(this.now(db) - s.startedAt, s.minutes);
-      if (complete) user.seclusionDone = (user.seclusionDone ?? 0) + 1;
+      if (complete) {
+        user.seclusionDone = (user.seclusionDone ?? 0) + 1;
+        this.ledger(db, user, "seclusion:done", "none", 0, requestId); // dated, for weekly missions
+      }
       if (minutes < SECLUSION_MIN_LOG) return { minutes: 0, complete, record: null };
       const record = this.applyRecord(db, user, "study", "add", minutes, requestId);
       return { minutes, complete, record };

@@ -43,7 +43,8 @@ describe("place pages (V5)", () => {
     const open = PLACES.filter((p) => unlockLevel(p.id) === 0).map((p) => p.id);
     for (const id of ["training", "hall", "mine", "array", "fox", "garden", "pier", "stele"]) expect(open).toContain(id);
     expect(SCENES.treasure.kind).toBe("fate");
-    for (const id of ["lotus", "summit"] as const) expect(SCENES[id].kind).toBe("soon");
+    expect(SCENES.lotus.kind).toBe("missions");
+    expect(SCENES.summit.kind).toBe("soon");
   });
 
   it("redirects the old tab links to their places", () => {

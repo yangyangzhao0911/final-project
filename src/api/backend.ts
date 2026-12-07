@@ -22,6 +22,8 @@ export type ErrorCode =
   | "not_friends"
   | "already_blessed"
   | "seclusion_active"
+  | "mission_not_ready"
+  | "mission_claimed"
   | "unknown";
 
 export class GameError extends Error {
@@ -88,6 +90,10 @@ export interface Backend {
   // ---- Book of Fate (F2) ----
   /** Show an earned seal as your title (friends see it), or null for none. */
   setTitle(achievementId: string | null): Promise<void>;
+
+  // ---- Sect Missions (F3) ----
+  /** Collect a finished mission's reward (+MISSION_REWARD_WEN, at most MISSION_WEEK_CAP_WEN a week). */
+  claimMission(requestId: string, missionId: string): Promise<{ wen: number }>;
 
   // ---- first run (V3) ----
   /** Name the sect and fox and set first goals (effective today). Only while not yet founded. */
