@@ -24,11 +24,13 @@ export function QuickLog() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={`fixed bottom-3 right-3 z-40 drop-shadow-lg transition hover:-translate-y-0.5 active:scale-95 ${nudge ? "tutorial-target rounded-xl" : ""}`}
+        className="fixed bottom-3 right-3 z-40 drop-shadow-lg transition hover:-translate-y-0.5 active:scale-95"
         aria-label={`${QUICK_LOG.en} (${QUICK_LOG.zh}) — log a habit`}
         data-quick-log
       >
-        <ArtImg id="ui/talisman-quicklog" className="talisman-sway h-[76px] w-auto" fallback={<Talisman />} />
+        <span className={`block rounded-xl ${nudge ? "tutorial-target" : ""}`} data-quick-log-nudge={nudge || undefined}>
+          <ArtImg id="ui/talisman-quicklog" className="talisman-sway h-[76px] w-auto" fallback={<Talisman />} />
+        </span>
       </button>
       <Modal open={open} onClose={() => setOpen(false)} label="Quick Log">
         <QuickLogSheet onClose={() => setOpen(false)} />

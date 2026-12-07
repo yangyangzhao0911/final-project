@@ -65,7 +65,7 @@ export function HabitContent({ category }: { category: Category }) {
   const logged = CATEGORIES.filter((c) => (state.records[c]?.value ?? 0) > 0).length;
   const dest = rule.destination;
   return (
-    <div className="grid gap-4 md:grid-cols-[1.15fr_1fr]">
+    <div className="grid gap-4 md:grid-cols-[1.15fr_1fr] [&>*]:min-w-0">
       <div className="grid content-start gap-4">
         <PracticeCard category={category} />
         {category === "study" && <SeclusionCard />}

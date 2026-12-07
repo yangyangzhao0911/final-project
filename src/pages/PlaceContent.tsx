@@ -26,7 +26,7 @@ export function SectHallContent() {
   const unlocks = PLACES.filter((p) => p.unlockHall).sort((a, b) => a.unlockHall! - b.unlockHall!);
 
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid gap-4 md:grid-cols-2 [&>*]:min-w-0">
       <div className="grid content-start gap-4">
         <Card>
           <div className="mb-3 flex items-start justify-between gap-3">
@@ -134,7 +134,7 @@ export function BuildingContent({ building }: { building: "mine" | "array" }) {
   const { state } = useGameState();
   const feeds = CATEGORIES.filter((c) => CATEGORY_RULES[c].destination === building);
   return (
-    <div className="grid gap-4 md:grid-cols-[1.2fr_1fr]">
+    <div className="grid gap-4 md:grid-cols-[1.2fr_1fr] [&>*]:min-w-0">
       <Card>
         <BuildingPanel building={building} />
       </Card>

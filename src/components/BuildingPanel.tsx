@@ -72,7 +72,7 @@ export function BuildingPanel({ building, heading = false }: { building: Buildin
           <div className="mb-3 text-xs text-jade-900/80">
             Current bonus on new rewards (当前加成): +{bonusPct(building, b.level)}%
           </div>
-          <Button kind="secondary" className={`w-full ${state.onboarding.tutorialStep === 3 && pendingWhole > 0 ? "tutorial-target" : ""}`} onClick={(e) => void claim(e.currentTarget)} disabled={pendingWhole <= 0}>
+          <Button kind="secondary" className={`w-full !whitespace-normal text-center ${state.onboarding.tutorialStep === 3 && pendingWhole > 0 ? "tutorial-target" : ""}`} onClick={(e) => void claim(e.currentTarget)} disabled={pendingWhole <= 0}>
             {pendingWhole > 0 ? `Claim ${pendingWhole} (领取)` : "Nothing yet — go log practice (暂无可领取)"}
           </Button>
         </div>

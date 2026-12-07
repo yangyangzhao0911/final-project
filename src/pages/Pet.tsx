@@ -5,7 +5,7 @@ import { habitPlace, placePath } from "../components/map/places";
 import { Button, Card, L, SectionTitle } from "../components/ui";
 import { CATEGORIES, REALMS, companionStage, petMood } from "../game/rules";
 import { CATEGORY, COMPANION, PET_LINES, PROVERBS, REALM } from "../i18n";
-import { pickByDate } from "../hooks";
+import { pickByDate, useMediaQuery } from "../hooks";
 import { useGameState } from "../state/GameContext";
 
 /** Companion Lodge: your companion, its evolution path, today's fortune slip and a breathing exercise. */
@@ -19,9 +19,10 @@ export function CompanionContent() {
   const tickled = poked % 5 === 4;
   const stage = companionStage(state.realm);
   const kind = COMPANION[state.companion];
+  const narrow = useMediaQuery("(max-width: 430px)");
 
   return (
-    <div className="grid gap-4 md:grid-cols-[1fr_1fr]">
+    <div className="grid gap-4 md:grid-cols-[1fr_1fr] [&>*]:min-w-0">
       <Card className="flex flex-col items-center text-center">
         <h2 className="font-serif text-2xl font-black">{state.companionName}</h2>
         <div className="mb-1 text-sm text-ink-700">
@@ -54,7 +55,7 @@ export function CompanionContent() {
       <div className="grid gap-4">
         <Card>
           <SectionTitle t={{ en: "Evolution Path", zh: "成长之路" }} />
-          <EvolutionPath kind={state.companion} stage={stage} base={68} />
+          <EvolutionPath kind={state.companion} stage={stage} base={narrow ? 50 : 68} />
           <L
             block
             className="mt-2 text-xs text-ink-700"

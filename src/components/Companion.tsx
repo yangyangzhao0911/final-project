@@ -71,14 +71,14 @@ export function EvolutionPath({ kind, stage, base = 64 }: { kind: CompanionId; s
         const size = Math.round(base * (0.62 + 0.095 * n));
         const reached = n <= stage;
         return (
-          <li key={r.id} className={`flex flex-col items-center text-center ${n === stage ? "" : ""}`}>
+          <li key={r.id} className="flex min-w-0 flex-1 flex-col items-center text-center">
             <div
               className={`rounded-2xl p-1 ${n === stage ? "bg-gold-300/50 ring-2 ring-gold-500" : ""}`}
               style={{ filter: reached ? undefined : "grayscale(1)", opacity: reached ? 1 : 0.35 }}
             >
               <Companion kind={kind} stage={n} size={size} plain={n !== stage} />
             </div>
-            <div className="mt-1 text-[10px] leading-tight text-ink-700">
+            <div className="mt-1 break-words text-[10px] leading-tight text-ink-700">
               {reached ? "" : "🔒 "}
               {REALM[r.id].en}
               <span lang="zh" className="block opacity-70">
