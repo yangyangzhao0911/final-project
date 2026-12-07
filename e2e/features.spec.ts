@@ -46,3 +46,31 @@ test("Seclusion Timer: start, hide, come back, leave early", async ({ page }) =>
   await page.getByRole("button", { name: /^Leave now/ }).click();
   await expect(page.locator("[data-seclusion-overlay]")).toHaveCount(0);
 });
+
+test("@phone companion: pet, buy and wear a scarf, rename, and grow into a new form", async ({ page }) => {
+  await foundSect(page, "dressup", { companion: "horse" });
+  await skipTutorial(page);
+  // 40 Scholar's Heart for the scarf, and 5 points short of the Foundation realm
+  await page.evaluate(() => {
+    const db = JSON.parse(localStorage.getItem("immortal-life.db.v1")!);
+    const u = Object.values(db.users)[0] as { id: string; balances: { wen: number } };
+    u.balances.wen = 40;
+    db.scores[u.id] = { "2026-01-05": { wellness: 295, study: 0 } };
+    localStorage.setItem("immortal-life.db.v1", JSON.stringify(db));
+  });
+  await visit(page, "fox");
+  await page.reload();
+  await page.locator("[data-pet]").click();
+  await expect(page.locator("[data-affection]")).toHaveAttribute("data-affection", "1");
+  await page.locator('[data-wardrobe-item="scarf"] button').click();
+  await expect(page.locator('[data-pet] [data-worn="scarf"]')).toBeAttached();
+  await page.locator("[data-rename]").click();
+  await page.getByLabel(/Companion name/).fill("Sunny");
+  await page.getByRole("button", { name: /^Save/ }).click();
+  await expect(page.locator("h2").first()).toContainText("Sunny");
+
+  await visit(page, "kitchen");
+  await page.getByRole("button", { name: /I ate today/ }).click();
+  await expect(page.locator('[data-evolution="1"]')).toBeVisible();
+  await expect(page.locator("[data-evolution]")).toContainText("second form");
+});

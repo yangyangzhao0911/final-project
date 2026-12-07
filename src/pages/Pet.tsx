@@ -1,16 +1,30 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { newRequestId } from "../api/backend";
+import { ArtImg } from "../art";
+import { WardrobeIcon } from "../components/WardrobeArt";
+import { floatText, snapshot } from "../fx/flight";
+import { pluck } from "../fx/sound";
 import { Link } from "react-router-dom";
 import { Companion, EvolutionPath } from "../components/Companion";
 import { habitPlace, placePath } from "../components/map/places";
 import { Button, Card, L, SectionTitle } from "../components/ui";
-import { CATEGORIES, REALMS, companionStage, petMood } from "../game/rules";
-import { CATEGORY, COMPANION, PET_LINES, PROVERBS, REALM } from "../i18n";
+import { CATEGORIES, NAME_MAX, REALMS, WARDROBE, companionStage, petMood } from "../game/rules";
+import { CATEGORY, COMPANION, GROWTH, PET_LINES, PROVERBS, REALM, WARDROBE_NAMES, needMore } from "../i18n";
 import { pickByDate, useMediaQuery } from "../hooks";
 import { useGameState } from "../state/GameContext";
 
 /** Companion Lodge: your companion, its evolution path, today's fortune slip and a breathing exercise. */
 export function CompanionContent() {
-  const { state, lastRecordAt } = useGameState();
+  const { state, lastRecordAt, backend, run } = useGameState();
+  const [renaming, setRenaming] = useState(false);
+  const [newName, setNewName] = useState("");
+  const petBtn = useRef<HTMLButtonElement>(null);
+  const pet = () => {
+    setPoked((p) => p + 1);
+    floatText(snapshot(petBtn.current), "💗");
+    pluck(poked);
+    void backend.petCompanion().then(() => run(async () => undefined));
+  };
   const mood = petMood(state.records, state.goalsToday, Date.now() - lastRecordAt < 60_000);
   const line = pickByDate(PET_LINES[mood], state.today);
   const proverb = pickByDate(PROVERBS, state.today, 7);
@@ -24,13 +38,51 @@ export function CompanionContent() {
   return (
     <div className="grid gap-4 md:grid-cols-[1fr_1fr] [&>*]:min-w-0">
       <Card className="flex flex-col items-center text-center">
-        <h2 className="font-serif text-2xl font-black">{state.companionName}</h2>
+        {renaming ? (
+          <form
+            className="mb-1 flex w-full max-w-xs gap-2"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const ok = await run(async () => {
+                await backend.renameCompanion(newName);
+                return true;
+              }, () => ({ en: `Your companion is now called ${newName.trim()}`, zh: `灵宠改名为 ${newName.trim()}` }));
+              if (ok) setRenaming(false);
+            }}
+          >
+            <input className="input flex-1" value={newName} maxLength={NAME_MAX} onChange={(e) => setNewName(e.target.value)} aria-label="Companion name (灵宠名字)" autoFocus />
+            <Button type="submit" className="px-3" disabled={!newName.trim()}>
+              <L t={GROWTH.save} />
+            </Button>
+            <Button kind="ghost" type="button" className="px-3" onClick={() => setRenaming(false)}>
+              <L t={GROWTH.cancel} />
+            </Button>
+          </form>
+        ) : (
+          <h2 className="flex items-center gap-2 font-serif text-2xl font-black">
+            {state.companionName}
+            <button
+              type="button"
+              className="rounded-full px-2 py-0.5 font-sans text-xs font-semibold text-jade-700 underline"
+              onClick={() => {
+                setNewName(state.companionName);
+                setRenaming(true);
+              }}
+              data-rename
+            >
+              ✎ <L t={GROWTH.rename} />
+            </button>
+          </h2>
+        )}
         <div className="mb-1 text-sm text-ink-700">
           {kind.emoji} {kind.en} <span lang="zh">({kind.zh})</span> · Form {stage}/5
         </div>
-        <button onClick={() => setPoked((p) => p + 1)} aria-label={`Pet ${state.companionName} (摸摸灵宠)`} className="rounded-full focus-visible:outline">
-          <Companion kind={state.companion} stage={stage} mood={tickled ? "celebrate" : mood} size={240} />
+        <button ref={petBtn} onClick={pet} aria-label={`Pet ${state.companionName} (摸摸灵宠)`} className="rounded-full focus-visible:outline" data-pet>
+          <Companion kind={state.companion} stage={stage} mood={tickled ? "celebrate" : mood} size={240} worn={state.wardrobe.worn} />
         </button>
+        <div className="text-xs text-ink-700" data-affection={state.affection}>
+          💗 <L t={GROWTH.affection} /> {state.affection} · <L t={GROWTH.petHint} />
+        </div>
         <div className="speech relative mt-2 max-w-sm rounded-2xl bg-white px-4 py-3 text-sm shadow-sm">
           <L block className="font-medium" zhClassName="font-normal text-ink-700" t={tickled ? { en: "Hehe, that tickles~", zh: "嘿嘿，好痒～" } : line} />
         </div>
@@ -53,6 +105,8 @@ export function CompanionContent() {
       </Card>
 
       <div className="grid gap-4">
+        <WardrobeCard />
+
         <Card>
           <SectionTitle t={{ en: "Evolution Path", zh: "成长之路" }} />
           <EvolutionPath kind={state.companion} stage={stage} base={narrow ? 50 : 68} />
@@ -144,6 +198,54 @@ function BreathingCard() {
           )}
         </div>
       </div>
+    </Card>
+  );
+}
+
+/** Wardrobe (衣橱): buy once with Scholar's Heart, wear any combination (F4). */
+function WardrobeCard() {
+  const { state, backend, run } = useGameState();
+  return (
+    <Card id="wardrobe">
+      <SectionTitle t={GROWTH.wardrobe} right={<span className="text-xs text-ink-700">📜 {state.balances.wen}</span>} />
+      <L block className="mb-3 text-xs text-ink-700" t={GROWTH.wardrobeIntro} />
+      <ul className="grid grid-cols-3 gap-2">
+        {WARDROBE.map((item) => {
+          const name = WARDROBE_NAMES[item.id];
+          const owned = state.wardrobe.owned.includes(item.id);
+          const worn = state.wardrobe.worn.includes(item.id);
+          const short = item.cost - state.balances.wen;
+          return (
+            <li key={item.id} className={`flex min-w-0 flex-col items-center rounded-2xl p-2 text-center ${worn ? "bg-gold-300/40 ring-2 ring-gold-400" : "bg-paper-100"}`} data-wardrobe-item={item.id}>
+              <ArtImg id={`fox/wardrobe-${item.id}`} className="h-16 w-16 object-contain" fallback={<WardrobeIcon id={item.id} size={64} />} />
+              <L block className="mt-1 text-xs font-bold leading-tight" zhClassName="font-normal" t={name} />
+              {owned ? (
+                <Button
+                  kind={worn ? "ghost" : "secondary"}
+                  className="mt-2 min-h-[36px] w-full !whitespace-normal px-2 py-1 text-xs"
+                  onClick={() => run(() => backend.setWorn(item.id, !worn))}
+                >
+                  <L t={worn ? GROWTH.takeOff : GROWTH.wear} zhClassName="text-[10px]" />
+                </Button>
+              ) : (
+                <Button
+                  kind={short > 0 ? "ghost" : "primary"}
+                  className="mt-2 min-h-[36px] w-full !whitespace-normal px-2 py-1 text-xs"
+                  disabled={short > 0}
+                  onClick={() =>
+                    run(
+                      () => backend.buyWardrobe(newRequestId(), item.id),
+                      () => ({ en: `${state.companionName} is wearing the ${name.en}!`, zh: `${state.companionName}戴上了${name.zh}！` }),
+                    )
+                  }
+                >
+                  {short > 0 ? <L t={needMore(short)} zhClassName="text-[10px]" /> : <>📜 {item.cost} · <L t={GROWTH.buy} zhClassName="text-[10px]" /></>}
+                </Button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
     </Card>
   );
 }

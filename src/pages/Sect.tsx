@@ -64,7 +64,7 @@ export function SectPage() {
         onFlowDone={flows.done}
         logged={logged}
         upgradable={upgradable}
-        companion={{ kind: state.companion, stage: companionStage(state.realm) }}
+        companion={{ kind: state.companion, stage: companionStage(state.realm), worn: state.wardrobe.worn }}
         onSelect={select}
         focus="hall"
         cameraKey="sect"
@@ -106,7 +106,7 @@ export function SectPage() {
         {/* bottom-left: the fox and its line */}
         <Link to={placePath("fox")} className={`absolute bottom-3 left-3 max-w-[calc(100%-6rem)] items-end gap-1 ${tutorialTarget ? "hidden" : "flex"}`}>
           <span className="shrink-0">
-            <Companion kind={state.companion} stage={companionStage(state.realm)} mood={mood} size={64} />
+            <Companion kind={state.companion} stage={companionStage(state.realm)} mood={mood} size={64} worn={state.wardrobe.worn} />
           </span>
           <span className="mb-3 max-w-[190px] rounded-2xl border-2 border-[#3b2a20] bg-white/95 px-3 py-2 text-[11px] leading-snug shadow-md sm:max-w-[240px] sm:text-xs">
             <span className="block font-serif font-bold">{state.companionName}</span>

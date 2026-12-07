@@ -72,6 +72,8 @@ export interface PublicSect {
   decorations: { itemId: string; slot: number }[];
   blessingsReceivedToday: number;
   title: string | null;
+  /** Wardrobe items the friend's companion is wearing. */
+  worn: string[];
 }
 
 export interface AchievementView {
@@ -145,6 +147,10 @@ export interface GameState {
   title: string | null;
   /** Sect Missions (F3): this week's three missions. */
   missions: MissionsView;
+  /** Companion growth (F4): wardrobe items owned and worn. */
+  wardrobe: { owned: string[]; worn: string[] };
+  /** How many times the companion has been petted (just for fun). */
+  affection: number;
 }
 
 export interface MissionView {

@@ -9,6 +9,7 @@ import { SeclusionChip, SeclusionOverlay, SeclusionWatcher } from "./Seclusion";
 import { AchievementWatcher } from "./Achievements";
 import { CheatMode } from "./CheatMode";
 import { MissionWatcher } from "./Missions";
+import { CompanionEvolution } from "./CompanionEvolution";
 
 /**
  * The game shell (V5): no website header or tab bar. The map and every place page
@@ -30,6 +31,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <SeclusionWatcher />
       <AchievementWatcher />
       <MissionWatcher />
+      <CompanionEvolution />
       <SeclusionChip />
       <SeclusionOverlay />
       <CheatMode />

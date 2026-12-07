@@ -112,7 +112,7 @@ function PeekingCompanion() {
   const { state } = useGameState();
   return (
     <div className="pointer-events-none -mb-2 shrink-0 drop-shadow-md">
-      <Companion kind={state.companion} stage={companionStage(state.realm)} mood="welcome" size={84} />
+      <Companion kind={state.companion} stage={companionStage(state.realm)} mood="welcome" size={84} worn={state.wardrobe.worn} />
     </div>
   );
 }
@@ -139,7 +139,7 @@ function MapBackdrop({ id }: { id: PlaceId }) {
         }}
         time={time}
         logged={logged}
-        companion={{ kind: state.companion, stage: companionStage(state.realm) }}
+        companion={{ kind: state.companion, stage: companionStage(state.realm), worn: state.wardrobe.worn }}
         focus={id}
         zoom={SCENES[id].zoom}
       />

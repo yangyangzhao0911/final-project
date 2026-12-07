@@ -107,6 +107,9 @@ src/
     Achievements.tsx     Book of Fate (F2): FateContent (Treasure Pavilion), SealBadge, titleName(), new-seal toasts
     Missions.tsx         Sect Missions (F3): MissionBoard (Lotus Lake; Sect Hall before Hall Lv3), MissionWatcher toasts
     Chronicle.tsx        Sect Chronicle (F6): timeline card in the Sect Hall, newest day first
+    WardrobeArt.tsx      F4: scarf / paper lantern / straw hat drawn in SVG; WardrobeLayer puts them on a companion form
+    companionAnchors.ts  F4: hat and neck positions for all 20 companion forms (fractions of the 512 px square)
+    CompanionEvolution.tsx  F4: growing ceremony when the realm rises to a new companion form
     SealJournal.tsx      weekly seal (印章) journal
     SettingsSheet.tsx    profile, realm, demo tools, export, delete account, sign out
     TutorialGuide.tsx    first-loop guide (steps 1–5), tutorialPlace() for map highlights
@@ -138,6 +141,7 @@ tests/
   fx.test.ts             icon counts, wisp queue, habitDone, seasons, wisp arcs, sound off by default
   achievements.test.ts   16 seals with catalog art keys, progress caps, thresholds
   missions.test.ts       weekly pick (3 distinct, stable, rotating through the pool), progress caps, reward cap
+  growth.test.ts         wardrobe prices + art keys, anchors for all 20 forms, chronicle line
   chronicle.test.ts      level inference (old + new saves, cheat), clouds once, realms, seclusion grouping, articles, no health numbers
 e2e/                     Playwright end-to-end tests (npm run e2e; playwright.config.ts): opening + tutorial, Dawn Bell + old links,
                          Quick Log + Mine, garden, two-account friends, cheat/missions/Book of Fate/chronicle, Seclusion.
@@ -258,7 +262,7 @@ Save source PNGs in `art-src/`, run `npm run art:optimize`, and tick the art-gui
 | F1 | **Seclusion Timer (闭关修炼) (complete)** at the Scripture Pavilion: 15/25/50 min; the session is stored in the backend (`startSeclusion` / `finishSeclusion` / `cancelSeclusion`), so it survives a refresh; minutes are logged through the same `applyRecord` as manual study (same caps); leaving early logs whole minutes ≥ 5; finishes by itself anywhere; `seclusionDone` counts full sessions (for F2) [§5.1] | M | claude |
 | F2 | **Book of Fate (仙缘录) (complete)** at the Treasure Pavilion (Hall Lv2): 16 seals judged on days/actions only (C5), computed from the player's own data and saved with the date once earned (`user.achievements`); toast on each new seal; `setTitle()` shows one as a title on the stele, friend visits and the Sect Hall; painted `achievements/<id>` replaces the drawn cinnabar seal automatically [§5.2] | M | claude |
 | F3 | **Sect Missions (宗门任务) (complete)**: 3 missions a week per player from a pool of 10 (days/actions only, C5), +10 Scholar's Heart each via `claimMission`, capped at 30 a week; board at Lotus Lake (Sect Hall before Hall Lv3); a toast when one is done; unfinished missions just end on Sunday [§5.3] | M | claude |
-| F4 | **Fox growth**: name, tail ceremony, wardrobe (40/60/80 Scholar's Heart), petting [§5.4] | M | |
+| F4 | **Companion growth (complete)** at the Companion Lodge, for all four companions: Wardrobe (Red Scarf 40, Paper Lantern 60, Straw Hat 80 Scholar's Heart; buy once, wear any combination; shown on the map, in the bubble, tutorial, Dawn Bell, Seclusion and to visiting friends), growing ceremony when the realm brings a new form, petting with an affection counter, rename [§5.4] | M | claude |
 | F5 | **Festivals** with a date table and one free gift decoration per year each [§5.5] | M | |
 | F6 | **Sect Chronicle (宗门志) (complete)** in the Sect Hall: founding, first log, tutorial, building levels (cheat marked), clouds parting, realms + companion forms, seals, plants, friends, missions, Seclusion sessions; milestones only. Upgrades now log `level:<b>`; old saves are inferred from `upgrade:<b>`; accepted friendships store `respondedAt` [§5.6] | S | claude |
 | F7 | **Backup import** (pairs with Export) [§5.7] | M | |
@@ -300,6 +304,8 @@ Ideas must respect C1–C5.
 ## 11. Status log
 
 Newest first. Format: `YYYY-MM-DD · agent · summary · next`.
+
+- **2026-12-07 · claude** · **F4 complete: companion growth** (rewritten for the four companions). **Wardrobe** at the Companion Lodge: Red Scarf 40, Paper Lantern 60, Straw Hat 80 Scholar's Heart (`WARDROBE` in rules.ts) — bought once (`buyWardrobe`), worn in any combination (`setWorn`), purely cosmetic. Worn items are drawn in SVG (`WardrobeArt.tsx`) and placed on each of the 20 painted forms from measured anchors (`companionAnchors.ts`), so they appear everywhere the companion does: the map, the bubble, place pages, tutorial, Dawn Bell, Seclusion, and friends' visits (`PublicSect.worn`). **Growing ceremony** (`CompanionEvolution.tsx`): when a log raises the realm, the old form shakes, light bursts and the new form appears (never on reload). **Petting** floats a heart and counts affection (`petCompanion`; a counter only). **Rename** (`renameCompanion`, same name rules as founding). New chronicle line for wardrobe purchases; new error `already_owned`; optional user fields `wardrobe`, `affection`. 111 unit tests; e2e now 12 runs (new @phone companion test). The painted `fox/wardrobe-*` icons (A5) are now just shop icons — see art-guide §10. **Next:** Claude F7 backup import or F5 festivals; Codex A7 batch 1.
 
 - **2026-12-07 · claude** · **F9 complete: end-to-end tests.** `npm run e2e` builds, serves `dist/` and plays the real game in Chromium with `@playwright/test` (pinned to 1.63.0): founding + the five-step tutorial through the place pages, the Dawn Bell + old links, Quick Log → claim → upgrade reveal, buying and placing a plant, two accounts befriending and blessing each other with the stele, cheat mode → Lotus Lake missions → Book of Fate title → chronicle, and the Seclusion Timer surviving a reload. Tests tagged `@phone` also run on a Pixel-7-sized screen (and check for sideways scrolling). 10 runs in ~30 s; stable under `--repeat-each=3 --workers=4`. CI has a new `e2e` job (Deploy is unchanged). **Next:** Codex A7 batch 1; Claude F4 companion growth (wardrobe) or F7 backup import.
 

@@ -36,6 +36,8 @@ import {
   validLevels,
   MISSION_REWARD_WEN,
   MISSION_WEEK_CAP_WEN,
+  WARDROBE,
+  AFFECTION_MAX,
   SECLUSION_MIN_LOG,
   isSeclusionLength,
   seclusionMinutes,
@@ -95,6 +97,9 @@ interface UserRow {
   title?: string | null;
   // F3 Sect Missions — week start → mission ids collected that week
   missionClaims?: Record<string, string[]>;
+  // F4 Companion growth
+  wardrobe?: { owned: string[]; worn: string[] };
+  affection?: number;
 }
 
 /** Accounts created before V3 have no onboarding record: treat them as founded and finished. */
@@ -324,6 +329,46 @@ export class LocalBackend implements Backend {
       target: a.target,
       earnedOn: saved[a.id] ?? (progress[a.id] >= a.target ? today : null),
     }));
+  }
+
+  // ---------- Companion growth (F4) ----------
+
+  async buyWardrobe(requestId: string, itemId: string): Promise<void> {
+    const item = WARDROBE.find((w) => w.id === itemId);
+    if (!item) throw new GameError("not_found");
+    return this.mutate(requestId, (db, user) => {
+      const w = (user.wardrobe ??= { owned: [], worn: [] });
+      if (w.owned.includes(itemId)) throw new GameError("already_owned");
+      if (user.balances.wen < item.cost) throw new GameError("insufficient");
+      user.balances.wen -= item.cost;
+      w.owned.push(itemId);
+      if (!w.worn.includes(itemId)) w.worn.push(itemId);
+      this.ledger(db, user, "wardrobe:" + itemId, "wen", -item.cost * SCALE, requestId);
+    });
+  }
+
+  async setWorn(itemId: string, wear: boolean): Promise<void> {
+    return this.mutate(null, (_db, user) => {
+      const w = (user.wardrobe ??= { owned: [], worn: [] });
+      if (!w.owned.includes(itemId)) throw new GameError("not_found");
+      w.worn = w.worn.filter((i) => i !== itemId);
+      if (wear) w.worn.push(itemId);
+    });
+  }
+
+  async petCompanion(): Promise<{ affection: number }> {
+    return this.mutate(null, (_db, user) => {
+      user.affection = Math.min(AFFECTION_MAX, (user.affection ?? 0) + 1);
+      return { affection: user.affection };
+    });
+  }
+
+  async renameCompanion(name: string): Promise<void> {
+    const clean = cleanName(name);
+    if (!clean) throw new GameError("name_invalid");
+    return this.mutate(null, (_db, user) => {
+      user.foxName = clean;
+    });
   }
 
   // ---------- Sect Chronicle (F6) ----------
@@ -572,6 +617,8 @@ export class LocalBackend implements Backend {
       achievements: this.achievementViews(db, user),
       title: user.title ?? null,
       missions: this.missionsView(db, user),
+      wardrobe: { owned: [...(user.wardrobe?.owned ?? [])], worn: [...(user.wardrobe?.worn ?? [])] },
+      affection: user.affection ?? 0,
     };
   }
 
@@ -901,6 +948,7 @@ export class LocalBackend implements Backend {
       decorations: u.decorations.filter((d) => d.slot !== null).map((d) => ({ itemId: d.itemId, slot: d.slot! })),
       blessingsReceivedToday: db.blessings.filter((b) => b.to === userId && b.date === today).length,
       title: u.title ?? null,
+      worn: [...(u.wardrobe?.worn ?? [])],
     };
   }
 

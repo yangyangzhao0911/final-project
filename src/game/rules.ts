@@ -260,3 +260,14 @@ export function validLevels(l: Record<BuildingType, number>): boolean {
 export const MISSIONS_PER_WEEK = 3;
 export const MISSION_REWARD_WEN = 10;
 export const MISSION_WEEK_CAP_WEN = 30;
+
+// ---------------------------------------------------------------- Companion growth (F4)
+
+/** Wardrobe items, bought once with Scholar's Heart; purely cosmetic (proposal-v2 §5.4). */
+export const WARDROBE: { id: "scarf" | "lantern" | "straw-hat"; cost: number }[] = [
+  { id: "scarf", cost: 40 },
+  { id: "lantern", cost: 60 },
+  { id: "straw-hat", cost: 80 },
+];
+/** Petting is only a cute counter — never needed for anything. */
+export const AFFECTION_MAX = 9999;

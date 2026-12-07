@@ -576,3 +576,42 @@ describe("Sect Chronicle (F6)", () => {
     expect(ledger.find((l) => l.type === "level:mine")?.amountScaled).toBe(2);
   });
 });
+
+describe("companion growth (F4)", () => {
+  it("buys a wardrobe item once, wears it, takes it off, and friends see it", async () => {
+    const a = await newUser("dresser");
+    const b = await newUser("visitor");
+    await expectCode(a.buyWardrobe(rid(), "scarf"), "insufficient");
+    await expectCode(a.buyWardrobe(rid(), "crown"), "not_found");
+    for (let d = 0; d < 3; d++) {
+      await a.saveDailyRecord({ requestId: rid(), category: "study", mode: "add", amount: 60 });
+      nowMs += 86_400_000;
+    }
+    expect((await a.getState()).balances.wen).toBe(90);
+    await a.buyWardrobe(rid(), "scarf");
+    let s = await a.getState();
+    expect(s.balances.wen).toBe(50);
+    expect(s.wardrobe).toEqual({ owned: ["scarf"], worn: ["scarf"] });
+    await expectCode(a.buyWardrobe(rid(), "scarf"), "already_owned");
+    await expectCode(a.setWorn("lantern", true), "not_found");
+    await a.setWorn("scarf", false);
+    expect((await a.getState()).wardrobe.worn).toEqual([]);
+    await a.setWorn("scarf", true);
+
+    await a.sendFriendRequest(b.currentUserId()!);
+    await b.respondFriendRequest((await b.listFriends()).requests[0].id, true);
+    expect((await b.getPublicSect(a.currentUserId()!)).worn).toEqual(["scarf"]);
+    expect((await a.getChronicle()).some((e) => e.kind === "wardrobe")).toBe(true);
+  });
+
+  it("counts pets, and renames the companion within the name rules", async () => {
+    const a = await newUser("petter");
+    expect((await a.petCompanion()).affection).toBe(1);
+    await a.petCompanion();
+    expect((await a.getState()).affection).toBe(2);
+    await a.renameCompanion("  Little   Cloud ");
+    expect((await a.getState()).companionName).toBe("Little Cloud");
+    await expectCode(a.renameCompanion("   "), "name_invalid");
+    await expectCode(a.renameCompanion("x".repeat(25)), "name_invalid");
+  });
+});

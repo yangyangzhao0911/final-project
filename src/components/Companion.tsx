@@ -3,6 +3,7 @@ import { REALMS, type PetMood } from "../game/rules";
 import type { CompanionId } from "../game/types";
 import { COMPANION, REALM, label } from "../i18n";
 import { Fox } from "./Fox";
+import { WardrobeLayer } from "./WardrobeArt";
 
 /**
  * The player's spirit companion at a given form (1–5, from the realm).
@@ -15,6 +16,7 @@ export function Companion({
   mood = "welcome",
   size = 120,
   plain = false,
+  worn,
 }: {
   kind: CompanionId;
   stage: number;
@@ -22,6 +24,8 @@ export function Companion({
   size?: number;
   /** Static preview: no animation, no mood overlays. */
   plain?: boolean;
+  /** Wardrobe items to draw on the companion (F4): "scarf", "lantern", "straw-hat". */
+  worn?: string[];
 }) {
   const s = Math.min(5, Math.max(1, stage));
   const url = artUrl(`companions/${kind}-${s}`);
@@ -37,17 +41,23 @@ export function Companion({
   const anim = plain ? "" : mood === "celebrate" ? "bounce" : mood === "rest" ? "" : "breathe";
   return (
     <div className={`relative ${anim}`} style={{ width: size, height: size }} role="img" aria-label={name}>
-      <img
-        src={url}
-        alt=""
-        draggable={false}
-        className="h-full w-full object-contain"
-        style={{
-          transform: mood === "reminder" ? "rotate(-5deg)" : undefined,
-          filter: mood === "rest" ? "saturate(0.85) brightness(0.95)" : undefined,
-          transformOrigin: "50% 95%",
-        }}
-      />
+      <div
+        className="relative h-full w-full"
+        style={{ transform: mood === "reminder" ? "rotate(-5deg)" : undefined, transformOrigin: "50% 95%" }}
+      >
+        <img
+          src={url}
+          alt=""
+          draggable={false}
+          className="h-full w-full object-contain"
+          style={{ filter: mood === "rest" ? "saturate(0.85) brightness(0.95)" : undefined }}
+        />
+        {worn && worn.length > 0 && (
+          <svg viewBox="0 0 100 100" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden data-wardrobe>
+            <WardrobeLayer kind={kind} stage={s} worn={worn} />
+          </svg>
+        )}
+      </div>
       {!plain && mood === "rest" && (
         <span className="float absolute right-[8%] top-[4%] font-serif font-bold text-ink-700" style={{ fontSize: Math.max(12, size * 0.14) }}>
           Zz

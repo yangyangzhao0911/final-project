@@ -218,6 +218,7 @@ export const ERRORS: Record<ErrorCode, Bi> = {
   seclusion_active: { zh: "已经在闭关中了", en: "A seclusion session is already running" },
   mission_not_ready: { zh: "任务还没有完成", en: "That mission isn't finished yet" },
   mission_claimed: { zh: "本周已领取过这个任务", en: "Already collected this week" },
+  already_owned: { zh: "已经拥有了", en: "You already have this" },
   unknown: { zh: "出错了，请重试", en: "Something went wrong, please retry" },
 };
 
@@ -391,3 +392,29 @@ export const CHRONICLE = {
   intro: { en: "The story of your sect so far: milestones only, never your health numbers.", zh: "宗门至今的故事：只记里程碑，从不记录健康数据。" } as Bi,
   older: { en: "Show older", zh: "更早" } as Bi,
 };
+
+// ---------------------------------------------------------------- Companion growth (F4)
+
+export const WARDROBE_NAMES: Record<string, Bi> = {
+  scarf: { en: "Red Scarf", zh: "红围巾" },
+  lantern: { en: "Paper Lantern", zh: "纸灯笼" },
+  "straw-hat": { en: "Straw Hat", zh: "斗笠" },
+};
+export const GROWTH = {
+  wardrobe: { en: "Wardrobe", zh: "衣橱" } as Bi,
+  wardrobeIntro: { en: "Dress up your companion with Scholar's Heart. Just for looks; friends see it when they visit.", zh: "用文心为灵宠添置衣饰。只为好看，仙友参观时也能看到。" } as Bi,
+  wear: { en: "Wear", zh: "穿戴" } as Bi,
+  takeOff: { en: "Take off", zh: "取下" } as Bi,
+  buy: { en: "Buy", zh: "购买" } as Bi,
+  affection: { en: "Affection", zh: "亲密度" } as Bi,
+  petHint: { en: "Tap your companion to pet it.", zh: "点一点灵宠，摸摸它。" } as Bi,
+  rename: { en: "Rename", zh: "改名" } as Bi,
+  save: { en: "Save", zh: "保存" } as Bi,
+  cancel: { en: "Cancel", zh: "取消" } as Bi,
+  evolved: { en: "A new form!", zh: "新的形态！" } as Bi,
+};
+export const evolvedLine = (name: string, stage: number, realm: Bi): Bi => ({
+  en: `${name} grew into its ${["", "first", "second", "third", "fourth", "fifth"][stage]} form as you reached ${realm.en}.`,
+  zh: `你修为达到${realm.zh}，${name}成长到了第${["", "一", "二", "三", "四", "五"][stage]}形态。`,
+});
+export const needMore = (n: number): Bi => ({ en: `Need ${n} more`, zh: `还差 ${n}` });

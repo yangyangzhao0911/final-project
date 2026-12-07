@@ -15,6 +15,7 @@ import { Wisps } from "./Wisps";
 import type { Flow } from "../../fx/flows";
 import type { Pt } from "./geometry";
 import { LevelPips } from "./buildings";
+import { WardrobeLayer } from "../WardrobeArt";
 
 export type TimeOfDay = "day" | "dusk" | "night";
 
@@ -54,8 +55,8 @@ export interface WorldMapProps {
   highlight?: PlaceId;
   /** Re-centre the camera on this place whenever it changes. */
   flyTo?: PlaceId;
-  /** The player's companion, drawn beside the Companion Lodge. */
-  companion?: { kind: CompanionId; stage: number };
+  /** The player's companion, drawn beside the Companion Lodge (with any worn wardrobe items). */
+  companion?: { kind: CompanionId; stage: number; worn?: string[] };
   /** Habits whose goal is met today: their places shimmer for the rest of the day. */
   met?: Partial<Record<Category, boolean>>;
   /** Reward wisps to play (habit place → Mine/Array); `onFlowDone` removes each when it lands. */
@@ -328,7 +329,7 @@ export function WorldMap(props: WorldMapProps) {
       />
     ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [props.levels.hall, props.levels.mine, props.levels.array, JSON.stringify(props.decorations), JSON.stringify(props.pending), time, JSON.stringify(props.logged), JSON.stringify(props.upgradable), !!onSelect, select, props.slotMode, highlight, still, props.companion?.kind, props.companion?.stage, JSON.stringify(props.met)],
+    [props.levels.hall, props.levels.mine, props.levels.array, JSON.stringify(props.decorations), JSON.stringify(props.pending), time, JSON.stringify(props.logged), JSON.stringify(props.upgradable), !!onSelect, select, props.slotMode, highlight, still, props.companion?.kind, props.companion?.stage, (props.companion?.worn ?? []).join(","), JSON.stringify(props.met)],
   );
 
   const viewBox = cam && size.w ? (() => {
@@ -560,6 +561,11 @@ const World = memo(function World({
           return (
             <g key="companion" pointerEvents="none" className="breathe" style={{ transformBox: "fill-box" }} data-companion={companion.kind}>
               <SvgArt id={`companions/${companion.kind}-${companion.stage}`} x={companionAt[0]} y={companionAt[1]} width={150} />
+              {companion.worn?.length ? (
+                <g transform={`translate(${companionAt[0] - 75} ${companionAt[1] - 150}) scale(1.5)`}>
+                  <WardrobeLayer kind={companion.kind} stage={companion.stage} worn={companion.worn} />
+                </g>
+              ) : null}
             </g>
           );
         if (it.kind === "companion") return null;

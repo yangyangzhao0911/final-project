@@ -228,6 +228,7 @@ After generating: compare with the reference (overlay at 50% opacity). If a clea
 | **`fox/walk`** | walking to the right in side view, one paw raised mid-step, tail up. |
 | **`fox/peek`** | peeking in from the left edge, only head and front paws visible, curious eyes (used at the edge of scene pages). |
 | **`fox/tail`** | **only the tail**, by itself: one large fluffy orange tail with a cream-white tip, slightly curved, its base at the bottom center (the code places and fans out 1–5 copies behind the body). |
+| | **How the game uses these (F4, built):** they are the **shop icons** on the Wardrobe card (64 px). The items worn *on* the four companions are drawn in code (`src/components/WardrobeArt.tsx`, positioned per form in `companionAnchors.ts`), so a painted icon never has to fit a body. Draw each item alone, centred, transparent. |
 | **`fox/wardrobe-scarf`** | **only** a small knitted cinnabar-red scarf shaped to wrap a small fox's neck, front three-quarter view, no fox. |
 | **`fox/wardrobe-lantern`** | **only** a tiny red paper lantern on a short bamboo stick, held at an angle, warm glow, no fox. |
 | **`fox/wardrobe-straw-hat`** | **only** a small conical woven straw hat (douli) with a red cord, three-quarter view, no fox. |

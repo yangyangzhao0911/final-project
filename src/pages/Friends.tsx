@@ -193,7 +193,7 @@ export function FriendsContent() {
                 decorations={Object.fromEntries(visit.decorations.map((d) => [d.slot, d.itemId]))}
                 focus="island"
                 title={`${visit.username} sect`}
-                companion={{ kind: visit.companion, stage: companionStage(visit.realm) }}
+                companion={{ kind: visit.companion, stage: companionStage(visit.realm), worn: visit.worn }}
               />
             </div>
             {visit.blessingsReceivedToday > 0 && (

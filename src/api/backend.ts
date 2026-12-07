@@ -26,6 +26,7 @@ export type ErrorCode =
   | "seclusion_active"
   | "mission_not_ready"
   | "mission_claimed"
+  | "already_owned"
   | "unknown";
 
 export class GameError extends Error {
@@ -100,6 +101,16 @@ export interface Backend {
   // ---- Sect Chronicle (F6) ----
   /** The sect's milestones, oldest first (read-only; no raw health numbers). */
   getChronicle(): Promise<ChronicleEvent[]>;
+
+  // ---- Companion growth (F4) ----
+  /** Buy a wardrobe item (once) with Scholar's Heart; it is worn straight away. */
+  buyWardrobe(requestId: string, itemId: string): Promise<void>;
+  /** Put an owned item on or take it off. */
+  setWorn(itemId: string, wear: boolean): Promise<void>;
+  /** Pet the companion: +1 affection (a counter just for fun). */
+  petCompanion(): Promise<{ affection: number }>;
+  /** Give the companion a new name (1–24 characters). */
+  renameCompanion(name: string): Promise<void>;
 
   // ---- first run (V3) ----
   /** Name the sect and fox and set first goals (effective today). Only while not yet founded. */

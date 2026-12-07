@@ -4,7 +4,7 @@
  * raw health numbers. Pure: the backend gathers ChronicleInput, the UI renders text.
  */
 import type { Bi } from "../i18n";
-import { BUILDING, DECORATION, REALM, SECT_RANKS, withA, withThe } from "../i18n";
+import { BUILDING, DECORATION, REALM, SECT_RANKS, WARDROBE_NAMES, withA, withThe } from "../i18n";
 import { PLACES, PLACE_BY_ID } from "../components/map/layout";
 import { ACHIEVEMENT_BY_ID } from "./achievements";
 import { MISSION_BY_ID } from "./missions";
@@ -22,7 +22,8 @@ export type ChronicleEvent =
   | { kind: "plant"; date: string; itemId: string }
   | { kind: "friend"; date: string; name: string }
   | { kind: "mission"; date: string; id: string }
-  | { kind: "seclusion"; date: string; count: number };
+  | { kind: "seclusion"; date: string; count: number }
+  | { kind: "wardrobe"; date: string; itemId: string };
 
 export interface ChronicleLedgerRow {
   type: string;
@@ -83,6 +84,7 @@ export function buildChronicle(input: ChronicleInput): ChronicleEvent[] {
     else if (kind === "gift" && arg === "welcome") out.push({ kind: "tutorial", date: r.date });
     else if (kind === "buy") out.push({ kind: "plant", date: r.date, itemId: arg });
     else if (kind === "mission") out.push({ kind: "mission", date: r.date, id: arg });
+    else if (kind === "wardrobe") out.push({ kind: "wardrobe", date: r.date, itemId: arg });
     else if (kind === "seclusion" && arg === "done") seclusionsByDay.set(r.date, (seclusionsByDay.get(r.date) ?? 0) + 1);
   }
   for (const [date, count] of seclusionsByDay) out.push({ kind: "seclusion", date, count });
@@ -118,6 +120,7 @@ export const CHRONICLE_ICON: Record<ChronicleEvent["kind"], string> = {
   friend: "🤝",
   mission: "📜",
   seclusion: "🕯️",
+  wardrobe: "🎀",
 };
 
 /** One line of the chronicle, English and Chinese. */
@@ -164,6 +167,10 @@ export function chronicleText(e: ChronicleEvent, names: { sect: string; companio
     case "mission": {
       const m = MISSION_BY_ID[e.id]?.name ?? { en: e.id, zh: e.id };
       return { en: `Completed the Sect Mission “${m.en}”.`, zh: `完成宗门任务「${m.zh}」。` };
+    }
+    case "wardrobe": {
+      const item = WARDROBE_NAMES[e.itemId] ?? { en: e.itemId, zh: e.itemId };
+      return { en: `${names.companion} got ${withA(item.en)}.`, zh: `${names.companion}得到了${item.zh}。` };
     }
     case "seclusion":
       return e.count === 1

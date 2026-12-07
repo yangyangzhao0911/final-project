@@ -87,7 +87,7 @@ export function TutorialGuide() {
     >
       <div className="flex items-start gap-2">
         <div className="shrink-0">
-          <Companion kind={state.companion} stage={companionStage(state.realm)} mood={step === 5 ? "celebrate" : "welcome"} size={48} />
+          <Companion kind={state.companion} stage={companionStage(state.realm)} mood={step === 5 ? "celebrate" : "welcome"} size={48} worn={state.wardrobe.worn} />
         </div>
         <div className="min-w-0 flex-1 text-sm">
           <div className="flex items-center justify-between gap-2">

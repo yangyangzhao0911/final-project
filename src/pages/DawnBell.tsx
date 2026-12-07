@@ -60,7 +60,7 @@ export function DawnBellPage() {
           <L block className="mt-1 text-sm text-ink-700" t={{ en: term.tipEn, zh: term.tipZh }} />
 
           <div className="mt-4 flex items-center gap-3 rounded-2xl bg-white/80 p-3 text-left">
-            <Companion kind={state.companion} stage={companionStage(state.realm)} mood="welcome" size={72} />
+            <Companion kind={state.companion} stage={companionStage(state.realm)} mood="welcome" size={72} worn={state.wardrobe.worn} />
             <div className="text-sm">
               <div className="font-serif font-bold">{state.companionName}</div>
               <L block t={greeting} zhClassName="text-xs text-ink-700" />

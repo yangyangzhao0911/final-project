@@ -246,7 +246,7 @@ function OverlayBody({ clock, result }: { clock: ReturnType<typeof useSeclusionC
           </div>
           <L block className="mt-1 text-center text-sm text-paper-50/80" t={SECLUSION.quiet} zhClassName="text-paper-50/60" />
           <div className="my-4">
-            <Companion kind={state.companion} stage={companionStage(state.realm)} mood="rest" size={84} />
+            <Companion kind={state.companion} stage={companionStage(state.realm)} mood="rest" size={84} worn={state.wardrobe.worn} />
           </div>
           {!asking ? (
             <div className="flex flex-wrap justify-center gap-2">
@@ -283,7 +283,7 @@ function OverlayBody({ clock, result }: { clock: ReturnType<typeof useSeclusionC
             {result.minutes > 0 && <L block className="mt-1 text-sm" t={seclusionLogged(result.minutes)} zhClassName="text-paper-50/70" />}
             {result.gained && <div className="mt-1 text-2xl font-black">{result.gained}</div>}
             <div className="my-4 flex justify-center">
-              <Companion kind={state.companion} stage={companionStage(state.realm)} mood="celebrate" size={84} />
+              <Companion kind={state.companion} stage={companionStage(state.realm)} mood="celebrate" size={84} worn={state.wardrobe.worn} />
             </div>
             <Button kind="primary" onClick={() => showSeclusion(false)} autoFocus>
               <L t={SECLUSION.back} />
