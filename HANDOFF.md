@@ -94,6 +94,8 @@ src/
     QuickLog.tsx         Quick Log talisman (符) + sheet: all six habits as compact rows, from anywhere
     BuildingPanel.tsx    claim / upgrade one building (Mine and Array pages, Sect Hall); claimFx()
     UpgradeReveal.tsx    upgrade moment: old sprite → scaffold + dust → light burst → new level, rank, unlocks
+    BuildingPath.tsx     Lv1–4 sprites of a building in a row (like EvolutionPath); clickable in cheat mode
+    CheatMode.tsx        ⚡ Cheat button (upper right, under the resources) + sheet: max out / reset / set levels
     Seclusion.tsx        Seclusion Timer (F1): card at the Scripture Pavilion, candle view, chip, auto-finish watcher
     Achievements.tsx     Book of Fate (F2): FateContent (Treasure Pavilion), SealBadge, titleName(), new-seal toasts
     SealJournal.tsx      weekly seal (印章) journal
@@ -249,6 +251,13 @@ Save source PNGs in `art-src/`, run `npm run art:optimize`, and tick the art-gui
 | F8 | **Friend visits** by flying boat + paper-crane blessing [§5.8] | M | |
 | F9 | **E2E tests** with Playwright (`npm run e2e`): founding → tutorial loop → garden → friends | M | |
 
+### Owner requests
+
+| ID | Task | Size | Owner |
+|---|---|---|---|
+| R1 | **Cheat mode (complete)**: ⚡ Cheat (作弊) button in the upper right under the resources, on every screen → sheet with "Max out every building", "Reset all to Lv.1" and each building's level path to tap any level; free, uses `backend.demo.setBuildingLevels` (validated by `validLevels`, auto-adjusted by `cheatLevels` so Mine/Array ≤ Hall + 1), logged as `cheat:<building>` in the ledger; level-based seals count | S | claude |
+| R2 | **Building level preview (complete)**: a *Level Path (升级之路)* card on the Sect Hall, Mine and Qi Array pages shows all four sprites like the companion's evolution path — reached levels in colour, the current one ringed, later ones grey and locked, with the rank (Hall) or reward bonus (Mine/Array) under each | S | claude |
+
 ### P4 polish (either agent)
 PWA install · sound pack · text-size and contrast options · photo mode at the Summit Pagoda · language-order toggle · cross-device friend “visiting cards” (名帖: a code with only the public sect + weekly points) · Lighthouse mobile performance ≥ 85.
 
@@ -277,6 +286,8 @@ Ideas must respect C1–C5.
 ## 11. Status log
 
 Newest first. Format: `YYYY-MM-DD · agent · summary · next`.
+
+- **2026-12-07 · claude** · Owner requests **R1 Cheat mode** and **R2 Building level preview** (task board → Owner requests). ⚡ Cheat (作弊) sits under the resources in the upper right on every screen; its sheet maxes out or resets all buildings, or sets any level from each building's level path (`BuildingPath`), keeping Mine/Array ≤ Hall + 1 (`cheatLevels`, `validLevels` in rules.ts; `demo.setBuildingLevels` in the backend, logged as `cheat:*`). The Sect Hall, Mine and Array pages now show a *Level Path* card like the companion's evolution path. 94 tests; Playwright at 1280/390/360 px: set single levels, max all (clouds part, Immortal Sect seal), reset, no overflow. **Next:** Claude F3 Sect Missions; Codex A7 batch 1 (icons, seals, garden plants).
 
 - **2026-12-07 · claude** · Reviewed and merged Codex's **PR #5** (A4 places), **PR #6** (A6, all 16 scene backgrounds) and **PR #7** (Quick Log talisman), resolving the HANDOFF conflicts (every entry kept). Scenes checked at 390 × 844, 375 × 667 and 1280 × 800 in both the default view and View scene: every subject sits in the crop-guide box above the plaque on phones, desktop shows the full top band, and the paintings are finished under the panel; Summit keeps the map backdrop; the talisman opens Quick Log by click and keyboard; all 78 gallery images load. Art budget now 8.6 MB of 12 MB with A5 + A7 (56 images) still to come — keep those small. **Fixed (my code, reported by Codex):** at ≤ 390 px the Mine, Qi Array and Companion Lodge panels overflowed — the long "Nothing yet — go log practice" claim label couldn't wrap (`Button` is nowrap) and the five-form evolution row was wider than a phone. The claim button now wraps, place-page grids let items shrink (`[&>*]:min-w-0`), and `EvolutionPath` uses equal columns with wrapping labels (smaller sprites ≤ 430 px). A bounds check (every element inside the panel, not just page scroll) passes on all 17 pages at 360/375/390 px, Hall Lv1 and Lv4. **Also fixed:** during tutorial step 2 the talisman lost its fixed position (`.tutorial-target` sets `position: relative`); the ring is now on an inner element. 91 tests. **Next:** Codex the rest of A7 (decorations, icons, Book of Fate seals) and/or A5 companion poses; Claude F3 Sect Missions or F6 Sect Chronicle.
 

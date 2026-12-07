@@ -106,6 +106,8 @@ export interface Backend {
   demo?: {
     advanceDays(days: number): Promise<void>;
     createDemoFriend(): Promise<string>;
+    /** Cheat mode: set building levels directly (no cost). Must satisfy validLevels(). */
+    setBuildingLevels(levels: Record<BuildingType, number>): Promise<void>;
   };
 }
 

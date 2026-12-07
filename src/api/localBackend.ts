@@ -33,6 +33,7 @@ import {
   upgradeCost,
   REALMS,
   sealTier,
+  validLevels,
   SECLUSION_MIN_LOG,
   isSeclusionLength,
   seclusionMinutes,
@@ -853,6 +854,19 @@ export class LocalBackend implements Backend {
   // ---------- demo helpers ----------
 
   demo = {
+    /** Cheat mode for demos: set building levels directly, free. Logged in the ledger as "cheat:<building>". */
+    setBuildingLevels: async (levels: Record<BuildingType, number>): Promise<void> => {
+      if (!levels || !validLevels(levels)) throw new GameError("invalid_input");
+      await this.mutate(null, (db, user) => {
+        for (const b of ["hall", "mine", "array"] as const) {
+          if (user.buildings[b].level !== levels[b]) {
+            user.buildings[b].level = levels[b];
+            this.ledger(db, user, "cheat:" + b, "level", levels[b], "cheat");
+          }
+        }
+      });
+    },
+
     /** Moves the simulated clock (for the whole browser) so graders can test "next day" rules. */
     advanceDays: async (days: number): Promise<void> => {
       await this.locked(() => {

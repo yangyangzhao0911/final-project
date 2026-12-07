@@ -482,3 +482,24 @@ describe("Book of Fate (F2)", () => {
     expect(s.seclusion).toBeNull();
   });
 });
+
+describe("cheat mode (demo)", () => {
+  it("sets levels for free, logs it, and counts level-based seals", async () => {
+    const a = await newUser("cheater");
+    const before = (await a.getState()).balances;
+    await a.demo!.setBuildingLevels({ hall: 4, mine: 4, array: 4 });
+    const s = await a.getState();
+    expect([s.buildings.hall.level, s.buildings.mine.level, s.buildings.array.level]).toEqual([4, 4, 4]);
+    expect(s.balances).toEqual(before); // free
+    expect(s.achievements.find((x) => x.id === "immortal-sect")?.earnedOn).not.toBeNull();
+    const ledger = ((await a.exportMyData()) as { ledger: { type: string }[] }).ledger.map((l) => l.type);
+    expect(ledger).toEqual(expect.arrayContaining(["cheat:hall", "cheat:mine", "cheat:array"]));
+  });
+
+  it("rejects levels the normal rules could never reach", async () => {
+    const a = await newUser("rulebound");
+    await expectCode(a.demo!.setBuildingLevels({ hall: 1, mine: 4, array: 1 }), "invalid_input");
+    await expectCode(a.demo!.setBuildingLevels({ hall: 5, mine: 1, array: 1 }), "invalid_input");
+    expect((await a.getState()).buildings.hall.level).toBe(1);
+  });
+});

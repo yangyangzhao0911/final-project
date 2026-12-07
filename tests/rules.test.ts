@@ -117,3 +117,17 @@ describe("Seclusion Timer minutes", () => {
     expect([0, 40, "25", null].some(isSeclusionLength)).toBe(false);
   });
 });
+
+describe("cheat mode levels", () => {
+  it("keeps the Mine and Array at most one level above the Sect Hall", async () => {
+    const { cheatLevels, validLevels } = await import("../src/game/rules");
+    const start = { hall: 1, mine: 1, array: 1 };
+    expect(cheatLevels(start, "mine", 4)).toEqual({ hall: 3, mine: 4, array: 1 }); // the hall rises with it
+    expect(cheatLevels({ hall: 4, mine: 4, array: 4 }, "hall", 1)).toEqual({ hall: 1, mine: 2, array: 2 }); // lowering the hall lowers them
+    expect(cheatLevels(start, "hall", 9)).toEqual({ hall: 4, mine: 1, array: 1 }); // clamped to the max
+    expect(cheatLevels(start, "array", 0)).toEqual({ hall: 1, mine: 1, array: 1 });
+    for (const b of ["hall", "mine", "array"] as const) for (let n = 1; n <= 4; n++) expect(validLevels(cheatLevels(start, b, n))).toBe(true);
+    expect(validLevels({ hall: 1, mine: 3, array: 1 })).toBe(false);
+    expect(validLevels({ hall: 1.5, mine: 1, array: 1 })).toBe(false);
+  });
+});

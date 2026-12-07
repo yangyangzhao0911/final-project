@@ -7,6 +7,7 @@ import { SettingsSheet } from "./SettingsSheet";
 import { TutorialGuide } from "./TutorialGuide";
 import { SeclusionChip, SeclusionOverlay, SeclusionWatcher } from "./Seclusion";
 import { AchievementWatcher } from "./Achievements";
+import { CheatMode } from "./CheatMode";
 
 /**
  * The game shell (V5): no website header or tab bar. The map and every place page
@@ -29,6 +30,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <AchievementWatcher />
       <SeclusionChip />
       <SeclusionOverlay />
+      <CheatMode />
     </div>
   );
 }

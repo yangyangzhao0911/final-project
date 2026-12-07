@@ -230,3 +230,26 @@ export function seclusionMinutes(elapsedMs: number, planned: number): { minutes:
 export function sealTier(total: number): number {
   return total >= 60 ? 3 : total >= 30 ? 2 : total > 0 ? 1 : 0;
 }
+
+// ---------------------------------------------------------------- Cheat mode (demo)
+
+/**
+ * Cheat mode: set one building to `level` (1–MAX_LEVEL) and adjust the others so
+ * the usual rule still holds — the Mine and Array are at most one level above the
+ * Sect Hall. Raising the Mine raises the Hall if needed; lowering the Hall lowers them.
+ */
+export function cheatLevels(levels: Record<BuildingType, number>, building: BuildingType, level: number): Record<BuildingType, number> {
+  const l = Math.max(1, Math.min(MAX_LEVEL, Math.round(level)));
+  const out = { ...levels, [building]: l };
+  if (building === "hall") {
+    out.mine = Math.min(out.mine, l + 1);
+    out.array = Math.min(out.array, l + 1);
+  } else out.hall = Math.max(out.hall, l - 1);
+  return out;
+}
+
+/** Levels the normal rules could reach (used to validate cheat-mode input). */
+export function validLevels(l: Record<BuildingType, number>): boolean {
+  const ok = (n: number) => Number.isInteger(n) && n >= 1 && n <= MAX_LEVEL;
+  return ok(l.hall) && ok(l.mine) && ok(l.array) && l.mine <= l.hall + 1 && l.array <= l.hall + 1;
+}

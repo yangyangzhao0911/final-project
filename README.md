@@ -58,10 +58,11 @@ The built `dist/` folder is plain static files that work from any static host (i
 3. Log habits: tap the **Training Grounds (修炼场)** for all six, a habit's own place (e.g. the **Jade Spring Well (玉泉井)** for water), or the **Quick Log talisman (符)** in the bottom-right corner from anywhere. At the **Scripture Pavilion (藏经阁)** you can start a **Seclusion Timer (闭关修炼)**: study for 15, 25 or 50 minutes by candlelight and the time is logged for you.
 4. Rewards from exercise and water wait at the **Spirit Stone Mine**; meals, sleep and outdoors at the **Qi Gathering Array**. Open one → **Claim** → **Upgrade**. The **Sect Hall** shows your sect's rank, every building and which clouded areas it unlocks. At Hall Lv.2 the clouds part over the **Treasure Pavilion (珍宝阁)**: its **Book of Fate (仙缘录)** collects 16 seals for things you keep doing, and you can show one as your title to friends.
 5. Open the **Spirit Garden (灵植园)**, buy Green Bamboo (20 📜), then tap a numbered spot on the map to place it.
-6. Tap your sect name (top left on the map) for settings: turn on **Sound & vibration (声音与振动)** if you like (off by default; sounds are made in the browser), or use the **Demo tools**:
+6. **Cheat mode:** tap **⚡ Cheat (作弊)** in the upper right to max out every building at once, or set any building's level from its level path — handy for demos. The Sect Hall, Mine and Array pages show each building's *Level Path* with all four looks.
+7. Tap your sect name (top left on the map) for settings: turn on **Sound & vibration (声音与振动)** if you like (off by default; sounds are made in the browser), or use the **Demo tools**:
    - **Sample friend** adds a bot friend so the leaderboard has someone on it.
    - **Next day** moves the simulated clock forward, so you can test “goals start tomorrow” and daily limits.
-7. For two real accounts: sign out, sign up as `bob`, search for `alice` at the **Sky Ferry Pier (仙舟渡)** and send a request; sign back in as alice and accept it. The weekly ranking is on the **Heaven Ranking Stele (天榜碑)**.
+8. For two real accounts: sign out, sign up as `bob`, search for `alice` at the **Sky Ferry Pier (仙舟渡)** and send a request; sign back in as alice and accept it. The weekly ranking is on the **Heaven Ranking Stele (天榜碑)**.
 
 ## Publishing (GitHub Pages)
 

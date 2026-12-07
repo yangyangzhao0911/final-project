@@ -7,13 +7,14 @@ import { Link } from "react-router-dom";
 import { newRequestId } from "../api/backend";
 import { BuildingPanel, claimFx } from "../components/BuildingPanel";
 import { titleName } from "../components/Achievements";
+import { BuildingPath } from "../components/BuildingPath";
 import { snapshot } from "../fx/flight";
 import { RealmProgress, SettingsSheet } from "../components/SettingsSheet";
 import { PLACES, PLACE_BY_ID, type PlaceId } from "../components/map/layout";
 import { SCENES, habitPlace, placePath, unlockLevel } from "../components/map/places";
 import { Button, Card, L, RESOURCE_ICON, SectionTitle } from "../components/ui";
 import { CATEGORIES, CATEGORY_RULES, MAX_LEVEL, SCALE } from "../game/rules";
-import { BUILDING, CATEGORY, COMPANION, LOCKED_PLACE, RESOURCE, SECT_RANKS } from "../i18n";
+import { BUILDING, CATEGORY, COMPANION, LEVEL_PATH, LOCKED_PLACE, RESOURCE, SECT_RANKS } from "../i18n";
 import { useGameState } from "../state/GameContext";
 
 /** Sect Hall: who you are, your sect's rank, every building, and what the hall unlocks. */
@@ -83,6 +84,7 @@ export function SectHallContent() {
         <Card>
           <BuildingPanel building="hall" heading />
         </Card>
+        <LevelPathCard building="hall" />
         <Card>
           <SectionTitle t={{ en: "Storehouses", zh: "库房" }} />
           <div className="grid gap-2">
@@ -135,10 +137,13 @@ export function BuildingContent({ building }: { building: "mine" | "array" }) {
   const feeds = CATEGORIES.filter((c) => CATEGORY_RULES[c].destination === building);
   return (
     <div className="grid gap-4 md:grid-cols-[1.2fr_1fr] [&>*]:min-w-0">
-      <Card>
-        <BuildingPanel building={building} />
-      </Card>
-      <Card>
+      <div className="grid content-start gap-4">
+        <Card>
+          <BuildingPanel building={building} />
+        </Card>
+        <LevelPathCard building={building} />
+      </div>
+      <Card className="self-start">
         <SectionTitle t={{ en: "What Fills It", zh: "灵源" }} />
         <ul className="grid gap-2">
           {feeds.map((c) => {
@@ -198,6 +203,17 @@ export function LockedContent({ id }: { id: PlaceId }) {
       <Link to={placePath("hall")} className="mt-3 inline-block text-sm font-semibold text-jade-700 underline">
         <L t={{ en: "Visit the Sect Hall", zh: "前往宗门大殿" }} /> →
       </Link>
+    </Card>
+  );
+}
+
+/** Every level of a building, like the companion's evolution path (owner request). */
+function LevelPathCard({ building }: { building: "hall" | "mine" | "array" }) {
+  const { state } = useGameState();
+  return (
+    <Card>
+      <SectionTitle t={LEVEL_PATH} />
+      <BuildingPath building={building} level={state.buildings[building].level} />
     </Card>
   );
 }
