@@ -229,6 +229,11 @@ export function errorText(e: unknown): Bi {
 /** Label order for the whole app (see components/L.tsx). A future setting may flip it. */
 export const LABEL_ORDER = "en-first" as const;
 
+/** "a Rising Sect" / "an Immortal Sect". */
+export const withA = (s: string) => (/^[aeiou]/i.test(s) ? "an " : "a ") + s;
+/** "the Treasure Pavilion" but just "Lotus Lake" (a lake's name takes no article). */
+export const withThe = (s: string) => (/ Lake$/.test(s) ? s : "the " + s);
+
 /** Plain-text label: "English (中文)". Use <L> in JSX for styled output. */
 export function label(b: Bi): string {
   return b.zh ? `${b.en} (${b.zh})` : b.en;
@@ -301,7 +306,7 @@ export const ALL_DONE: Bi = { en: "Today complete", zh: "圆满" };
 export const revealBonus = (pct: number): Bi => ({ en: `+${pct}% on future rewards`, zh: `之后的奖励 +${pct}%` });
 export const revealRank = (rank: Bi): Bi => ({ en: `New sect rank: ${rank.en}`, zh: `宗门新名号：${rank.zh}` });
 export const revealCap = (level: number): Bi => ({ en: `The Mine and Array can now reach Lv.${level}.`, zh: `灵石矿与聚灵阵最高可到 ${level} 级。` });
-export const revealUnlock = (place: Bi): Bi => ({ en: `The clouds part over the ${place.en}!`, zh: `${place.zh}上空云开雾散！` });
+export const revealUnlock = (place: Bi): Bi => ({ en: `The clouds part over ${withThe(place.en)}!`, zh: `${place.zh}上空云开雾散！` });
 
 // ---------------------------------------------------------------- Seclusion Timer (F1)
 
@@ -377,4 +382,12 @@ export const MISSIONS = {
   festivalsSoon: { en: "Festivals are coming soon.", zh: "节庆即将开放。" } as Bi,
 };
 export const missionWeek = (earned: number, cap: number): Bi => ({ en: `This week: ${earned}/${cap} Scholar's Heart`, zh: `本周：${earned}/${cap} 文心` });
-export const missionDone = (name: Bi, where: Bi): Bi => ({ en: `Mission complete: ${name.en}! Collect +10 at the ${where.en}.`, zh: `任务完成：${name.zh}！去${where.zh}领取 10 文心。` });
+export const missionDone = (name: Bi, where: Bi): Bi => ({ en: `Mission complete: ${name.en}! Collect +10 at ${withThe(where.en)}.`, zh: `任务完成：${name.zh}！去${where.zh}领取 10 文心。` });
+
+// ---------------------------------------------------------------- Sect Chronicle (F6)
+
+export const CHRONICLE = {
+  title: { en: "Sect Chronicle", zh: "宗门志" } as Bi,
+  intro: { en: "The story of your sect so far: milestones only, never your health numbers.", zh: "宗门至今的故事：只记里程碑，从不记录健康数据。" } as Bi,
+  older: { en: "Show older", zh: "更早" } as Bi,
+};

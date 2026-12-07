@@ -43,6 +43,7 @@ import {
 import { LEADERBOARD_TZ, addDays, daysBetween, localDate, weekDates, weekStart } from "../game/time";
 import { ACHIEVEMENTS, achievementProgress, earnedNow, type AchievementFacts } from "../game/achievements";
 import { MISSION_BY_ID, missionProgress, missionsForWeek, type MissionFacts } from "../game/missions";
+import { buildChronicle, type ChronicleEvent } from "../game/chronicle";
 import type {
   Balances,
   BuildingState,
@@ -125,6 +126,8 @@ interface FriendRequestRow {
   receiverId: string;
   status: "pending" | "accepted" | "rejected";
   createdAt: number;
+  /** When the request was answered (missing on saves from before the chronicle). */
+  respondedAt?: number;
 }
 
 interface DB {
@@ -321,6 +324,30 @@ export class LocalBackend implements Backend {
       target: a.target,
       earnedOn: saved[a.id] ?? (progress[a.id] >= a.target ? today : null),
     }));
+  }
+
+  // ---------- Sect Chronicle (F6) ----------
+
+  async getChronicle(): Promise<ChronicleEvent[]> {
+    const db = this.load();
+    const user = this.requireUser(db);
+    const day = (at: number) => localDate(at, user.timezone);
+    const records = db.records[user.id] ?? {};
+    return buildChronicle({
+      createdDate: day(user.createdAt),
+      ledger: db.ledger
+        .filter((l) => l.userId === user.id)
+        .sort((a, b) => a.at - b.at)
+        .map((l) => ({ type: l.type, date: day(l.at), amount: l.amountScaled, requestId: l.requestId })),
+      scores: db.scores[user.id] ?? {},
+      loggedDays: Object.keys(records).filter((d) => Object.values(records[d]).some((r) => (r?.value ?? 0) > 0)),
+      achievements: { ...(user.achievements ?? {}) },
+      friends: db.friendRequests
+        .filter((r) => r.status === "accepted" && (r.senderId === user.id || r.receiverId === user.id))
+        .map((r) => ({ other: db.users[r.senderId === user.id ? r.receiverId : r.senderId], at: r.respondedAt ?? r.createdAt }))
+        .filter((f) => f.other)
+        .map((f) => ({ name: f.other.username, date: day(f.at) })),
+    });
   }
 
   // ---------- Sect Missions (F3) ----------
@@ -673,6 +700,7 @@ export class LocalBackend implements Backend {
       user.buildings[building].level += 1;
       if (cost.stone) this.ledger(db, user, "upgrade:" + building, "stone", -cost.stone * SCALE, requestId);
       if (cost.qi) this.ledger(db, user, "upgrade:" + building, "qi", -cost.qi * SCALE, requestId);
+      this.ledger(db, user, "level:" + building, "level", user.buildings[building].level, requestId); // for the chronicle
       return { level: user.buildings[building].level };
     });
   }
@@ -794,6 +822,7 @@ export class LocalBackend implements Backend {
       const req = db.friendRequests.find((r) => r.id === requestId && r.receiverId === me.id && r.status === "pending");
       if (!req) throw new GameError("not_found");
       req.status = accept ? "accepted" : "rejected";
+      req.respondedAt = this.now(db);
     });
   }
 

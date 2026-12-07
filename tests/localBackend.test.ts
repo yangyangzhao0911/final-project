@@ -558,3 +558,21 @@ describe("Sect Missions (F3)", () => {
     expect(fresh.items.every((i) => !i.claimed && i.progress === 0)).toBe(true);
   });
 });
+
+describe("Sect Chronicle (F6)", () => {
+  it("records founding, first log, upgrades with their level, seals and friends", async () => {
+    const a = await newUser("historian");
+    const b = await newUser("pal");
+    await a.saveDailyRecord({ requestId: rid(), category: "water", mode: "add", amount: 2000 });
+    await a.claimBuildingRewards(rid(), "mine");
+    await a.upgradeBuilding(rid(), "mine");
+    await b.sendFriendRequest(a.currentUserId()!);
+    const req = (await a.listFriends()).requests[0];
+    await a.respondFriendRequest(req.id, true);
+    const kinds = (await a.getChronicle()).map((e) => e.kind + ("level" in e ? e.level : "") + ("name" in e ? e.name : ""));
+    expect(kinds[0]).toBe("founded");
+    expect(kinds).toEqual(expect.arrayContaining(["firstLog", "level2", "seal", "friendpal"]));
+    const ledger = ((await a.exportMyData()) as { ledger: { type: string; amountScaled: number }[] }).ledger;
+    expect(ledger.find((l) => l.type === "level:mine")?.amountScaled).toBe(2);
+  });
+});

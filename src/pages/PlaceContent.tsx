@@ -9,13 +9,14 @@ import { BuildingPanel, claimFx } from "../components/BuildingPanel";
 import { titleName } from "../components/Achievements";
 import { BuildingPath } from "../components/BuildingPath";
 import { MissionBoard } from "../components/Missions";
+import { ChronicleCard } from "../components/Chronicle";
 import { snapshot } from "../fx/flight";
 import { RealmProgress, SettingsSheet } from "../components/SettingsSheet";
 import { PLACES, PLACE_BY_ID, type PlaceId } from "../components/map/layout";
 import { SCENES, habitPlace, placePath, unlockLevel } from "../components/map/places";
 import { Button, Card, L, RESOURCE_ICON, SectionTitle } from "../components/ui";
 import { CATEGORIES, CATEGORY_RULES, MAX_LEVEL, SCALE } from "../game/rules";
-import { BUILDING, CATEGORY, COMPANION, LEVEL_PATH, LOCKED_PLACE, MISSIONS, RESOURCE, SECT_RANKS } from "../i18n";
+import { BUILDING, CATEGORY, COMPANION, LEVEL_PATH, LOCKED_PLACE, MISSIONS, RESOURCE, SECT_RANKS, withA } from "../i18n";
 import { useGameState } from "../state/GameContext";
 
 /** Sect Hall: who you are, your sect's rank, every building, and what the hall unlocks. */
@@ -75,7 +76,7 @@ export function SectHallContent() {
             <L
               block
               className="mt-2 text-xs text-ink-700"
-              t={{ en: `At Hall Lv.${hall + 1} your sect becomes a ${nextRank.en}.`, zh: `大殿升至 ${hall + 1} 级，宗门将成为「${nextRank.zh}」。` }}
+              t={{ en: `At Hall Lv.${hall + 1} your sect becomes ${withA(nextRank.en)}.`, zh: `大殿升至 ${hall + 1} 级，宗门将成为「${nextRank.zh}」。` }}
             />
           )}
         </Card>
@@ -95,6 +96,7 @@ export function SectHallContent() {
           </div>
         </Card>
       </div>
+      <ChronicleCard />
       <SettingsSheet open={settings} onClose={() => setSettings(false)} />
     </div>
   );

@@ -68,6 +68,7 @@ src/
     solarTerms.ts        24 solar terms (节气) table, seasonFor()
     achievements.ts      Book of Fate: the 16 seals (pure defs) + progress from AchievementFacts
     missions.ts          Sect Missions: pool of 10, missionsForWeek() picks 3 per player per week, progress from MissionFacts
+    chronicle.ts         Sect Chronicle: buildChronicle() turns ledger/scores/seals/friends into dated milestones + chronicleText()
   state/GameContext.tsx  React context: state snapshot, refresh(), run() wrapper, toasts
   state/useSaveRecord.ts save a habit + reward toast + markRecorded (Training Grounds, habit places, Quick Log) + reward fx
   fx/                    game feel (V6), all decorative and reduced-motion aware:
@@ -100,6 +101,7 @@ src/
     Seclusion.tsx        Seclusion Timer (F1): card at the Scripture Pavilion, candle view, chip, auto-finish watcher
     Achievements.tsx     Book of Fate (F2): FateContent (Treasure Pavilion), SealBadge, titleName(), new-seal toasts
     Missions.tsx         Sect Missions (F3): MissionBoard (Lotus Lake; Sect Hall before Hall Lv3), MissionWatcher toasts
+    Chronicle.tsx        Sect Chronicle (F6): timeline card in the Sect Hall, newest day first
     SealJournal.tsx      weekly seal (印章) journal
     SettingsSheet.tsx    profile, realm, demo tools, export, delete account, sign out
     TutorialGuide.tsx    first-loop guide (steps 1–5), tutorialPlace() for map highlights
@@ -131,6 +133,7 @@ tests/
   fx.test.ts             icon counts, wisp queue, habitDone, seasons, wisp arcs, sound off by default
   achievements.test.ts   16 seals with catalog art keys, progress caps, thresholds
   missions.test.ts       weekly pick (3 distinct, stable, rotating through the pool), progress caps, reward cap
+  chronicle.test.ts      level inference (old + new saves, cheat), clouds once, realms, seclusion grouping, articles, no health numbers
 ```
 
 ### Data flow
@@ -249,7 +252,7 @@ Save source PNGs in `art-src/`, run `npm run art:optimize`, and tick the art-gui
 | F3 | **Sect Missions (宗门任务) (complete)**: 3 missions a week per player from a pool of 10 (days/actions only, C5), +10 Scholar's Heart each via `claimMission`, capped at 30 a week; board at Lotus Lake (Sect Hall before Hall Lv3); a toast when one is done; unfinished missions just end on Sunday [§5.3] | M | claude |
 | F4 | **Fox growth**: name, tail ceremony, wardrobe (40/60/80 Scholar's Heart), petting [§5.4] | M | |
 | F5 | **Festivals** with a date table and one free gift decoration per year each [§5.5] | M | |
-| F6 | **Sect Chronicle (宗门志)** from the ledger [§5.6] | S | |
+| F6 | **Sect Chronicle (宗门志) (complete)** in the Sect Hall: founding, first log, tutorial, building levels (cheat marked), clouds parting, realms + companion forms, seals, plants, friends, missions, Seclusion sessions; milestones only. Upgrades now log `level:<b>`; old saves are inferred from `upgrade:<b>`; accepted friendships store `respondedAt` [§5.6] | S | claude |
 | F7 | **Backup import** (pairs with Export) [§5.7] | M | |
 | F8 | **Friend visits** by flying boat + paper-crane blessing [§5.8] | M | |
 | F9 | **E2E tests** with Playwright (`npm run e2e`): founding → tutorial loop → garden → friends | M | |
@@ -289,6 +292,8 @@ Ideas must respect C1–C5.
 ## 11. Status log
 
 Newest first. Format: `YYYY-MM-DD · agent · summary · next`.
+
+- **2026-12-07 · claude** · **F6 complete: Sect Chronicle (宗门志).** A timeline card at the bottom of the Sect Hall (newest day first, "Show older") tells the sect's story from data the game already keeps: founded, first day of practice, tutorial gift, every building level (cheat-mode changes marked), the clouds parting over each place, realms reached with the companion's new form, seals, plants, friends, missions and Seclusion sessions — milestones only, never health numbers. `buildChronicle()` / `chronicleText()` in `src/game/chronicle.ts` (pure, tested); backend `getChronicle()` (read-only). Upgrades now also write a `level:<building>` ledger row; older saves are reconstructed by counting `upgrade:` rows (one per request). Accepting a friend stores `respondedAt` (optional). Also fixed English articles everywhere ("an Immortal Sect", "over Lotus Lake") via `withA()` / `withThe()` in i18n. Note: the ledger keeps the last 3,000 rows across all accounts in this browser, so very old milestones can drop out of the chronicle. 106 tests; Playwright desktop + phone. **Next:** Claude F9 E2E tests (`npm run e2e`); Codex A7 batch 1.
 
 - **2026-12-07 · claude** · **F3 complete: Sect Missions (宗门任务).** Each player gets three missions a week, picked deterministically from a pool of 10 (`missionsForWeek(userId, weekStart)` in `src/game/missions.ts`): study on 3 days, outdoors on 2, water on 4, exercise on 3, sleep on 4, meals on 5, one complete day, buy a plant, finish a Seclusion session, collect rewards twice — days and actions only (C5). The backend counts this week's facts from records and the dated ledger (finished Seclusion sessions now write `seclusion:done`), and `claimMission` pays +10 Scholar's Heart (`MISSION_REWARD_WEN`, cap `MISSION_WEEK_CAP_WEN` = 30), stored per week in `user.missionClaims` (optional, last 8 weeks). The board lives at Lotus Lake, and in the Sect Hall until Lotus Lake's clouds part (Hall Lv3); a toast says when a mission is done and where to collect it. New errors `mission_not_ready`, `mission_claimed`. 100 tests; Playwright desktop + phone (seeded week, in-app completion toast, collect, 30/30 cap, board moves to the lake, no overflow). **Next:** Claude F6 Sect Chronicle or F9 E2E tests; Codex A7 batch 1.
 

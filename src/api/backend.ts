@@ -1,5 +1,7 @@
 import type { BuildingType, Category, CompanionId, FriendRequestView, FriendView, GameState, Goals, LeaderboardRow, PlacedDecoration, PublicSect, RecordResult, SeclusionResult } from "../game/types";
 
+import type { ChronicleEvent } from "../game/chronicle";
+
 export type ErrorCode =
   | "not_signed_in"
   | "username_invalid"
@@ -94,6 +96,10 @@ export interface Backend {
   // ---- Sect Missions (F3) ----
   /** Collect a finished mission's reward (+MISSION_REWARD_WEN, at most MISSION_WEEK_CAP_WEN a week). */
   claimMission(requestId: string, missionId: string): Promise<{ wen: number }>;
+
+  // ---- Sect Chronicle (F6) ----
+  /** The sect's milestones, oldest first (read-only; no raw health numbers). */
+  getChronicle(): Promise<ChronicleEvent[]>;
 
   // ---- first run (V3) ----
   /** Name the sect and fox and set first goals (effective today). Only while not yet founded. */
