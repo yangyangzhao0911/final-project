@@ -361,17 +361,17 @@ Order: **references first**, then screens and map, then buildings (they are the 
 - [x] `scenes/sky-pier` · [x] `scenes/ranking-stele` · [x] `scenes/treasure-pavilion` · [x] `scenes/lotus-lake`
 
 **Decorations**
-- [ ] `decorations/bamboo` · [ ] `decorations/peach` · [ ] `decorations/peony` · [ ] `decorations/spring`
+- [x] `decorations/bamboo` · [x] `decorations/peach` · [x] `decorations/peony` · [x] `decorations/spring`
 - [ ] `decorations/plum` · [ ] `decorations/maple` · [ ] `decorations/lotus`
 - [ ] `decorations/lantern-pair` · [ ] `decorations/willow` · [ ] `decorations/dragon-boat` · [ ] `decorations/moon-stand` · [ ] `decorations/snow-plum`
 
 **UI and icons**
 - [ ] `ui/panel-scroll` · [ ] `ui/frame-jade` · [ ] `ui/button-lacquer` · [ ] `ui/plaque`
 - [x] `ui/talisman-quicklog` · [ ] `ui/seal-stamp` · [ ] `ui/badge-cloud`
-- [ ] `icons/stone` · [ ] `icons/qi` · [ ] `icons/wen`
-- [ ] `icons/diet` · [ ] `icons/exercise` · [ ] `icons/outdoor` · [ ] `icons/sleep` · [ ] `icons/water` · [ ] `icons/study`
+- [x] `icons/stone` · [x] `icons/qi` · [x] `icons/wen`
+- [x] `icons/diet` · [x] `icons/exercise` · [x] `icons/outdoor` · [x] `icons/sleep` · [x] `icons/water` · [x] `icons/study`
 - [ ] `icons/app`
 
 **Achievements**
-- [ ] `first-step` · [ ] `stone-gatherer` · [ ] `builder` · [ ] `full-day` · [ ] `seven-seals` · [ ] `bookworm` · [ ] `sunseeker` · [ ] `well-rested`
-- [ ] `hydrated` · [ ] `gardener` · [ ] `collector` · [ ] `kind-heart` · [ ] `fellow-travelers` · [ ] `golden-core` · [ ] `immortal-sect` · [ ] `deep-focus`
+- [x] `first-step` · [x] `stone-gatherer` · [x] `builder` · [x] `full-day` · [x] `seven-seals` · [x] `bookworm` · [x] `sunseeker` · [x] `well-rested`
+- [x] `hydrated` · [x] `gardener` · [x] `collector` · [x] `kind-heart` · [x] `fellow-travelers` · [x] `golden-core` · [x] `immortal-sect` · [x] `deep-focus`
