@@ -330,10 +330,10 @@ Order: **references first**, then screens and map, then buildings (they are the 
 - [x] `buildings/construction-overlay`
 
 **Places**
-- [ ] `places/training-grounds` · [ ] `places/kitchen` · [ ] `places/jade-well` · [ ] `places/martial-plaza`
-- [ ] `places/cloud-terrace` · [ ] `places/moon-pavilion` · [ ] `places/scripture-pavilion` · [ ] `places/fox-den`
-- [ ] `places/garden-gate` · [ ] `places/sky-pier` · [ ] `places/ranking-stele`
-- [ ] `places/treasure-pavilion` · [ ] `places/lotus-lake` · [ ] `places/summit-pagoda`
+- [x] `places/training-grounds` · [x] `places/kitchen` · [x] `places/jade-well` · [x] `places/martial-plaza`
+- [x] `places/cloud-terrace` · [x] `places/moon-pavilion` · [x] `places/scripture-pavilion` · [x] `places/fox-den`
+- [x] `places/garden-gate` · [x] `places/sky-pier` · [x] `places/ranking-stele`
+- [x] `places/treasure-pavilion` · [x] `places/lotus-lake` · [x] `places/summit-pagoda`
 
 **Fox**
 - [ ] `fox/idle` · [ ] `fox/welcome` · [ ] `fox/reminder` · [ ] `fox/celebrate` · [ ] `fox/sleep`
