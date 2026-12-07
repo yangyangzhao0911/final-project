@@ -366,7 +366,7 @@ Order: **references first**, then screens and map, then buildings (they are the 
 
 **UI and icons**
 - [ ] `ui/panel-scroll` · [ ] `ui/frame-jade` · [ ] `ui/button-lacquer` · [ ] `ui/plaque`
-- [ ] `ui/talisman-quicklog` · [ ] `ui/seal-stamp` · [ ] `ui/badge-cloud`
+- [x] `ui/talisman-quicklog` · [ ] `ui/seal-stamp` · [ ] `ui/badge-cloud`
 - [ ] `icons/stone` · [ ] `icons/qi` · [ ] `icons/wen`
 - [ ] `icons/diet` · [ ] `icons/exercise` · [ ] `icons/outdoor` · [ ] `icons/sleep` · [ ] `icons/water` · [ ] `icons/study`
 - [ ] `icons/app`
