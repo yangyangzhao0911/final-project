@@ -79,10 +79,10 @@ function Disciple({ look }: { look: Look }) {
  * at among the y-sorted places, so a path that runs behind a building (the Cloud-Viewing
  * Terrace, the back of the Spirit Kitchen) goes behind it instead of over its roof.
  */
-const WALKS: { path: number; z: number; night?: boolean }[] = [
+const WALKS: { path: number; z: number; night?: boolean; upTo?: number }[] = [
   { path: 0, z: 1440, night: true }, // plaza → mine → Moonrest Pavilion
   { path: 1, z: 1310 }, // plaza → array → pier (behind the terrace)
-  { path: 3, z: 1930, night: true }, // plaza → south gate
+  { path: 3, z: 1930, night: true, upTo: 3 }, // plaza → towards the stele (stops before its name plaque)
   { path: 5, z: 1800 }, // martial plaza → garden
   { path: 8, z: 1250, night: true }, // plaza → Companion Lodge
   { path: 10, z: 1250, night: true }, // plaza → Scripture Pavilion
@@ -95,7 +95,13 @@ const WALKS: { path: number; z: number; night?: boolean }[] = [
  * `art` is the painted sprite (A8, art-guide §6); until it exists the SVG `look` is drawn.
  */
 export function walkers(night: boolean) {
-  const out = WALKS.map((w, i) => ({ ...w, i, look: night ? { ...LOOKS[i], carry: "lantern" as const } : LOOKS[i], art: `map/disciple-${i + 1}` })).filter((w) => !night || w.night);
+  const out = WALKS.map((w, i) => ({
+    ...w,
+    i,
+    pts: PATHS[w.path].slice(0, w.upTo),
+    look: night ? { ...LOOKS[i], carry: "lantern" as const } : LOOKS[i],
+    art: `map/disciple-${i + 1}`,
+  })).filter((w) => !night || w.night);
   return night ? out.map((w, k) => ({ ...w, art: `map/disciple-night-${k + 1}` })) : out;
 }
 
@@ -141,10 +147,10 @@ function polyline(pts: Pt[]) {
  * Moves by writing its transform each frame (no React re-renders); with reduced
  * motion it just stands on its path.
  */
-export function Walker({ path, i, look, art, glows }: { path: number; i: number; look: Look; art: string; glows?: Map<number, SVGGElement> }) {
+export function Walker({ pts, i, look, art, glows }: { pts: Pt[]; i: number; look: Look; art: string; glows?: Map<number, SVGGElement> }) {
   const ref = useRef<SVGGElement>(null);
   useEffect(() => {
-    const line = polyline(PATHS[path]);
+    const line = polyline(pts);
     const speed = 26 + (i % 3) * 6;
     const pause = 1.6 + (i % 4) * 0.7;
     const leg = line.total / speed; // seconds to walk one way
@@ -167,20 +173,27 @@ export function Walker({ path, i, look, art, glows }: { path: number; i: number;
       ref.current?.setAttribute("transform", transform);
       glows?.get(i)?.setAttribute("transform", transform);
     };
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-      place(12_000);
-      return;
-    }
+    // reduced motion: stand still on the path — also when the setting is switched while the map is open
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     let raf = 0;
     const frame = (t: number) => {
       place(t);
       raf = requestAnimationFrame(frame);
     };
-    raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
-  }, [path, i, glows]);
+    const start = () => {
+      cancelAnimationFrame(raf);
+      if (reduce?.matches) place(12_000);
+      else raf = requestAnimationFrame(frame);
+    };
+    start();
+    reduce?.addEventListener?.("change", start);
+    return () => {
+      cancelAnimationFrame(raf);
+      reduce?.removeEventListener?.("change", start);
+    };
+  }, [pts, i, glows]);
   return (
-    <g ref={ref} pointerEvents="none" data-disciple={path} transform={`translate(${PATHS[path][0][0]} ${PATHS[path][0][1]})`}>
+    <g ref={ref} pointerEvents="none" data-disciple={i} transform={`translate(${pts[0][0]} ${pts[0][1]})`}>
       <DiscipleSprite art={art} look={look} />
     </g>
   );
@@ -239,38 +252,10 @@ function Butterfly({ at, delay, color }: { at: Pt; delay: number; color: string 
 }
 
 /**
- * Small looping effects on the places. Locked places (under clouds) stay quiet.
- * `base` goes under the night shade (steam, ripples, mist…); `glow` holds the light
- * sources (fire, the well, crystals, the Qi ring) and is drawn above it, so they shine at night.
+ * Small looping effects around the places (steam, smoke, ripples, mist, butterflies).
+ * Locked places (under clouds) stay quiet. The light sources are in PlaceGlow.
  */
-export function PlaceAmbience({ levels, night, locked, layer }: { levels: Record<BuildingType, number>; night: boolean; locked: (id: PlaceId) => boolean; layer: "base" | "glow" }) {
-  if (layer === "glow") {
-    const mine = PLACE_BY_ID.mine;
-    const array = PLACE_BY_ID.array;
-    const [ax, ay] = spot("array", 0.5, 0.77);
-    const crystals: [number, number][] = levels.mine >= 3 ? [[0.48, 0.24], [0.76, 0.54], [0.2, 0.5], [0.3, 0.7]] : [[0.46, 0.49], [0.23, 0.69], [0.73, 0.69]];
-    return (
-      <g pointerEvents="none" data-ambience="glow">
-        {/* Spirit Kitchen: the stove's fire flickers */}
-        <circle cx={spot("kitchen", 0.41, 0.83)[0]} cy={spot("kitchen", 0.41, 0.83)[1]} r={night ? 30 : 20} fill="url(#emberGlow)" className="flicker" style={{ transformBox: "fill-box", transformOrigin: "50% 50%" }} />
-
-        {/* Jade Spring Well: light dances on the water */}
-        <ellipse cx={spot("well", 0.49, 0.69)[0]} cy={spot("well", 0.49, 0.69)[1]} rx={PLACE_BY_ID.well.width * 0.15} ry={PLACE_BY_ID.well.width * 0.035} fill="url(#wellGlow)" className="shimmer" />
-        <Twinkle at={spot("well", 0.41, 0.69)} r={7} />
-        <Twinkle at={spot("well", 0.57, 0.7)} r={6} delay={0.8} />
-        <Twinkle at={spot("well", 0.5, 0.675)} r={5} delay={1.6} />
-
-        {/* Spirit Stone Mine: crystals glint */}
-        {crystals.map(([fx, fy], i) => (
-          <Twinkle key={i} at={[mine.anchor[0] + (fx - 0.5) * mine.width, mine.anchor[1] - (1 - fy) * mine.width]} r={11} delay={i * 0.7} color="#eafff3" />
-        ))}
-
-        {/* Qi Gathering Array: light flows around the rune circle, motes rise */}
-        <ellipse cx={ax} cy={ay} rx={array.width * 0.38} ry={array.width * 0.155} fill="none" stroke="#9ff5da" strokeWidth={6} strokeDasharray="18 30" className="qi-flow" opacity={0.85} />
-        <Puffs at={[ax, ay - 10]} n={3} r={6} color="rgba(190,255,230,.95)" className="qi-rise" spread={30} />
-      </g>
-    );
-  }
+export function PlaceAmbience({ night, locked }: { night: boolean; locked: (id: PlaceId) => boolean }) {
   return (
     <g pointerEvents="none" data-ambience="base">
       {/* Spirit Kitchen: steam from the pot */}
@@ -319,6 +304,96 @@ export function PlaceAmbience({ levels, night, locked, layer }: { levels: Record
   );
 }
 
+// ---------------------------------------------------------------- place glow
+
+/** Places with a light source of their own (PlaceGlow). */
+export const GLOW_PLACES: PlaceId[] = ["kitchen", "well", "mine", "array"];
+
+/** Where the crystals are on each Mine level's art (fractions of the sprite; checked by Codex's QA, PR #9). */
+const MINE_CRYSTALS: Record<number, [number, number][]> = {
+  1: [[0.46, 0.48], [0.224, 0.68], [0.724, 0.675]],
+  2: [[0.47, 0.44], [0.41, 0.51], [0.225, 0.645], [0.73, 0.635]],
+  3: [[0.45, 0.34], [0.36, 0.45], [0.225, 0.55], [0.74, 0.545]],
+  4: [[0.45, 0.2], [0.295, 0.225], [0.575, 0.16], [0.217, 0.52], [0.74, 0.515]],
+};
+
+type Box = [number, number, number, number];
+/**
+ * The painted rune ring on each Qi Array level (centre and radii as fractions of the sprite),
+ * and the pillars standing over it, where the flowing light is hidden.
+ */
+const QI_RING: Record<number, { c: [number, number]; r: [number, number]; pillars: Box[] }> = {
+  1: { c: [0.5, 0.775], r: [0.33, 0.11], pillars: [[0.09, 0.53, 0.21, 0.74], [0.74, 0.52, 0.875, 0.71]] },
+  2: { c: [0.497, 0.733], r: [0.32, 0.113], pillars: [[0.1, 0.436, 0.22, 0.69], [0.74, 0.436, 0.875, 0.684], [0.113, 0.7, 0.224, 0.9], [0.77, 0.7, 0.89, 0.9]] },
+  3: {
+    c: [0.493, 0.715],
+    r: [0.305, 0.133],
+    pillars: [[0.1, 0.406, 0.215, 0.654], [0.45, 0.406, 0.553, 0.576], [0.75, 0.406, 0.866, 0.65], [0.124, 0.686, 0.215, 0.888], [0.45, 0.8, 0.553, 1], [0.78, 0.686, 0.872, 0.888]],
+  },
+  4: {
+    c: [0.5, 0.692],
+    r: [0.274, 0.11],
+    pillars: [
+      [0.172, 0.387, 0.27, 0.582], [0.452, 0.387, 0.55, 0.582], [0.725, 0.387, 0.823, 0.582], [0.08, 0.543, 0.152, 0.693],
+      [0.842, 0.543, 0.92, 0.693], [0.133, 0.693, 0.23, 0.862], [0.445, 0.777, 0.55, 0.953], [0.758, 0.693, 0.855, 0.862],
+    ],
+  },
+};
+
+/**
+ * A place's own light: the stove fire, light on the well water, glinting mine crystals,
+ * light flowing round the Qi Array's rune ring. By day it is drawn with the place (so
+ * disciples walking in front cover it); at night above the night shade, so it shines.
+ */
+export function PlaceGlow({ id, levels, night }: { id: PlaceId; levels: Record<BuildingType, number>; night: boolean }) {
+  if (id === "kitchen") {
+    const [x, y] = spot("kitchen", 0.41, 0.83);
+    return <circle pointerEvents="none" cx={x} cy={y} r={night ? 30 : 20} fill="url(#emberGlow)" className="flicker" style={{ transformBox: "fill-box", transformOrigin: "50% 50%" }} />;
+  }
+  if (id === "well") {
+    const [x, y] = spot("well", 0.49, 0.69);
+    return (
+      <g pointerEvents="none">
+        <ellipse cx={x} cy={y} rx={PLACE_BY_ID.well.width * 0.15} ry={PLACE_BY_ID.well.width * 0.035} fill="url(#wellGlow)" className="shimmer" />
+        <Twinkle at={spot("well", 0.41, 0.69)} r={7} />
+        <Twinkle at={spot("well", 0.57, 0.7)} r={6} delay={0.8} />
+        <Twinkle at={spot("well", 0.5, 0.675)} r={5} delay={1.6} />
+      </g>
+    );
+  }
+  if (id === "mine") {
+    const level = Math.min(4, Math.max(1, levels.mine));
+    return (
+      <g pointerEvents="none" data-glow="mine">
+        {MINE_CRYSTALS[level].map(([fx, fy], i) => (
+          <Twinkle key={i} at={spot("mine", fx, fy)} r={11} delay={i * 0.7} color="#eafff3" />
+        ))}
+      </g>
+    );
+  }
+  if (id === "array") {
+    const level = Math.min(4, Math.max(1, levels.array));
+    const { c, r, pillars } = QI_RING[level];
+    const w = PLACE_BY_ID.array.width;
+    const [ax, ay] = spot("array", c[0], c[1]);
+    const [x0, y0] = spot("array", 0, 0);
+    const mask = `qiRingMask${level}`;
+    return (
+      <g pointerEvents="none" data-glow="array">
+        <mask id={mask} maskUnits="userSpaceOnUse" x={x0} y={y0} width={w} height={w}>
+          <rect x={x0} y={y0} width={w} height={w} fill="#fff" />
+          {pillars.map(([a, b, cc, d], i) => (
+            <rect key={i} x={x0 + a * w} y={y0 + b * w} width={(cc - a) * w} height={(d - b) * w} fill="#000" />
+          ))}
+        </mask>
+        <ellipse cx={ax} cy={ay} rx={w * r[0]} ry={w * r[1]} fill="none" stroke="#9ff5da" strokeWidth={6} strokeDasharray="18 30" className="qi-flow" opacity={0.85} mask={`url(#${mask})`} />
+        <Puffs at={[ax, ay - 10]} n={3} r={6} color="rgba(190,255,230,.95)" className="qi-rise" spread={30} />
+      </g>
+    );
+  }
+  return null;
+}
+
 /** Each night walker's lantern light, drawn above the night shade; the walker moves it along with itself. */
 export function WalkerGlows({ night, registry }: { night: boolean; registry: Map<number, SVGGElement> }) {
   if (!night) return null;
@@ -326,7 +401,8 @@ export function WalkerGlows({ night, registry }: { night: boolean; registry: Map
     <g pointerEvents="none" data-walker-glows>
       {walkers(night).map((w) => {
         // the lantern: on the painted sprite (art-guide §6) or the SVG chibi's hand
-        const [lx, ly] = hasArt(w.art) ? LANTERN_AT : [31, -36];
+        const painted = hasArt(w.art);
+        const [lx, ly] = painted ? LANTERN_AT : [31, -36];
         return (
           <g
             key={w.i}
@@ -334,9 +410,10 @@ export function WalkerGlows({ night, registry }: { night: boolean; registry: Map
               if (el) registry.set(w.i, el);
               else registry.delete(w.i);
             }}
-            transform={`translate(${PATHS[w.path][0][0]} ${PATHS[w.path][0][1]})`}
+            transform={`translate(${w.pts[0][0]} ${w.pts[0][1]})`}
           >
-            <circle cx={lx} cy={ly} r={40} fill="url(#discipleLantern)" className="flicker" style={{ transformBox: "fill-box", transformOrigin: "50% 50%" }} />
+            {/* the painted lantern already glows: a soft halo around it, not a hot spot over the face */}
+            <circle cx={lx} cy={ly} r={painted ? 44 : 40} fill={painted ? "url(#lanternHalo)" : "url(#discipleLantern)"} className="flicker" style={{ transformBox: "fill-box", transformOrigin: "50% 50%" }} />
           </g>
         );
       })}
@@ -356,6 +433,11 @@ export function MapLifeDefs() {
         <stop offset="0" stopColor="#fff" stopOpacity="0.95" />
         <stop offset="0.6" stopColor="#fff" stopOpacity="0.6" />
         <stop offset="1" stopColor="#fff" stopOpacity="0" />
+      </radialGradient>
+      <radialGradient id="lanternHalo">
+        <stop offset="0" stopColor="#ffe9a8" stopOpacity="0.28" />
+        <stop offset="0.45" stopColor="#ffd27a" stopOpacity="0.32" />
+        <stop offset="1" stopColor="#ffcf5a" stopOpacity="0" />
       </radialGradient>
       <radialGradient id="discipleLantern">
         <stop offset="0" stopColor="#fff2b0" stopOpacity="0.9" />

@@ -111,11 +111,12 @@ export function Modal({ open, onClose, children, label }: { open: boolean; onClo
 export function Toasts() {
   const { toasts } = useGame();
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-28 z-[60] flex flex-col items-center gap-2 px-4 md:bottom-8" aria-live="polite">
+    // on phones, keep clear of the map's zoom buttons on the right; toasts never take taps (nothing in them to press)
+    <div className="pointer-events-none fixed inset-x-0 bottom-28 z-[60] flex flex-col items-center gap-2 pl-4 pr-16 sm:px-4 md:bottom-8" aria-live="polite">
       {toasts.map((t) => (
         <div
           key={t.id}
-          className={`pop pointer-events-auto max-w-sm rounded-xl px-4 py-2 text-sm font-medium shadow-lg ${
+          className={`pop max-w-sm rounded-xl px-4 py-2 text-sm font-medium shadow-lg ${
             t.kind === "error" ? "bg-cinnabar-500 text-white" : t.kind === "success" ? "bg-jade-700 text-white" : "bg-ink-800 text-paper-50"
           }`}
         >

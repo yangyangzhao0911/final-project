@@ -17,7 +17,7 @@ import type { Pt } from "./geometry";
 import { LevelPips } from "./buildings";
 import { WardrobeLayer } from "../WardrobeArt";
 import { PerchedCranes } from "./PaperCrane";
-import { MapLifeDefs, PlaceAmbience, Walker, WalkerGlows, walkers } from "./MapLife";
+import { GLOW_PLACES, MapLifeDefs, PlaceAmbience, PlaceGlow, Walker, WalkerGlows, walkers } from "./MapLife";
 
 export type TimeOfDay = "day" | "dusk" | "night";
 
@@ -599,7 +599,7 @@ const World = memo(function World({
             </g>
           );
         if (it.kind === "companion") return null;
-        if (it.kind === "walker") return <Walker key={`w${it.w.i}-${night}`} path={it.w.path} i={it.w.i} look={it.w.look} art={it.w.art} glows={glows.current} />;
+        if (it.kind === "walker") return <Walker key={`w${it.w.i}-${night}`} pts={it.w.pts} i={it.w.i} look={it.w.look} art={it.w.art} glows={glows.current} />;
         if (it.kind === "scenery")
           return (
             <g key={`s${it.s.at.join(",")}`} pointerEvents="none">
@@ -649,6 +649,8 @@ const World = memo(function World({
               <g>
                 <SvgArt id={key} x={x} y={y} width={p.width} />
                 {(p.id === "hall" || p.id === "mine" || p.id === "array") && <g transform={`translate(${x} ${y - 6}) scale(2.2)`}><LevelPips x={0} y={0} level={level} /></g>}
+                {/* by day a place's own light sits with the place, under disciples walking in front (at night it's drawn above the shade) */}
+                {life && !night && <PlaceGlow id={p.id} levels={levels} night={false} />}
               </g>
             ) : (
               <g transform={`translate(${x} ${y})`}>
@@ -660,7 +662,7 @@ const World = memo(function World({
       })}
 
       {/* the living map: small effects on the places */}
-      {life && <PlaceAmbience layer="base" levels={levels} night={night} locked={(id) => locked(PLACE_BY_ID[id])} />}
+      {life && <PlaceAmbience night={night} locked={(id) => locked(PLACE_BY_ID[id])} />}
 
       {night && <rect x={-4000} y={-4000} width={WORLD.w + 8000} height={WORLD.h + 8000} fill="#0f1738" opacity={0.48} pointerEvents="none" />}
       {time === "dusk" && <rect x={-4000} y={-4000} width={WORLD.w + 8000} height={WORLD.h + 8000} fill="#f08a5d" opacity={0.16} pointerEvents="none" />}
@@ -670,7 +672,7 @@ const World = memo(function World({
           <circle key={`g${s.at.join(",")}`} cx={s.at[0]} cy={s.at[1] - 52} r={46} fill="url(#lanternGlow)" pointerEvents="none" className="flicker" style={{ transformBox: "fill-box", transformOrigin: "50% 50%" }} />
         ))}
       {/* light sources shine through the night shade */}
-      {life && <PlaceAmbience layer="glow" levels={levels} night={night} locked={(id) => locked(PLACE_BY_ID[id])} />}
+      {life && night && GLOW_PLACES.filter((id) => !locked(PLACE_BY_ID[id])).map((id) => <PlaceGlow key={`glow-${id}`} id={id} levels={levels} night />)}
       {life && <WalkerGlows night={night} registry={glows.current} />}
 
       {/* clouds over areas the Sect Hall hasn't unlocked yet */}
