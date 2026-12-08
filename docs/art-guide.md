@@ -368,8 +368,8 @@ Order: **references first**, then screens and map, then buildings (they are the 
 - [x] `map/island-base` · [x] `map/cloud-fog`
 
 **Living map (A8)**
-- [ ] `map/disciple-1` · [ ] `map/disciple-2` · [ ] `map/disciple-3` · [ ] `map/disciple-4` · [ ] `map/disciple-5` · [ ] `map/disciple-6` · [ ] `map/disciple-7`
-- [ ] `map/disciple-night-1` · [ ] `map/disciple-night-2` · [ ] `map/disciple-night-3` · [ ] `map/disciple-night-4`
+- [x] `map/disciple-1` · [x] `map/disciple-2` · [x] `map/disciple-3` · [x] `map/disciple-4` · [x] `map/disciple-5` · [x] `map/disciple-6` · [x] `map/disciple-7`
+- [x] `map/disciple-night-1` · [x] `map/disciple-night-2` · [x] `map/disciple-night-3` · [x] `map/disciple-night-4`
 
 **Buildings**
 - [x] `buildings/hall-2` · [x] `buildings/hall-3` · [x] `buildings/hall-4`
